@@ -216,9 +216,9 @@
   "part": "R_shank_frame",
   "link": "R_shank",
   "up": "+z",
-  "size_mm": "44x49x112",
+  "size_mm": "45x49x112",
   "support_mm2": 16,
-  "volume_cm3": 35.7,
+  "volume_cm3": 43.3,
   "note": "앞면 홈 + 받침(셸 걸쇠용)",
   "colours": [
    [
@@ -328,9 +328,9 @@
   "part": "L_shank_frame",
   "link": "L_shank",
   "up": "+z",
-  "size_mm": "44x49x112",
+  "size_mm": "45x49x112",
   "support_mm2": 0,
-  "volume_cm3": 35.7,
+  "volume_cm3": 43.3,
   "note": "앞면 홈 + 받침(셸 걸쇠용)",
   "colours": [
    [

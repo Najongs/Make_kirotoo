@@ -1627,6 +1627,161 @@ def no_support(links):
     return out
 
 
+# ---------------------------------------------------------------- shank frame: closed neck, no support (owner 2026-11-29)
+# Owner (print): "the shank frame still breaks too easily: the plates beside the ankle pitch servo are too thin, broke
+# again while taking the supports off".  The back plate hung from the box on two 4.5 x 3.85 posts (2 x 17 mm2 across the
+# print layers, z -20 .. -2) under a 36 mm bridge (back beam bottom z 7.87) and the box side walls' bottoms were 29 mm
+# bridges over the servo pocket: the slicer put supports there and they were pried off against the posts / plates.
+# Room read from the model (ankle link + foot swept over every pose that is free now: ankle pitch -81 .. +29.6 with the
+# per-roll first contacts at roll -20 .. +20; thigh / hip roll link over the knee sweeps), clearances >= 0.6 to the
+# 0.5 mm occupancy voxels, then checked again with the static first-contact sweep:
+# * back wall (plate plane x -18.5 .. -14.65) closed from z -20.18 (lower back plate top) up to the beam top 17.87 except the opening the ankle
+#   roll servo swings into at ankle pitch +30 (|dy| < 15, z -10.25 .. 6.25, the servo reaches |dy| 13.6, z -9.5 .. 5.5)
+#   and its 45 deg roof; the roof would peak above the beam top (the thigh passes 1.9 above it at full knee), so the
+#   two halves end in 3 mm tall ends beside a slot |dy| < 6.4 (no bridge at all).
+# * back columns behind the plate at |dy| 15 .. 22 (x to -20.1, to -24 between z -24 and -2 where nothing passes),
+#   45 deg bottoms and tops; the inner one keeps the old cable window (|dy| 10.4 .. 17.6, z -37.6 .. -24.6) open.
+# * inside the box: walls |dy| 17.4 .. 22 from the back plate to the front plate under the side walls, 45 deg roof
+#   underside from the plates (z -18.8) up to the side wall bottom (z -4.13): the 29 mm bridges are gone, the front and
+#   back plates are tied into a closed box above z -18.8; the side walls' outer 2.7 mm (|dy| 22 .. 24.7) get a 45 deg
+#   wedge under them, the front wall's outer corners (same strip, z -20) a 45 deg chamfer.
+# * front plate: +2.6 mm outside (x 18.5 -> 21.1, shell inner face 21.5) from z -35.9 (45 deg below, the foot passes
+#   lower) up to 9.87; case screws at z -17.3 in d 6 counterbores (head on the old plate face: same screw grip);
+#   window and shell screw holes kept.
+# * the 0.5 mm groove at the top of the front pocket wall (entry relief strip, z -20) filled (the servo enters below).
+SFR_FRONT_X = 21.1          # shell front wall inner face 21.5
+SFR_FRONT_Z0 = -35.9        # full thickening from here (45 deg chamfer below, from z -38.5 at the plate face)
+SFR_FRONT_EDGE = (18.75, 20.3)      # |dy| of the full thickening; x of the edge strips beyond (shell corner arcs)
+SFR_BACK_X, SFR_DEEP_X = -20.1, -24.0
+SFR_OPEN = (15.0, -10.25, 6.25)     # back opening half width |dy|, bottom z, side top z
+SFR_COL = (15.0, 22.0)              # back column |dy| band
+SFR_IN = (17.4, 22.0)               # inner walls |dy| band (servo case |dy| <= 17)
+SFR_CB_R = 3.0                      # case screw head counterbore radius (M2.5 pan head 4.5)
+
+
+def shank_frame_robust(links):
+    out = []
+    for side in ("R", "L"):
+        s = -1 if side == "R" else 1
+        ys = 40.0 * s
+        Y = lambda d: ys + s * d                     # d > 0: outer side
+        ss = links[f"{side}_shank"]["parts"][f"{side}_shank_frame"]
+        rgb = ss[0][2]
+        n0 = len(ss)
+        zr = lambda x: (min(q[1] for q in x[1][3]), max(q[1] for q in x[1][3]))
+        # ---- loops to keep: shell screw holes (front bosses), back case screw holes (back strip z -20.1 .. -13.3)
+        boss = [x for x in ss if x[0] == "rprism" and x[1][0] == "x" and abs(x[1][1] - 18.45) < 0.01 and abs(x[1][2] - 21.1) < 0.01]
+        strip = [x for x in ss if x[0] == "rprism" and x[1][0] == "x" and abs(x[1][1] + 18.5) < 0.01 and abs(x[1][2] + 14.65) < 0.01
+                 and abs(zr(x)[0] + 20.13) < 0.01 and abs(zr(x)[1] + 13.33) < 0.01]
+        assert len(boss) == 2 and len(strip) == 1, (side, len(boss), len(strip))
+        shell_holes = [l for b in boss for l in b[1][4]]
+        back_holes = list(strip[0][1][4])
+        # ---- drop the old back neck: strips, posts, back beam, its corner fillets (all inside the new back wall)
+        old = lambda x: (x[0] == "rprism" and x[1][0] == "x" and x[1][1] >= -18.51 and x[1][2] <= -14.64
+                         and zr(x)[0] >= -20.2 and zr(x)[1] <= 18.0) or \
+                        (x[0] == "rprism" and x[1][0] == "z" and abs(x[1][1] - 7.87) < 0.01 and abs(x[1][2] - 17.87) < 0.01
+                         and max(q[0] for q in x[1][3]) <= -11.6)
+        dropped = [x for x in ss if old(x)]
+        ss[:] = [x for x in ss if not old(x)]
+        # ---- front wall bottom corners |dy| 22 .. 24.7 (z -20.13 / -19.63): 45 deg chamfer; relief strip trimmed
+        nfc = 0
+        for i, x in enumerate(ss):
+            a = x[1]
+            if x[0] != "rprism" or a[0] != "x" or a[1] < 14.6 or a[2] > 18.6:
+                continue
+            ysp = [q[0] for q in a[3]]; z0, z1 = zr(x)
+            if abs(abs(min(ysp) - ys) - 24.7) < 0.01 and abs(abs(max(ysp) - ys) - 24.7) < 0.01 and abs(z0 + 19.88) < 0.3:
+                if z1 - z0 > 2.0:                     # wall: bottom corners -> 45 deg chamfers
+                    rt = max(q[2] for q in a[3] if abs(q[1] - z1) < 1e-6)
+                    o = [(Y(-24.7), z0 + 2.7, 0.0), (Y(-24.7), z1, rt), (Y(24.7), z1, rt), (Y(24.7), z0 + 2.7, 0.0),
+                         (Y(22.0), z0, 0.0), (Y(-22.0), z0, 0.0)]
+                    ss[i] = PROFI("x", a[1], a[2], B18._fit_radii(o), a[4], rgb, a[5])
+                else:                                 # 0.5 mm relief strip
+                    o = rrect(*sorted((Y(22.0), Y(-22.0))), z0, z1, 0.0)
+                    ss[i] = PROFI("x", a[1], a[2], o, [], rgb, a[5])
+                nfc += 1
+            # lower front plate (|dy| <= 22, top z -20.13): square top corners under the chamfer starts
+            elif abs(abs(min(ysp) - ys) - 22.0) < 0.01 and abs(abs(max(ysp) - ys) - 22.0) < 0.01 and abs(z1 + 20.13) < 0.01:
+                o = [(q[0], q[1], 0.0 if abs(q[1] - z1) < 1e-6 else q[2]) for q in a[3]]
+                ss[i] = PROFI("x", a[1], a[2], o, a[4], rgb, a[5])
+                nfc += 1
+        # lower back plate (x -18.5 .. -14.65, top z -20.13): square top corners, the back wall starts on its top
+        for i, x in enumerate(ss):
+            a = x[1]
+            if x[0] == "rprism" and a[0] == "x" and abs(a[1] + 18.5) < 0.01 and abs(a[2] + 14.65) < 0.01 and abs(zr(x)[1] + 20.13) < 0.01:
+                ss[i] = PROFI("x", a[1], a[2], [(q[0], q[1], 0.0 if abs(q[1] + 20.13) < 1e-6 else q[2]) for q in a[3]], a[4], x[2], a[5])
+                nfc += 1
+        # cable windows (|dy| 10.4 .. 17.6, z -37.63 .. -24.63, 7.2 mm flat top): 45 deg pointed top (no bridge)
+        nwin = 0
+        for i, x in enumerate(ss):
+            a = x[1]
+            if x[0] != "rprism" or a[0] != "x" or not a[4]:
+                continue
+            inn = []
+            for l in a[4]:
+                us, vs = [q[0] for q in l], [q[1] for q in l]
+                if len(l) == 4 and abs(max(vs) + 24.63) < 0.01 and abs(min(vs) + 37.63) < 0.01 and abs(max(us) - min(us) - 7.2) < 0.01:
+                    u0, u1, v0, v1 = min(us), max(us), min(vs), max(vs)
+                    l = [(u0, v0, 1.0), (u1, v0, 1.0), (u1, v1, 0.0), ((u0 + u1) / 2, v1 + (u1 - u0) / 2, 0.0), (u0, v1, 0.0)]
+                    nwin += 1
+                inn.append(l)
+            ss[i] = PROFI("x", a[1], a[2], a[3], inn, x[2], a[5])
+        # front pocket wall groove (x 14.65 .. 15.15, z -20.13 .. -19.63) filled
+        ss.append(PROFI("x", 14.65, 15.2, rrect(*sorted((Y(22.0), Y(-22.0))), -20.2, -19.55, 0.0), [], rgb))
+        # ---- back wall (plate plane)
+        w, zb, zt = SFR_OPEN
+        top = 17.87
+        wn = w - (top - 3.0 - zt)                    # slot half width where the roof leaves 3 mm
+        bw = [(Y(22.0), -20.18, 0.0), (Y(-22.0), -20.18, 0.0), (Y(-22.0), top, 0.0), (Y(-wn), top, 1.0), (Y(-wn), top - 3.0, 0.0),
+              (Y(-w), zt, 0.0), (Y(-w), zb, 2.0), (Y(w), zb, 2.0), (Y(w), zt, 0.0), (Y(wn), top - 3.0, 0.0), (Y(wn), top, 1.0),
+              (Y(22.0), top, 0.0)]
+        ss.append(PROFI("x", -18.5, -14.65, B18._fit_radii(bw), back_holes, rgb))
+        # ---- back columns (y prisms, profile (z, x)); the inner one around the cable window
+        c0, c1 = SFR_COL
+        bx, dx = SFR_BACK_X, SFR_DEEP_X
+        prof = lambda zbot: [(zbot, -18.45, 0.0), (zbot + (-18.45 - bx), bx, 0.0), (-24.0, bx, 0.0), (-24.0 + (bx - dx), dx, 0.0),
+                             (-6.0, dx, 0.0), (-6.0 + (bx - dx), bx, 0.0), (15.5, bx, 0.0), (15.5 + (-18.45 - bx), -18.45, 0.0)]
+        ss.append(PROFI("y", Y(c0), Y(c1), prof(-34.65), [], rgb))                  # outer
+        ss.append(PROFI("y", Y(-17.6), Y(-c1), prof(-34.65), [], rgb))              # inner, beside the window
+        pB = [(-24.5, -18.45, 0.0), (-24.5 - (dx + 18.45), dx, 0.0), (-6.0, dx, 0.0), (-6.0 + (bx - dx), bx, 0.0),
+              (15.5, bx, 0.0), (15.5 + (-18.45 - bx), -18.45, 0.0)]
+        ss.append(PROFI("y", Y(-c0), Y(-17.6), pB, [], rgb))                         # inner, above the window
+        # ---- inner walls under the side walls (front plate <-> back plate), 45 deg roof underside
+        i0, i1 = SFR_IN
+        zsw = -4.13
+        zr0 = zsw - 14.7
+        ip = [(zr0, -14.7, 0.0), (zsw, 0.0, 0.0), (zr0, 14.7, 0.0), (zsw + 1.0, 14.7, 0.0), (zsw + 1.0, -14.7, 0.0)]
+        for g in (1, -1):
+            ss.append(PROFI("y", Y(g * i0), Y(g * i1), ip, [], rgb))
+            # side wall outer strip |dy| 22 .. 24.7: 45 deg wedge under it (x prism, profile (y, z))
+            ss.append(PROFI("x", -18.5, 14.7, [(Y(g * 22.0), zsw - 2.7, 0.0), (Y(g * 24.7), zsw, 0.0), (Y(g * 24.7), zsw + 0.05, 0.0),
+                                              (Y(g * 22.0), zsw + 0.05, 0.0)], [], rgb))
+            # back inner corner fillets (replace the old 3 x 3 ones under the beam), on the inner walls
+            ss.append(PROFI("z", zsw + 0.9, top, [(-14.7, Y(g * 21.25), 0.0), (-11.65, Y(g * 21.25), 0.0), (-14.7, Y(g * 18.2), 0.0)], [], rgb))
+        # ---- front plate thickening (x 18.45 .. 21.1), window notch, shell screw holes, case screw counterbores
+        fx, fz = SFR_FRONT_X, SFR_FRONT_Z0
+        wy0, wy1, wz1 = 10.4, 17.6, -24.63
+        # full 2.6 mm where the shell front wall is flat (|dy| <= 18.75); beyond, the shell's inner corner arcs (r 10
+        # from |dy| 18.5, x 20.87 at |dy| 22) leave room for x <= 20.3 (>= 0.4 clear)
+        fe, fxe = SFR_FRONT_EDGE
+        fo = [(Y(fe), fz, 0.0), (Y(-wy0), fz, 0.0), (Y(-wy0), wz1, 0.0), (Y(-(wy0 + wy1) / 2), wz1 + (wy1 - wy0) / 2, 0.0),
+              (Y(-wy1), wz1, 0.0), (Y(-wy1), fz, 0.0),
+              (Y(-fe), fz, 0.0), (Y(-fe), 9.87, 0.0), (Y(fe), 9.87, 0.0)]
+        cb = [_drop(Y(d), -17.3, SFR_CB_R, 1) for d in (6.0, -6.0)]
+        ss.append(PROFI("x", 18.45, fx, B18._fit_radii(fo), shell_holes + cb, rgb))
+        wedge = lambda x1: [(fz - (x1 - 18.45), 18.45, 0.0), (fz + 0.05, x1, 0.0), (fz + 0.05, 18.45, 0.0)]
+        for ya, yb in ((Y(fe), Y(-wy0)), (Y(-wy1), Y(-fe))):
+            ss.append(PROFI("y", ya, yb, wedge(fx), [], rgb))
+        for g in (1, -1):
+            ss.append(PROFI("x", 18.45, fxe, rrect(*sorted((Y(g * (fe - 0.05)), Y(g * 22.0))), fz, 9.87, 0.0), [], rgb))
+            ss.append(PROFI("y", Y(g * (fe - 0.05)), Y(g * 22.0), wedge(fxe), [], rgb))
+        out.append(dict(side=side, dropped=len(dropped), front_corners=nfc, windows=nwin, added=len(ss) - (n0 - len(dropped)),
+                        back_open=dict(dy=w, z=(zb, zt), slot_dy=round(wn, 2)), cols=dict(dy=SFR_COL, x=(bx, dx)),
+                        inner=dict(dy=SFR_IN, roof_z=(round(zr0, 2), zsw)), front=dict(x=fx, z0=fz, edge=SFR_FRONT_EDGE)))
+    return out
+
+
+
 def build_model():
     links, joints, fasteners = B19.build_model()
     LOG["v19"] = {k: B19.LOG[k] for k in ("case_holes", "wall_warnings", "pockets") if k in B19.LOG}
@@ -1688,6 +1843,7 @@ def build_model():
     LOG["assembly_durability"] = assembly_durability(links)
     LOG["print_robust"] = print_robust(links, joints)
     LOG["no_support"] = no_support(links)
+    LOG["shank_frame_robust"] = shank_frame_robust(links)
     return links, joints, fasteners
 
 
