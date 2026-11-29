@@ -5,7 +5,7 @@
   예: ... step_audit.py out20/print_parts out21_arm/print_parts --md out20/print_parts/STEP_AUDIT.md
 
 부품마다 잰다:
-  - brep: 파일 안 MANIFOLD_SOLID_BREP 수(쓴 솔리드 수) · gmsh: 읽힌 3D 솔리드 수 -> 다르면 「솔리드 수」
+  - brep: 파일 안 MANIFOLD_SOLID_BREP + BREP_WITH_VOIDS 수(쓴 솔리드 수) · gmsh: 읽힌 3D 솔리드 수 -> 다르면 「솔리드 수」
     (예: 판 밖에 남은 구멍 원이 따로 원기둥 솔리드가 되어 옆 판 구멍을 메움, 2026-11-28 다리 나사 구멍 60개)
   - 음의 부피 솔리드 -> 「음의 부피」(안팎 뒤집힌 솔리드: 외곽선이 스스로 교차하거나 둥글기가 겹침)
   - 겹침 = 솔리드 부피 합 - 합친(union) 부피. 설계 솔리드는 판 위에 보스 · 덧판 · 받침을 겹쳐 쌓고 이음을 0.05 mm
@@ -70,7 +70,8 @@ print("RESULT " + json.dumps(r))
 
 
 def measure(path):
-    nb = open(path, errors="replace").read().count("MANIFOLD_SOLID_BREP")
+    text = open(path, errors="replace").read()
+    nb = text.count("MANIFOLD_SOLID_BREP") + text.count("BREP_WITH_VOIDS")  # 속이 막힌 빈칸이 있는 솔리드는 BREP_WITH_VOIDS 로 쓰임
     try:
         p = subprocess.run([sys.executable, "-I", "-c", MEASURE, path], capture_output=True, text=True, timeout=TIMEOUT)
         line = next((l for l in p.stdout.splitlines() if l.startswith("RESULT ")), None)

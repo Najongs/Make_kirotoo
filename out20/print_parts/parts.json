@@ -5,7 +5,7 @@
   "up": "+z",
   "size_mm": "121x143x109",
   "support_mm2": 0,
-  "volume_cm3": 225.9,
+  "volume_cm3": 224.7,
   "note": "골반판을 바닥에. 골반·측벽·뒷벽·레일이 한 부품. 골반판 윗면 포켓, 측벽 창",
   "colours": [
    [
@@ -42,7 +42,7 @@
   "up": "-z",
   "size_mm": "143x130x8",
   "support_mm2": 0,
-  "volume_cm3": 57.1,
+  "volume_cm3": 56.2,
   "note": "흰색. 캡을 바닥에(걸쇠가 위로). 스위치·잭 구멍, 배기 슬롯",
   "colours": [
    [
@@ -58,7 +58,7 @@
   "up": "+z",
   "size_mm": "81x150x99",
   "support_mm2": 31,
-  "volume_cm3": 58.9,
+  "volume_cm3": 58.2,
   "note": "흰색. 세워서(어깨 라운드가 위로). 브림 권장",
   "colours": [
    [
@@ -74,7 +74,7 @@
   "up": "+z",
   "size_mm": "81x150x99",
   "support_mm2": 30,
-  "volume_cm3": 55.6,
+  "volume_cm3": 54.9,
   "note": "흰색. 세워서(어깨 라운드가 위로). 브림 권장",
   "colours": [
    [
@@ -90,7 +90,7 @@
   "up": "-z",
   "size_mm": "163x150x32",
   "support_mm2": 0,
-  "volume_cm3": 31.4,
+  "volume_cm3": 30.8,
   "note": "남색. 플랜지(윗면)를 바닥에. 아래 라운드가 위로 감",
   "colours": [
    [
@@ -106,7 +106,7 @@
   "up": "+z",
   "size_mm": "31x35x22",
   "support_mm2": 0,
-  "volume_cm3": 4.7,
+  "volume_cm3": 4.2,
   "note": "남색. 688 베어링 2개 손으로 밀어 넣고 고정제, M2.5 x 10 네 개로 뚜껑에",
   "colours": [
    [
@@ -170,7 +170,7 @@
   "up": "+z",
   "size_mm": "38x37x68",
   "support_mm2": 0,
-  "volume_cm3": 23.6,
+  "volume_cm3": 22.7,
   "note": "",
   "colours": [
    [
@@ -186,7 +186,7 @@
   "up": "-z",
   "size_mm": "44x49x118",
   "support_mm2": 0,
-  "volume_cm3": 40.4,
+  "volume_cm3": 37.0,
   "note": "앞면 홈 + 받침(셸 걸쇠용)",
   "colours": [
    [
@@ -202,7 +202,7 @@
   "up": "+z",
   "size_mm": "44x55x22",
   "support_mm2": 0,
-  "volume_cm3": 5.6,
+  "volume_cm3": 5.5,
   "note": "",
   "colours": [
    [
@@ -234,7 +234,7 @@
   "up": "+z",
   "size_mm": "44x58x80",
   "support_mm2": 0,
-  "volume_cm3": 15.6,
+  "volume_cm3": 15.2,
   "note": "하늘색",
   "colours": [
    [
@@ -250,7 +250,7 @@
   "up": "+x",
   "size_mm": "54x43x86",
   "support_mm2": 19,
-  "volume_cm3": 35.8,
+  "volume_cm3": 33.3,
   "note": "",
   "colours": [
    [
@@ -266,7 +266,7 @@
   "up": "+z",
   "size_mm": "134x70x41",
   "support_mm2": 0,
-  "volume_cm3": 70.6,
+  "volume_cm3": 67.5,
   "note": "발판을 바닥에. 발 브래킷이 한 몸. 발판 윗면 포켓",
   "colours": [
    [
@@ -282,7 +282,7 @@
   "up": "+z",
   "size_mm": "38x37x68",
   "support_mm2": 0,
-  "volume_cm3": 23.6,
+  "volume_cm3": 22.7,
   "note": "",
   "colours": [
    [
@@ -298,7 +298,7 @@
   "up": "-z",
   "size_mm": "44x49x118",
   "support_mm2": 16,
-  "volume_cm3": 40.4,
+  "volume_cm3": 37.0,
   "note": "앞면 홈 + 받침(셸 걸쇠용)",
   "colours": [
    [
@@ -314,7 +314,7 @@
   "up": "+z",
   "size_mm": "44x55x22",
   "support_mm2": 0,
-  "volume_cm3": 5.6,
+  "volume_cm3": 5.5,
   "note": "",
   "colours": [
    [
@@ -346,7 +346,7 @@
   "up": "+z",
   "size_mm": "44x58x80",
   "support_mm2": 0,
-  "volume_cm3": 15.6,
+  "volume_cm3": 15.2,
   "note": "하늘색",
   "colours": [
    [
@@ -362,7 +362,7 @@
   "up": "+x",
   "size_mm": "54x43x86",
   "support_mm2": 19,
-  "volume_cm3": 35.8,
+  "volume_cm3": 33.3,
   "note": "",
   "colours": [
    [
@@ -378,7 +378,7 @@
   "up": "+z",
   "size_mm": "134x70x41",
   "support_mm2": 0,
-  "volume_cm3": 70.6,
+  "volume_cm3": 67.5,
   "note": "발판을 바닥에. 발 브래킷이 한 몸. 발판 윗면 포켓",
   "colours": [
    [
@@ -394,7 +394,7 @@
   "up": "+x",
   "size_mm": "200x196x92",
   "support_mm2": 0,
-  "volume_cm3": 189.3,
+  "volume_cm3": 184.6,
   "note": "뒷면을 바닥에. 목 축 판·보강판·서보 패드·이음 걸쇠 포함",
   "colours": [
    [
@@ -410,7 +410,7 @@
   "up": "+x",
   "size_mm": "200x170x57",
   "support_mm2": 0,
-  "volume_cm3": 96.4,
+  "volume_cm3": 94.4,
   "note": "자른 면(뒤)을 바닥에, 브림 권장. 얼굴 테두리 경사, 얼굴판 걸림 바",
   "colours": [
    [
@@ -458,7 +458,7 @@
   "up": "-x",
   "size_mm": "22x42x7",
   "support_mm2": 0,
-  "volume_cm3": 2.7,
+  "volume_cm3": 2.6,
   "note": "테두리를 바닥에",
   "colours": [
    [
@@ -474,7 +474,7 @@
   "up": "-x",
   "size_mm": "40x13x3",
   "support_mm2": 0,
-  "volume_cm3": 0.5,
+  "volume_cm3": 0.6,
   "note": "테두리를 바닥에",
   "colours": [
    [
@@ -506,7 +506,7 @@
   "up": "-z",
   "size_mm": "91x54x18",
   "support_mm2": 0,
-  "volume_cm3": 18.1,
+  "volume_cm3": 17.7,
   "note": "지붕을 바닥에(걸쇠가 위로)",
   "colours": [
    [
@@ -682,7 +682,7 @@
   "up": "-y",
   "size_mm": "60x60x22",
   "support_mm2": 0,
-  "volume_cm3": 19.4,
+  "volume_cm3": 19.1,
   "note": "덮개를 바닥에(걸쇠가 위로)",
   "colours": [
    [
@@ -730,7 +730,7 @@
   "up": "+y",
   "size_mm": "60x60x22",
   "support_mm2": 0,
-  "volume_cm3": 19.4,
+  "volume_cm3": 19.1,
   "note": "덮개를 바닥에(걸쇠가 위로)",
   "colours": [
    [
@@ -842,7 +842,7 @@
   "up": "+z",
   "size_mm": "49x35x89",
   "support_mm2": 0,
-  "volume_cm3": 32.3,
+  "volume_cm3": 30.4,
   "note": "",
   "colours": [
    [
@@ -858,7 +858,7 @@
   "up": "+z",
   "size_mm": "49x35x89",
   "support_mm2": 0,
-  "volume_cm3": 32.3,
+  "volume_cm3": 30.4,
   "note": "",
   "colours": [
    [
