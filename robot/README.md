@@ -310,19 +310,20 @@ from kitoru_hw.policy_io import PolicyIO
 
 with Robot(load_config("config/joints_v20.yaml")) as robot:
     robot.start_monitor()          # 서보에서 온도 · 전압 한계를 읽음
-    robot.arm(profile_velocity=100, watchdog_ms=100)  # 100 × 0.229 rpm = 2.4 rad/s 상한, 100 ms 끊기면 멈춤
+    robot.arm(profile_velocity=100, watchdog_ms=100)  # 첫 시험: 100 × 0.229 rpm = 2.4 rad/s 상한, 100 ms 끊기면 멈춤
     io = PolicyIO(robot, imu=my_imu)
     for step in range(...):
         obs = io.observe()         # {"q": [17], "dq": [17], "imu": {...} 또는 None, "time": …}
         io.act(policy(obs))        # 목표 각 17개, YAML 순서, 라디안. 작업 범위로 잘림
-        if step % 20 == 0:
-            robot.safety_step(tilt_deg=tilt_from(obs["imu"]))  # 넘어짐 · 전압 · 온도
+        # 넘어짐은 매 주기(감지 → PWM 낮추기 60 ms 안), 전압 · 온도는 20 주기마다 읽음
+        robot.safety_step(tilt_deg=tilt_from(obs["imu"]), read_health=(step % 20 == 0))
 ```
 
 - **`profile_velocity=0`(속도 제한 없음)으로 시작하지 마세요.**
   - 정책이 튀는 목표를 내면 서보가 최고 속도로 갑니다.
-  - 처음에는 위처럼 상한을 두고, 시뮬에서 정책이 쓰는 최대 관절 속도를 본 뒤 그 값에 맞춰 올립니다.
-  - 명령마다 5° 상한(7절)은 그 밖의 두 번째 울타리입니다.
+  - 처음에는 위처럼 상한을 두고(2.4 rad/s 면 걷기가 제대로 안 됩니다), 받쳐 든 시험이 끝나면 **230(5.5 rad/s)** 으로 올립니다. 걷기 정책(0.3 m/s)은 관절 속도 상위 1 % 3.3, 최대 4.94 rad/s, 가장 빠른 고관절 피치 최대 4.5 rad/s 를 씁니다 [시뮬 실측, kitoru-rl `docs/branches/robust.md` 2026-11-29]. 실물 무부하 속도가 이보다 낮으면 고관절 피치가 먼저 한계에 닿으니 조립 뒤 잽니다.
+  - 명령마다 7° 상한(7절)은 그 밖의 두 번째 울타리입니다. 걷기에서 7° 를 넘는 명령은 0.11 % 이하이고 넣어도 결과가 같습니다 [시뮬 실측]. 일어나기는 따로 재는 중.
+  - 제자리 돌기는 관절 헐거움(백래시 · 데드밴드)에 약합니다: 0.25° 면 그대로, 0.5° 면 돌기 85 %, 1.0° 면 66 % [시뮬 실측]. 조립 뒤 고관절 요 · 롤 헐거움을 잽니다.
 - **관절 순서는 YAML `joints:` 순서입니다.** 시뮬도 같은 순서로 맞추면 됩니다.
 - **각도는 로봇 기준 라디안입니다(방향 · 영점 적용 뒤).** MuJoCo 관절 각과 같은 뜻이 되게 방향 · 영점을 맞춥니다.
 - **IMU 는 `OpenCRImu`(3.1절)를 넘깁니다.** 넘기지 않으면 `NullImu` 라 `obs["imu"]` 가 None 입니다. 넘어짐 감시에는 `tilt_deg(*obs["imu"]["roll_pitch"])` 를 씁니다.
