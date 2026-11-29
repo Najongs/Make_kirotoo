@@ -45,10 +45,18 @@ class TimingLog:
 
 
 class PolicyIO:
-    def __init__(self, robot: Robot, imu=None, clip_to_work: bool = True):
+    def __init__(self, robot: Robot, imu=None, clip_to_work: bool = True, max_step_rad: Optional[float] = None):
+        """max_step_rad: per-command jump guard for this policy. None = the robot default (safety.max_step_deg).
+
+        The get-up policy needs math.inf: it jumps targets end to end on purpose, and a 7 deg guard drops
+        get-up from 99.8-100 % to 77-78 % [sim, kitoru-rl docs/branches/getup.md 796dcb5]. The walk policy
+        is unaffected by 7 deg. Feed the policy's own raw action (not the clipped target) back into its
+        observation either way.
+        """
         self.robot = robot
         self.imu = imu or NullImu()
         self.clip_to_work = clip_to_work
+        self.max_step_rad = max_step_rad
         self.joint_names: List[str] = list(robot.joints)
         self.timing = TimingLog()
 
@@ -80,4 +88,5 @@ class PolicyIO:
         """Write target angles in joint order. Returns the joints that were clipped."""
         if len(q_target) != len(self.joint_names):
             raise ValueError(f"expected {len(self.joint_names)} targets, got {len(q_target)}")
-        return self.robot.command_positions(dict(zip(self.joint_names, q_target)), use_work=self.clip_to_work)
+        return self.robot.command_positions(dict(zip(self.joint_names, q_target)), use_work=self.clip_to_work,
+                                            max_step_rad=self.max_step_rad)

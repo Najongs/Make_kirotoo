@@ -112,3 +112,22 @@ def test_policy_io_order_and_clip():
         assert robot.read_state(["R_knee"])["R_knee"]["position_rad"] == pytest.approx(R(116.1), abs=R(0.1))
         with pytest.raises(ValueError):
             io.act(target[:-1])
+
+
+def test_policy_io_max_step_override_for_getup():
+    # get-up jumps targets end to end; the per-command guard must be switchable per policy
+    config = calibrated(load_config(V20))
+    knee = config.joints["R_knee"]
+    port = FakePort(servos_for(config, R_knee={"position": knee.tick(R(10))}))
+    with Robot(config, port_handlers={"opencr": port}, settle_s=0) as robot:
+        robot.arm()
+        walk = PolicyIO(robot)                      # robot default 7 deg
+        getup = PolicyIO(robot, max_step_rad=math.inf)
+        q = walk.observe()["q"]
+        i = walk.joint_names.index("R_knee")
+        target = list(q)
+        target[i] = R(60)
+        walk.act(target)
+        assert robot.last_command["R_knee"] == pytest.approx(R(17), abs=R(0.1))
+        getup.act(target)
+        assert robot.last_command["R_knee"] == pytest.approx(R(60), abs=R(0.1))
