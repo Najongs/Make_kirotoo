@@ -33,7 +33,8 @@ for d in sorted(glob.glob(os.path.join(root, "*/"))):
     fig.suptitle(f"{name} — 부품 {k}개, 출력 방향 그대로(바닥이 판), 크기는 각자 다름", fontsize=13)
     plt.tight_layout(rect=[0, 0, 1, 0.95], h_pad=2.5); out = os.path.join(d, f"_모아보기_{name}.png"); fig.savefig(out); plt.close(fig); print(out)
     rows_all.append((name, rows))
-L = ["# PRINT_v2 메시 점검 (2026-11-29, 출력 묶음 STL 52개 — 모두 솔리드 하나로 합친 것)", "",
+import datetime
+L = [f"# PRINT_v2 메시 점검 ({datetime.date.today()}, 출력 묶음 STL {sum(len(r) for _, r in rows_all)}개 — 모두 솔리드 하나)", "",
      "- 기준: 열린 모서리 0 = 닫힌 메시. 부피는 STL 에서 잰 값(cm³). 크기는 출력 방향 그대로 x×y×z mm, 판 220×220×220 안이어야 함.",
      "- 만든 스크립트: `print_tests/tools/print_sheet.py out20/PRINT_v2`(꼭짓점 0.0001 mm 반올림으로 모서리 짝 셈).", ""]
 for name, rows in rows_all:
