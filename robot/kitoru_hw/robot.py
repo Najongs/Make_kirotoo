@@ -18,9 +18,11 @@ from .safety import Event, SafetyMonitor, SafetyStop, apply_pair_limits, clip_to
 
 SAVED_REGISTERS = ("PROFILE_ACCELERATION", "PROFILE_VELOCITY", "GOAL_POSITION", "GOAL_PWM")
 WATCHDOG_UNIT_MS = 20
-# Jump guard per command. XM430-W350 runs 4.5 rad/s with no load at 11.1 V, so in one 20 ms
-# cycle (50 Hz policy) it cannot move more than about 0.09 rad = 5.2 deg. A bigger jump is a bug.
-DEFAULT_MAX_STEP_DEG = 5.0
+# Jump guard per command. XL430-W250 runs 5.97 rad/s with no load (sim model, kitoru-rl DEPLOY.md),
+# so in one 20 ms cycle (50 Hz policy) it cannot move more than about 0.12 rad = 6.8 deg. A bigger jump
+# is a bug. 7 deg also exceeds stall / kp (1.4 / 12.8 rad = 6.3 deg), so the guard never lowers the
+# torque the get-up policy asks for.
+DEFAULT_MAX_STEP_DEG = 7.0
 
 
 class Robot:

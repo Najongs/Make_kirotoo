@@ -334,7 +334,7 @@ def test_policy_io_with_servos_and_imu_on_one_port(so):
         imu = oi.OpenCRImu.from_config(robot.buses["opencr"], config.imu).open()
         io = PolicyIO(robot, imu=imu)
         obs = io.observe()
-        assert len(obs["q"]) == 15 and set(obs["timing"]) == {"servo_read_s", "imu_read_s"}
+        assert len(obs["q"]) == 17 and set(obs["timing"]) == {"servo_read_s", "imu_read_s"}
         io.observe()
         summary = io.timing.summary()
         assert summary["servo_read"]["count"] == 2 and summary["imu_read"]["count"] == 2

@@ -38,3 +38,13 @@ def calibrated_yaml(tmp_path):
     path.write_text(open(V20, encoding="utf-8").read().replace("calibrated: false", "calibrated: true"),
                     encoding="utf-8")
     return str(path)
+
+
+def unfilled_yaml(tmp_path):
+    """calibrated_yaml with R_hip_roll limits set to null (a joint whose range is not filled yet)."""
+    path = tmp_path / "joints_unfilled.yaml"
+    text = open(calibrated_yaml(tmp_path), encoding="utf-8").read()
+    for key in ("soft_limit_rad", "work_limit_rad"):
+        text = text.replace(f"{key}: [-0.43633, 0.03491]", f"{key}: null")  # R_hip_roll only (L is mirrored)
+    path.write_text(text, encoding="utf-8")
+    return str(path)

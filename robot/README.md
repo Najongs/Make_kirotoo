@@ -1,7 +1,7 @@
 # 키토루 서보 제어 기초 코드 (`robot/`)
 
 PC 나 Jetson Nano 에서 OpenCR(USB) 을 거쳐 Dynamixel X430 서보(XL430 · XC430 · XM430)를 움직이는 코드입니다.
-소유자가 PC 에서 확인한 `XL430_robot_base.py`(지금 `legacy/` 에 그대로 있음)를 나눠서, 관절 15개(나중에 17개)를 같은 코드로 다룰 수 있게 했습니다.
+소유자가 PC 에서 확인한 `XL430_robot_base.py`(지금 `legacy/` 에 그대로 있음)를 나눠서, 관절 17개(v22: 다리 12 · 머리 크랭크 1 · 팔 흔들기 2 · 팔꿈치 2, 모두 XL430-W250)를 같은 코드로 다룰 수 있게 했습니다.
 
 - **이 코드는 걷기 제어기가 아닙니다.** 관절 각을 읽고, 목표 각을 안전하게 보내는 아래층입니다. 걷기는 나중에 정책(강화학습)이 이 위에서 돕니다(8절).
 - **이 머신(DGX_1)에는 로봇이 없어서, 실제 서보로는 한 번도 안 돌렸습니다.** 시험은 가짜 서보(10절)로만 했습니다.
@@ -19,7 +19,7 @@ PC 나 Jetson Nano 에서 OpenCR(USB) 을 거쳐 Dynamixel X430 서보(XL430 · 
 | `kitoru_hw/opencr_imu.py` | OpenCR 보드 IMU 를 가상 ID 200 으로 읽어 몸통 기준 중력 방향 · 각속도로 바꿈(3.1절) |
 | `firmware/opencr_bridge_imu/` | OpenCR 펌웨어: 서보 패킷은 그대로 넘기고, ID 200 만 IMU 값으로 직접 답함(3.1절) |
 | `kitoru_hw/timing.py` | 제어 주기 계산식 |
-| `config/joints_v20.yaml` | v20 관절 15개: 이름 · ID · 모델 · 단자 · 방향 · 영점 · 한계 |
+| `config/joints_v20.yaml` | v22 관절 17개(파일 이름만 v20): 이름 · ID · 모델 · 단자 · 방향 · 영점 · 한계. 순서 = 정책 순서 |
 | `config/bench_legacy.yaml` | 원본 시험대와 똑같은 설정(XL430 ID 6 · 7 · 12) |
 | `tools/read_demo.py` | 읽기만 / `--demo`(약 5° 움직였다 돌아옴) / `--rate`(읽기 속도 재기). 원본 기능 그대로 |
 | `tools/scan_ids.py` | 브로드캐스트 ping 으로 버스의 서보를 모두 찾고 YAML 과 대조 |
@@ -68,7 +68,7 @@ python tools/scan_ids.py --port /dev/ttyACM0             # Linux
   - USB 5 V 로는 XL430 최저 전압(6 V 쪽) 아래라 서보가 안 돕니다.
   - 공식 문서에는 「서보 전원이 어디서 오는지」 문장이 없습니다 [확인 필요].
   - OpenCR 입력 퓨즈는 10 A(LittleFuse 0453010, 공식 문서)입니다. 넘어질 때 순간 14.5 A(시뮬, `HIPROLL_STUDY`)가 이 퓨즈에 걸리는지는 [확인 필요].
-- **TTL 단자 셋:** 공식 문서에 Dynamixel 포트는 `Serial3` 하나로 나옵니다. 그래서 TTL1(오른다리) · TTL2(왼다리) · TTL3(팔 + 머리)는 한 버스에 나란히 붙은 것으로 보고, YAML 의 `connector` 는 배선 이름으로만 씁니다 [확인 필요: 「나란히 붙는다」는 문장은 문서에 없음]. 그래서 **ID 15개는 모두 달라야 합니다.**
+- **TTL 단자 셋:** 공식 문서에 Dynamixel 포트는 `Serial3` 하나로 나옵니다. 그래서 TTL1(오른다리) · TTL2(왼다리) · TTL3(팔 + 머리)는 한 버스에 나란히 붙은 것으로 보고, YAML 의 `connector` 는 배선 이름으로만 씁니다 [확인 필요: 「나란히 붙는다」는 문장은 문서에 없음]. 그래서 **ID 17개는 모두 달라야 합니다.**
 - **IMU:** OpenCR 보드의 ICM-20648 을 쓰려면 `usb_to_dxl` 대신 `firmware/opencr_bridge_imu` 를 올립니다(3.1절, 소유자 결정 2026-11-28 「A. OpenCR 펌웨어」). 안 되면 Jetson I2C 에 따로 붙인 IMU 가 대비책(B)입니다.
 
 ### 3.1 IMU 펌웨어 `firmware/opencr_bridge_imu`
@@ -203,7 +203,7 @@ with Robot(config) as robot:                       # 포트는 서보와 같이 
   - 쓰기: 14 + n × (1 + 4) 바이트
 - 한 바이트는 선 위에서 10 bit(8N1)입니다.
 - 서보는 답하기 전에 Return Delay Time(9) 만큼 기다립니다. 공장값은 250 × 2 µs = 500 µs 입니다.
-- 예: 서보 15개, 1 Mbps → (14 + 15) + 15 × 21 + (14 + 75) = 433 바이트 = 4.33 ms.
+- 예: 서보 15개, 1 Mbps → (14 + 15) + 15 × 21 + (14 + 75) = 433 바이트 = 4.33 ms. 아래 표도 15개 기준입니다(지금 17개면 (14 + 17) + 17 × 21 + (14 + 85) = 487 바이트 = 4.87 ms).
 
 **`python tools/bus_timing.py` 결과** (한 주기 시간과 그때 가능한 최대 주파수)
 
@@ -281,7 +281,7 @@ with DxlBus("/dev/kitoru_opencr", 1_000_000, {"R_knee": (4, "XM430-W350")}) as b
 
 | 규칙 | 하는 일 | 근거 |
 | --- | --- | --- |
-| 한계로 자르기 | 명령 각을 `soft_limit_rad` 로 자릅니다. 한계가 없으면(`null`) 그 관절은 명령을 거부합니다 | `joint_ranges_v19.csv` ∩ `out20/joints.csv` |
+| 한계로 자르기 | 명령 각을 `soft_limit_rad` 로 자릅니다. 한계가 없으면(`null`) 그 관절은 명령을 거부합니다 | 작업 범위 = kitoru-rl `deploy/getup_t44_s1/DEPLOY.md` 3절, 한계 = `out20/LEG_PRINT_KIT_R.md` 「조립 뒤 범위 확인」 |
 | 서보 한계 재검사 | 자른 뒤 tick 이 서보의 Min/Max Position Limit 밖이면 거부합니다(원본과 같음) | 원본 |
 | 짝 관절 | `lo ≤ a·q₁ + b·q₂ ≤ hi` 를 넘으면 두 관절을 가장 적게 옮깁니다. 지금 자리(두 고관절 요, ±40°)만 있고 꺼져 있습니다 [확인 필요] | `JOINT_RANGES.md` 2절 |
 | 넘어짐 | 몸통 기울기 > 25° 이면 모든 관절 Goal PWM 을 265(30 %)로 한 패킷에. 다시 서면 `reset_fall()` | `BATTERY_6000.md` |
@@ -313,8 +313,8 @@ with Robot(load_config("config/joints_v20.yaml")) as robot:
     robot.arm(profile_velocity=100, watchdog_ms=100)  # 100 × 0.229 rpm = 2.4 rad/s 상한, 100 ms 끊기면 멈춤
     io = PolicyIO(robot, imu=my_imu)
     for step in range(...):
-        obs = io.observe()         # {"q": [15], "dq": [15], "imu": {...} 또는 None, "time": …}
-        io.act(policy(obs))        # 목표 각 15개, YAML 순서, 라디안. 작업 범위로 잘림
+        obs = io.observe()         # {"q": [17], "dq": [17], "imu": {...} 또는 None, "time": …}
+        io.act(policy(obs))        # 목표 각 17개, YAML 순서, 라디안. 작업 범위로 잘림
         if step % 20 == 0:
             robot.safety_step(tilt_deg=tilt_from(obs["imu"]))  # 넘어짐 · 전압 · 온도
 ```

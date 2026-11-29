@@ -6,7 +6,7 @@ import shutil
 
 import pytest
 
-from conftest import BENCH, V20, calibrated, calibrated_yaml, servos_for
+from conftest import BENCH, V20, calibrated, calibrated_yaml, servos_for, unfilled_yaml
 from fake_dxl import SYNC_WRITE, FakePort
 from kitoru_hw import joints as joints_module
 from kitoru_hw.joints import load_config, update_zero_offsets
@@ -153,12 +153,12 @@ def test_6_command_jump_is_limited_per_command():
     robot, port, config = make()
     with robot:
         robot.arm(["R_knee"])
-        assert robot.max_step_rad == pytest.approx(R(5))
+        assert robot.max_step_rad == pytest.approx(R(7))
         assert robot.command_positions({"R_knee": R(60)}) == ["R_knee"]
-        assert robot.read_state(["R_knee"])["R_knee"]["position_rad"] == pytest.approx(R(5), abs=R(0.1))
+        assert robot.read_state(["R_knee"])["R_knee"]["position_rad"] == pytest.approx(R(7), abs=R(0.1))
         robot.command_positions({"R_knee": R(60)})
-        assert robot.last_command["R_knee"] == pytest.approx(R(10))
-        assert robot.command_positions({"R_knee": R(12)}) == []  # small step passes unchanged
+        assert robot.last_command["R_knee"] == pytest.approx(R(14))
+        assert robot.command_positions({"R_knee": R(16)}) == []  # small step passes unchanged
 
 
 # 7 ---------------------------------------------------------------------------
@@ -189,7 +189,7 @@ def test_8_unfilled_joint_range_capped_at_30_deg(tmp_path):
     config = load_config(V20)
     port = FakePort(servos_for(config))
     with pytest.raises(SystemExit):
-        range_check.main(["--config", calibrated_yaml(tmp_path), "--joint", "R_hip_roll", "--lo", "-31", "--hi", "5",
+        range_check.main(["--config", unfilled_yaml(tmp_path), "--joint", "R_hip_roll", "--lo", "-31", "--hi", "5",
                           "--yes"], port_handlers={"opencr": port}, settle_s=0)
     assert servo(port, config, "R_hip_roll").get("TORQUE_ENABLE") == 0
 

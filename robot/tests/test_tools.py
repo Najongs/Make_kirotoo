@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-from conftest import V20, calibrated_yaml, servos_for
+from conftest import V20, calibrated_yaml, servos_for, unfilled_yaml
 from fake_dxl import FakePort, FakeServo
 from kitoru_hw.joints import load_config
 from kitoru_hw.timing import cycle_time
@@ -18,7 +18,7 @@ def test_scan_reports_missing_and_extra(capsys):
     servos = [s for s in servos_for(config) if s.motor_id != 4] + [FakeServo(40)]
     scan_ids.main(["--port", "fake"], port_factory=lambda name: FakePort(servos))
     out = capsys.readouterr().out
-    assert "14 servo(s)" not in out and "15 servo(s)" in out
+    assert "16 servo(s)" not in out and "17 servo(s)" in out
     assert "missing  ID   4 R_knee" in out and "extra    ID  40" in out
 
 
@@ -65,28 +65,29 @@ def test_range_check_stops_short_at_obstacle(capsys, tmp_path):
 def test_range_check_needs_limits_for_unfilled_joint(tmp_path):
     config = load_config(V20)
     with pytest.raises(SystemExit):
-        range_check.main(["--config", calibrated_yaml(tmp_path), "--joint", "R_hip_roll", "--yes"],
+        range_check.main(["--config", unfilled_yaml(tmp_path), "--joint", "R_hip_roll", "--yes"],
                          port_handlers={"opencr": FakePort(servos_for(config))}, settle_s=0)
 
 
 def test_range_check_unfilled_joint_with_explicit_range(capsys, tmp_path):
     config = load_config(V20)
     port = FakePort(servos_for(config))
-    range_check.main(["--config", calibrated_yaml(tmp_path), "--joint", "R_hip_roll", "--lo", "-5", "--hi", "5",
+    path = unfilled_yaml(tmp_path)
+    range_check.main(["--config", path, "--joint", "R_hip_roll", "--lo", "-5", "--hi", "5",
                       "--step", "5", "--timeout", "0.05", "--yes"],
                      port_handlers={"opencr": port}, settle_s=0)
     out = capsys.readouterr().out
     assert "for this run only" in out and out.count(" ok ") == 2
     servo = port.servos[config.joints["R_hip_roll"].motor_id]
     assert servo.get("TORQUE_ENABLE") == 0 and servo.get("PRESENT_POSITION") == 2048
-    assert load_config(V20).joints["R_hip_roll"].soft_limits_rad is None  # YAML untouched
+    assert load_config(path).joints["R_hip_roll"].soft_limits_rad is None  # YAML untouched
 
 
 def test_cycle_time_numbers():
-    # 15 servos, 1 Mbps: (14+15) + 15*(11+10) + (14+15*5) = 433 bytes -> 4.33 ms
-    t = cycle_time(15, 1_000_000)
-    assert t.wire_ms == pytest.approx(4.33)
-    assert cycle_time(15, 1_000_000, return_delay_us=500).total_ms == pytest.approx(4.33 + 7.5)
+    # 17 servos, 1 Mbps: (14+17) + 17*(11+10) + (14+17*5) = 487 bytes -> 4.87 ms
+    t = cycle_time(17, 1_000_000)
+    assert t.wire_ms == pytest.approx(4.87)
+    assert cycle_time(17, 1_000_000, return_delay_us=500).total_ms == pytest.approx(4.87 + 8.5)
     assert cycle_time(17, 4_000_000).rate_hz > cycle_time(17, 2_000_000).rate_hz > cycle_time(17, 1_000_000).rate_hz
 
 

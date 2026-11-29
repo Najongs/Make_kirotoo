@@ -8,22 +8,19 @@ from kitoru_hw import control_table as ct
 from kitoru_hw.joints import load_config, update_zero_offsets
 
 
-def test_v20_has_15_servo_joints_with_unique_ids():
+def test_v20_has_17_servo_joints_with_unique_ids():
     config = load_config(V20)
-    assert len(config.joints) == 15
-    assert len({j.motor_id for j in config.joints.values()}) == 15
+    assert len(config.joints) == 17
+    assert len({j.motor_id for j in config.joints.values()}) == 17
     assert {j.connector for j in config.joints.values()} == {"TTL1", "TTL2", "TTL3"}
-    models = {n: j.model for n, j in config.joints.items()}
-    assert models["R_knee"] == "XM430-W350" and models["R_hip_roll"] == "XM430-W350"
-    assert models["R_ankle_pitch"] == "XC430-W240"
-    assert models["R_hip_yaw"] == models["R_arm_swing"] == models["nod_crank"] == "XL430-W250"
+    assert {j.model for j in config.joints.values()} == {"XL430-W250"}  # all 17 are XL430-W250 (owner decision)
 
 
 def test_v20_limits_are_conservative():
     j = load_config(V20).joints
-    assert j["R_hip_roll"].soft_limits_rad is None and j["L_hip_roll"].soft_limits_rad is None
-    assert math.degrees(j["R_hip_pitch"].soft_limits_rad[1]) < 85.5  # v19 value does not fit v20
-    assert math.degrees(j["R_knee"].soft_limits_rad[1]) == pytest.approx(98.2, abs=1e-3)
+    assert all(joint.soft_limits_rad is not None for joint in j.values())  # v22: every joint has a range
+    assert math.degrees(j["R_hip_pitch"].soft_limits_rad[1]) == pytest.approx(114.5, abs=1e-3)  # first contact
+    assert math.degrees(j["R_knee"].soft_limits_rad[1]) == pytest.approx(117.6, abs=1e-3)
     for joint in j.values():
         if joint.soft_limits_rad and joint.work_limits_rad:
             (s_lo, s_hi), (w_lo, w_hi) = joint.soft_limits_rad, joint.work_limits_rad

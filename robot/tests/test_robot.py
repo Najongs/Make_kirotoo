@@ -2,6 +2,8 @@ import math
 
 import pytest
 
+from dataclasses import replace
+
 from conftest import V20, calibrated, servos_for
 from fake_dxl import SYNC_WRITE, FakePort
 from kitoru_hw.joints import load_config
@@ -33,7 +35,7 @@ def test_arm_command_disarm_restores_registers():
         assert clipped == ["R_knee"]
         assert len(port.instructions(SYNC_WRITE)) == 1  # one packet for the whole pose
         state = robot.read_state(LEGS)
-        assert state["R_knee"]["position_rad"] == pytest.approx(R(98.2), abs=R(0.1))
+        assert state["R_knee"]["position_rad"] == pytest.approx(R(117.6), abs=R(0.1))
         assert state["L_knee"]["position_rad"] == pytest.approx(R(30), abs=R(0.1))
     assert knee.get("TORQUE_ENABLE") == 0 and knee.get("PROFILE_VELOCITY") == 77
 
@@ -44,8 +46,10 @@ def test_arm_refuses_pose_outside_limits_and_unlimited_joint():
         with pytest.raises(ValueError, match="outside the configured joint limits"):
             robot.arm(["R_knee"])
         assert robot.armed == []
+        hip_roll = robot.joints["R_hip_roll"]  # a joint whose range is not filled yet
+        robot.joints["R_hip_roll"] = replace(hip_roll, soft_limits_rad=None, work_limits_rad=None)
         with pytest.raises(ValueError, match="no software limits"):
-            robot.arm(["R_hip_roll"])  # [v20 후 채움] range not filled yet
+            robot.arm(["R_hip_roll"])
 
 
 def test_arm_refuses_wrong_mode():
@@ -95,19 +99,16 @@ def test_overheat_stops_robot():
 
 def test_policy_io_order_and_clip():
     config = calibrated(load_config(V20))
-    for name in ("R_hip_roll", "L_hip_roll"):  # give the unfilled joints a temporary range for this test
-        j = config.joints[name]
-        config.joints[name] = type(j)(**{**j.__dict__, "soft_limits_rad": (R(-10), R(10))})
     knee = config.joints["R_knee"]
-    port = FakePort(servos_for(config, R_knee={"position": knee.tick(R(92))}))
+    port = FakePort(servos_for(config, R_knee={"position": knee.tick(R(112))}))
     with Robot(config, port_handlers={"opencr": port}, settle_s=0) as robot:
         io = PolicyIO(robot)
         obs = io.observe()
-        assert obs["joint_names"] == list(config.joints) and len(obs["q"]) == 15 and obs["imu"] is None
+        assert obs["joint_names"] == list(config.joints) and len(obs["q"]) == 17 and obs["imu"] is None
         robot.arm()
         target = list(obs["q"])
-        target[obs["joint_names"].index("R_knee")] = R(97)  # from 92: inside soft (98.2), outside work (93.2)
+        target[obs["joint_names"].index("R_knee")] = R(117)  # from 112: inside soft (117.6), outside work (116.1)
         assert io.act(target) == ["R_knee"]
-        assert robot.read_state(["R_knee"])["R_knee"]["position_rad"] == pytest.approx(R(93.2), abs=R(0.1))
+        assert robot.read_state(["R_knee"])["R_knee"]["position_rad"] == pytest.approx(R(116.1), abs=R(0.1))
         with pytest.raises(ValueError):
             io.act(target[:-1])
