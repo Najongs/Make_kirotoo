@@ -21,12 +21,14 @@ EEPROM_END = 64
 
 class FakeServo:
     def __init__(self, motor_id, model="XL430-W250", position=2048, voltage_v=12.0, temperature_c=35,
-                 blocked=None, ignore_broadcast=False, stuck_torque=False):
+                 blocked=None, ignore_broadcast=False, stuck_torque=False, move_after_reads=0):
         m = ct.MODELS[model]
         self.memory = bytearray(256)
         self.blocked = blocked  # (lo_tick, hi_tick): a part stops the horn outside this
         self.ignore_broadcast = ignore_broadcast  # e.g. a servo that missed the broadcast packet
         self.stuck_torque = stuck_torque          # a servo whose torque never turns off
+        self.move_after_reads = move_after_reads  # command latency: a new goal shows up only after this many reads
+        self.pending = None                       # [goal tick, reads left] while a delayed move is waiting
         for name, value in (("MODEL_NUMBER", m.number), ("FIRMWARE_VERSION", 46), ("ID", motor_id),
                             ("BAUD_RATE", 3), ("RETURN_DELAY_TIME", 250), ("OPERATING_MODE", 3),
                             ("TEMPERATURE_LIMIT", m.temperature_limit_c),
@@ -63,8 +65,21 @@ class FakeServo:
             goal = self.get("GOAL_POSITION")
             if self.blocked:
                 goal = min(max(goal, self.blocked[0]), self.blocked[1])
-            self.set("PRESENT_POSITION", goal)  # an ideal servo reaches the goal at once
+            if self.move_after_reads:
+                self.pending = [goal, self.move_after_reads]
+            else:
+                self.set("PRESENT_POSITION", goal)  # an ideal servo reaches the goal at once
         return 0
+
+    def on_read(self):
+        """Called before each READ / SYNC READ answer: the first move_after_reads reads still see the old position."""
+        if self.pending is None:
+            return
+        if self.pending[1] == 0:
+            self.set("PRESENT_POSITION", self.pending[0])
+            self.pending = None
+        else:
+            self.pending[1] -= 1
 
 
 class FakePort(PortHandler):
@@ -132,6 +147,7 @@ class FakePort(PortHandler):
         elif instruction == READ:
             address, size = word(0), word(2)
             for servo in targets:
+                servo.on_read()
                 self._status(servo.motor_id, 0, servo.memory[address:address + size])
         elif instruction == WRITE:
             address, data = word(0), params[2:]
@@ -143,6 +159,7 @@ class FakePort(PortHandler):
             address, size = word(0), word(2)
             for target_id in params[4:]:
                 if target_id in self.servos:
+                    self.servos[target_id].on_read()
                     self._status(target_id, 0, self.servos[target_id].memory[address:address + size])
         elif instruction == SYNC_WRITE:
             address, size = word(0), word(2)

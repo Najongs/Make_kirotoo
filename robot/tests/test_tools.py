@@ -8,6 +8,7 @@ from fake_dxl import FakePort, FakeServo
 from kitoru_hw.joints import load_config
 from kitoru_hw.timing import cycle_time
 
+import cmd_latency
 import range_check
 import record_zero
 import scan_ids
@@ -98,3 +99,58 @@ def test_read_demo_main_read_and_rate(capsys):
     read_demo.main(["--rate", "5"], port_handlers={"opencr": FakePort(servos)}, settle_s=0)
     out = capsys.readouterr().out
     assert "position: joint_6=0.00 deg (2048 ticks)" in out and "5 sync reads of 3 joints" in out
+
+
+def _goal_ticks(port, motor_id):
+    """Goal Position(116) values sent to one servo by Sync Write, in order."""
+    ticks = []
+    for packet in port.instructions(0x83):
+        params = packet[8:-2]
+        if params[0] | params[1] << 8 != 116:
+            continue
+        body = params[4:]
+        for i in range(0, len(body), 5):
+            if body[i] == motor_id:
+                ticks.append(int.from_bytes(bytes(body[i + 1:i + 5]), "little"))
+    return ticks
+
+
+def test_cmd_latency_reports_and_restores(capsys, tmp_path):
+    config = load_config(V20)
+    elbow = config.joints["R_elbow"]
+    port = FakePort(servos_for(config))
+    cmd_latency.main(["--config", calibrated_yaml(tmp_path), "--trials", "4", "--pause", "0", "--yes"],
+                     port_handlers={"opencr": port}, settle_s=0)
+    out = capsys.readouterr().out
+    trials = [line for line in out.splitlines() if line.strip().startswith("trial")]
+    assert len(trials) == 4 and all("NO MOVE" not in t and "   1 polls" in t for t in trials)
+    assert "Return Delay Time(9) 250 (500 us), Status Return Level(68) 2" in out
+    assert "latency: mean" in out and "(4/4 trials moved)" in out and "upper bound" in out
+    mean = float(out.split("latency: mean ")[1].split(" ms")[0])
+    assert mean >= 0
+    servo = port.servos[elbow.motor_id]
+    assert servo.get("TORQUE_ENABLE") == 0 and servo.get("PRESENT_POSITION") == elbow.zero_tick
+    assert servo.get("GOAL_PWM") == 885 and servo.get("PROFILE_VELOCITY") == 0 and servo.get("PROFILE_ACCELERATION") == 0
+    step_ticks = 3.0 / 360 * 4096
+    assert max(abs(t - elbow.zero_tick) for t in _goal_ticks(port, elbow.motor_id)) <= step_ticks + 1
+
+
+def test_cmd_latency_counts_delayed_start(capsys, tmp_path):
+    config = load_config(V20)
+    port = FakePort(servos_for(config, R_elbow={"move_after_reads": 3}))
+    cmd_latency.main(["--config", calibrated_yaml(tmp_path), "--trials", "2", "--pause", "0", "--yes"],
+                     port_handlers={"opencr": port}, settle_s=0)
+    trials = [line for line in capsys.readouterr().out.splitlines() if line.strip().startswith("trial")]
+    assert len(trials) == 2 and all("   4 polls" in t for t in trials)  # 3 polls still at the start, the 4th moved
+    assert port.servos[config.joints["R_elbow"].motor_id].get("TORQUE_ENABLE") == 0
+
+
+def test_cmd_latency_refuses_big_step_and_uncalibrated(tmp_path):
+    config = load_config(V20)
+    with pytest.raises(SystemExit):
+        cmd_latency.main(["--config", calibrated_yaml(tmp_path), "--step-deg", "6", "--yes"],
+                         port_handlers={"opencr": FakePort(servos_for(config))}, settle_s=0)
+    port = FakePort(servos_for(config))
+    with pytest.raises(SystemExit):
+        cmd_latency.main(["--config", V20, "--yes"], port_handlers={"opencr": port}, settle_s=0)
+    assert all(s.get("TORQUE_ENABLE") == 0 for s in port.servos.values())

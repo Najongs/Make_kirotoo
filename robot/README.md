@@ -25,6 +25,7 @@ PC 나 Jetson Nano 에서 OpenCR(USB) 을 거쳐 Dynamixel X430 서보(XL430 · 
 | `tools/scan_ids.py` | 브로드캐스트 ping 으로 버스의 서보를 모두 찾고 YAML 과 대조 |
 | `tools/record_zero.py` | 영점 자세에서 현재 값을 읽어 `zero_offset` 을 YAML 에 저장 |
 | `tools/range_check.py` | 한 관절씩 느린 속도 · 낮은 PWM 으로 범위 확인 |
+| `tools/cmd_latency.py` | 한 관절의 명령 지연(목표 쓰기 → 서보가 움직이기 시작) 재기: 3° 작은 걸음을 여러 번, Return Delay Time · Status Return Level 도 읽어 출력(8절) |
 | `tools/bus_timing.py` | 통신 속도별 제어 주기 표 출력(하드웨어 필요 없음) |
 | `tools/imu_check.py` | IMU 펌웨어 확인: PING 200, 몸통 · 칩 축 값 실시간 출력, 서보 읽기 · IMU 읽기 시간(토크는 안 건드림) |
 | `tools/imu_level.py` | IMU 수평 영점 보정: 몸통을 수평으로 잡고 중력 방향을 재서 `imu.r_level` 저장, 장착 기울기 경고(3.1절, 토크는 안 건드림) |
@@ -336,7 +337,7 @@ from kitoru_hw.policy_io import PolicyIO
 
 with Robot(load_config("config/joints_v20.yaml")) as robot:
     robot.start_monitor()          # 서보에서 온도 · 전압 한계를 읽음
-    robot.arm(profile_velocity=100, watchdog_ms=100)  # 첫 시험: 100 × 0.229 rpm = 2.4 rad/s 상한, 100 ms 끊기면 멈춤
+    robot.arm(profile_velocity=100, profile_acceleration=0, watchdog_ms=100)  # 첫 시험: 100 × 0.229 rpm = 2.4 rad/s 상한, 가속 제한 없음, 100 ms 끊기면 멈춤
     io = PolicyIO(robot, imu=my_imu)
     for step in range(...):
         obs = io.observe()         # {"q": [17], "dq": [17], "imu": {...} 또는 None, "time": …}
@@ -345,6 +346,7 @@ with Robot(load_config("config/joints_v20.yaml")) as robot:
         robot.safety_step(tilt_deg=tilt_from(obs["imu"]), read_health=(step % 20 == 0))
 ```
 
+- **정책을 돌릴 때는 `profile_acceleration=0`(가속 제한 없음)으로 켭니다.** `arm()` 기본값 5 는 약 1.9 rad/s² 라 0.3° 움직이는 데만 약 75 ms 가 걸립니다 [추정, e-manual 단위 214.577 rev/min²]. 시뮬 서보 모델(kitoru-rl `envs/kitoru_walk/scene.py`)에는 가속 제한이 없고, 일어나기는 명령 지연 50 ms 에서 58–61 % 로 떨어집니다(30 ms 면 94–95 %, kitoru-rl 7a49b15). 손으로 움직이는 도구(`range_check.py`)는 기본값 그대로 둡니다.
 - **`profile_velocity=0`(속도 제한 없음)으로 시작하지 마세요.**
   - 정책이 튀는 목표를 내면 서보가 최고 속도로 갑니다.
   - 처음에는 위처럼 상한을 두고(2.4 rad/s 면 걷기가 제대로 안 됩니다), 받쳐 든 시험이 끝나면 **230(5.5 rad/s)** 으로 올립니다. 걷기 정책(0.3 m/s)은 관절 속도 상위 1 % 3.3, 최대 4.94 rad/s, 가장 빠른 고관절 피치 최대 4.5 rad/s 를 씁니다 [시뮬 실측, kitoru-rl `docs/branches/robust.md` 2026-11-29]. 실물 무부하 속도가 이보다 낮으면 고관절 피치가 먼저 한계에 닿으니 조립 뒤 잽니다.
@@ -356,10 +358,15 @@ with Robot(load_config("config/joints_v20.yaml")) as robot:
     - 어림 [추정]: 서보 17개 Sync Read 1 Mbps · Return Delay 0 은 선 위 4.9 ms + USB 왕복 1–2 ms, IMU 읽기(가상 ID) 1–2 ms, Jetson 정책 계산 약 1 ms(걷기 거울 평균은 두 번) → **합 약 8–11 ms 로 20 ms 안**입니다. 실측이 필요합니다.
     - 위 고리 순서(읽기 → 정책 → 쓰기, 전압 · 온도 읽기는 쓴 뒤)를 지킵니다. 읽기와 쓰기 사이에 다른 일을 넣지 않습니다.
     - `PolicyIO` 가 매 주기 지연을 잽니다: `io.timing.summary()["obs_age"]`(평균 · 최대 ms), 예산을 넘은 주기 수 `io.late_cycles`. 받쳐 든 시험에서 최대가 20 ms 를 넘으면, 먼저 서보 하나가 답을 놓쳐 SDK 가 약 34 ms 기다린 주기인지 보고(5절), 그다음 2 Mbps 로 올립니다(선 위 2.4 ms).
+    - **명령 지연 재기** = `python tools/cmd_latency.py --port /dev/kitoru_opencr --joint <관절> --profile-acceleration 0`(기본 관절 `R_elbow`). 다리 관절은 들어 올려서 잽니다. 목표 쓰기 직전부터 Present Position 이 0.3° 넘게 바뀐 첫 읽기까지이고, 읽기 한 주기만큼의 반올림 · 서보가 실제로 움직이기 시작하는 시간 · 프로파일 가속 시간이 들어간 위쪽 값입니다.
+      - 두 값(`obs_age` + 명령 지연)을 합쳐 kitoru-rl 에 넘깁니다. 하나씩은 괜찮아도 겹치면 무너집니다: 서보 0.8배 + 마찰 0.4 + 명령 지연 50 ms + 관측 지연 20 ms 가 겹치면 일어나기 55–61 %, 하나씩은 99 % 안팎 [시뮬 실측, kitoru-rl de92b84 `deploy/getup_t44_s1/DEPLOY.md` 9-3절].
+      - **프로파일 가속이 지연의 대부분일 수 있습니다.** `arm()` 기본 Profile Acceleration 5(× 214.577 rev/min² ≈ 1.9 rad/s²)이면 0.3° 를 지나는 데만 이상적으로 약 75 ms 입니다 [추정: e-manual 단위로 계산, 도구가 출력]. 위 예시 `arm()` 도 이 기본값을 씁니다. 그래서 두 번 잽니다: 먼저 `--profile-acceleration 0`(가속 제한 없음) — **이 값을 명령 지연으로 kitoru-rl 에 넘깁니다**. 그다음 정책 `arm()` 과 같은 `--profile-velocity` · `--profile-acceleration` 으로 — 가속 시간이 얼마나 더해지는지 봅니다.
+      - Return Delay Time 0 을 확인합니다(공장값 250 = 500 µs). 이 값은 읽기 답만 늦추고, 목표 쓰기에는 상관없습니다.
+      - Status Return Level 은 **2 그대로** 둡니다. 지금 코드에서 목표 각 쓰기(`command_positions` → `DxlBus.sync_write`)는 Sync Write 라 답이 없고 기다리지 않습니다(Status Return Level 과 상관없음). 반면 레지스터 하나 쓰기(`DxlBus.write`, `write*TxRx`)는 답을 기다리고, `arm()` 은 Status Return Level 2 가 아니면 토크를 켜지 않습니다. 1 로 바꾸면 `arm()` 이 거부하고, 고쳐도 하나 쓰기마다 답을 기다리다 시간 초과가 납니다.
   - **걷기 기본 정책 = `deploy/walk_symact_s0/policy_sym.onnx` 로 확정 (kitoru-rl e55c032, DEPLOY.md 6-5절).** 지금 배포본보다 0.3 m/s 속도 오차 ×0.885, 0.1 m/s ×0.82, 배터리 ×0.98, 돌기 0 흐름 0.35 → 0.13 °/s [시뮬 실측, 두 시드]. **반드시 `policy_sym.onnx` 로 돌립니다**(같은 가중치를 그냥 돌리면 대칭이 아님).
     - 걷기의 관측 지연 기준은 **정상 주기 10 ms 안**입니다. 한 걸음보다 짧은 지연에서 앞 0.3 m/s 오차는 0 ms 0.042–0.045, 10 ms 0.050–0.053, 15 ms 0.058–0.060 m/s 로 1 ms 마다 2–3 % 씩 완만히 늡니다(무너지지 않음).
     - **실물 `obs_age` 평균이 12 ms 를 넘으면 `deploy/walk_symactod_s0/policy_sym.onnx`(관측 지연을 넣어 학습한 판)로 바꿉니다.** 12 ms 아래에서는 symact 가 낫습니다.
-    - 조립 뒤 잴 것 두 가지: ① `io.timing.summary()["obs_age"]` 평균 · 최대 ② 명령 지연(목표 쓰기 → 서보가 움직이기 시작, 학습은 10–30 ms 를 흔듦). 둘 다 kitoru-rl 에 넘겨 두 지연을 합친 값으로 다시 판단합니다.
+    - 조립 뒤 잴 것 두 가지: ① `io.timing.summary()["obs_age"]` 평균 · 최대 ② 명령 지연(목표 쓰기 → 서보가 움직이기 시작, 학습은 10–30 ms 를 흔듦, `tools/cmd_latency.py`). 둘 다 kitoru-rl 에 넘겨 두 지연을 합친 값으로 다시 판단합니다.
   - (옛 배포본 res_sl2_hh 기록) **거울 평균 `policy_sym.onnx`** (kitoru-rl 06ec3fd, `deploy/walk_res_sl2_hh_s0/DEPLOY.md` 6-3절). 정책을 그대로 한 번, 좌우 뒤집어 한 번 계산해 평균 낸 것이고, 두 계산이 ONNX 안에 들어 있어 입력(관측 62) · 출력(행동 17)은 `policy.onnx` 와 같습니다. 바꿔 끼우기만 하면 됩니다. 돌기 명령 0 에서 정책이 혼자 도는 흐름이 1초에 0.3–0.4° → 0.06–0.08° 로 줄고, 속도 오차 · 배터리 · 관절 RMS · 넘어짐은 거의 같습니다 [시뮬 실측, 시드 0 · 1]. 「직전 행동」 칸에는 **평균 낸 뒤의 원래 출력**(×0.2 · 저역 거르기 · 7° 자르기 전)을 넣습니다. 서보 관성 좌우 차(로봇마다 ±2 °/s)와 자이로 치우침은 그대로라 yaw 바깥 고리와 카메라 방향 기준은 계속 씁니다.
   - **실물 시험 바닥에는 5 mm 넘는 문턱을 두지 않습니다.** 걷기 기본 정책은 5 mm 문턱은 거의 넘지만(넘어짐 2–3 %), 10 mm 면 76–78 %, 15 mm 면 98–99 % 넘어집니다 [시뮬 실측, c431abb]. 정책이 바닥을 못 보기 때문이고, 문턱을 섞어 학습하면 평지 배터리가 +22–29 % 늘어 접었습니다. 문턱을 카메라로 보고 멈추거나 피하는 것은 실물 코드 몫입니다.
   - 제자리 돌기는 관절 헐거움(백래시 · 데드밴드)에 약합니다: 0.25° 면 그대로, 0.5° 면 돌기 85 %, 1.0° 면 66 % [시뮬 실측]. 조립 뒤 고관절 요 · 롤 헐거움을 잽니다.
