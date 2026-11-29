@@ -28,7 +28,7 @@ from kitoru_hw.joints import update_imu_r_level
 from kitoru_hw.opencr_imu import IDENTITY, OpenCRImu, matvec, roll_pitch_from_gravity
 
 TARGET = (0.0, 0.0, -1.0)
-WARN_DEG = 5.0
+WARN_DEG = 3.0   # walk policy symact s0: fixed 2.9 deg tilt -> speed error x1.08, 5 deg -> x1.22-1.28 (kitoru-rl c431abb)
 REFUSE_DEG = 15.0
 
 
@@ -112,10 +112,10 @@ def main(argv=None, **robot_kwargs):
         for row in r_level:
             print(f"  - {fmt(row, 6)}")
         if tilt <= WARN_DEG:
-            print(f"OK: 장착 기울기 {tilt:.1f}° (5° 이내)")
+            print(f"OK: 장착 기울기 {tilt:.1f}° ({WARN_DEG:.0f}° 이내)")
         else:
-            print(f"경고: OpenCR 보드가 {tilt:.1f}° 기울어 달려 있습니다. 다시 달아 5° 안으로 맞추기를 권합니다 "
-                  "(시뮬 실측: 중력 방향 약 7° 치우침에서 일어나기 98 %, 약 14° 에서 59–60 %). "
+            print(f"경고: OpenCR 보드가 {tilt:.1f}° 기울어 달려 있습니다. 다시 달아 {WARN_DEG:.0f}° 안으로 맞추기를 권합니다 "
+                  "(시뮬 실측: 걷기 속도 오차 2.9° ×1.08 · 5° ×1.22–1.28, 일어나기 7° 98 % · 14° 59–60 %). "
                   "r_level 로 보정은 되지만 보드를 다시 달면 이 도구를 다시 돌리세요")
         if args.save:
             note = f"imu_level.py {datetime.date.today().isoformat()} 기울기 {tilt:.1f}°"
