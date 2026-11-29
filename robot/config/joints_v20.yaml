@@ -22,6 +22,9 @@ buses:
 safety:
   fall_tilt_deg: 25        # BATTERY_6000.md: 몸통 기울기 25° 넘으면
   fall_goal_pwm: 265       # 885 × 0.3, Goal PWM(100) 으로 (PWM Limit(36) 은 EEPROM 이라 토크 켠 채 못 씀)
+  # 넘어짐 기어 보호 [시뮬 실측, kitoru-rl docs/branches/getup.md 2026-11-29]: 25° 감지 뒤 140 ms 안에 걸리면 닿은 뒤 관절 최대 토크
+  # 중앙 1.07 → 0.41 N·m. safety_step() 을 제어 주기마다(20 ms) 부르고 감지 → PWM 쓰기를 60 ms 안에(여유 2배 넘음).
+  # PWM 0.3배는 전압 상한이라 움직이는 중에는 역기전력만큼 토크 0.3배보다 더 작다 → 시뮬의 토크 상한 0.3배보다 보수적 [추정].
   normal_goal_pwm: 885
   low_voltage_stop_v: 10.8 # 셀당 3.6 V
   low_voltage_warn_v: 11.1 # [추정] 경고만
