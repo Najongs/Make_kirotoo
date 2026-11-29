@@ -27,6 +27,7 @@ PC 나 Jetson Nano 에서 OpenCR(USB) 을 거쳐 Dynamixel X430 서보(XL430 · 
 | `tools/range_check.py` | 한 관절씩 느린 속도 · 낮은 PWM 으로 범위 확인 |
 | `tools/bus_timing.py` | 통신 속도별 제어 주기 표 출력(하드웨어 필요 없음) |
 | `tools/imu_check.py` | IMU 펌웨어 확인: PING 200, 몸통 · 칩 축 값 실시간 출력, 서보 읽기 · IMU 읽기 시간(토크는 안 건드림) |
+| `tools/imu_level.py` | IMU 수평 영점 보정: 몸통을 수평으로 잡고 중력 방향을 재서 `imu.r_level` 저장, 장착 기울기 경고(3.1절, 토크는 안 건드림) |
 | `legacy/XL430_robot_base.py` | 원본(내용 그대로) |
 | `tests/` | 가짜 서보로 도는 pytest |
 
@@ -120,9 +121,10 @@ python tools/scan_ids.py --port /dev/ttyACM0             # Linux
 **축(좌표)** — `config/joints_v20.yaml` 의 `imu:`
 
 ```
-v_몸통 = r_body_board · r_board_chip · v_칩
+v_몸통 = r_level · r_body_board · r_board_chip · v_칩
 r_body_board = [[0, 0, -1], [1, 0, 0], [0, -1, 0]]   # 보드 x → 몸통 +y, 보드 y → 몸통 −z, 보드 z(부품 면) → 몸통 −x
 r_board_chip = 단위행렬                                # [확인 필요] 아래 ②③ 에서 정함
+r_level      = 단위행렬                                # 수평 영점 보정 결과(아래 「수평 영점 보정」, imu_level.py 가 씀)
 ```
 
 - `r_body_board` 는 설계 형상(`code_v17/build17.py` `oc_box`, 보드 중심 몸통 좌표 약 (−0.070, 0, 0.280) m)에서 왔습니다. 몸통 축은 MuJoCo `torso` body 와 같은 축(x 앞, z 위)으로 봅니다(MJCF `torso` 에 회전 없음).
@@ -158,6 +160,16 @@ r_board_chip = 단위행렬                                # [확인 필요] 아
    - 전: `usb_to_dxl` 을 올린 상태에서 `python tools/read_demo.py --config config/joints_v20.yaml --rate 500`.
    - 후: 이 펌웨어로 바꾸고 같은 명령, 그리고 `python tools/imu_check.py --timing 500 --seconds 0`.
    - 서보 읽기 ms 가 거의 같아야 하고, `loop_max_us` 가 수십 µs 대여야 합니다 [추정]. IMU 읽기 ms 가 한 주기 시간에 더해집니다.
+
+**수평 영점 보정** (`tools/imu_level.py`)
+
+몸통이 수평일 때 `gravity_b` 가 (0, 0, −1) 이 되도록, 보드가 살짝 기울어 달린 만큼을 `imu.r_level` 로 되돌립니다. 정책이 가장 먼저 무너지는 시뮬-실물 차이가 이 중력 방향 치우침입니다.
+
+- **언제:** OpenCR 을 몸통에 단 뒤(위 ②③ 으로 `r_board_chip` 을 정한 다음) 한 번, 그리고 보드를 떼었다 다시 달 때마다.
+- **어떻게:** 몸통을 수평으로 잡고(전장 선반 윗면이나 골반 판에 수평계) 가만히 둔 채 `python tools/imu_level.py --port /dev/kitoru_opencr --save`. 약 2 초(50 Hz 100 표본) 평균하고, 그동안 움직이면(각속도 0.05 rad/s 초과, 또는 표본이 평균에서 1° 넘게 벌어짐) 저장하지 않습니다. 토크는 건드리지 않습니다(`--no-servos` 로 서보 전원 없이도 됨).
+- 재는 값은 지금 `r_level` 을 빼고 `r_body_board · r_board_chip` 만 거친 중력이라, 다시 돌려도 같은 `r_level` 이 나옵니다. YAML 은 `r_level:` 아래 세 줄만 고쳐 씁니다(첫 줄 끝에 날짜 · 기울기 메모).
+- **5° 규칙:** 장착 기울기 5° 이하면 그대로, 5–15° 면 저장은 하되 보드를 다시 달아 5° 안으로 맞추라고 경고, 15° 넘으면 저장을 거부합니다(`r_board_chip` 이 틀렸거나 몸통이 수평이 아님). 근거: kitoru-rl f5c7c29 `deploy/getup_t44_s1/DEPLOY.md` 9절, 중력 방향이 약 7° 치우치면 일어나기 98 %, 약 14° 면 59–60 % [시뮬 실측].
+- **다음 약점은 관측 잡음:** 시뮬 기준 잡음 4배에서 일어나기는 99 % 지만 끝까지 서 있기는 69–70 % 입니다. IMU 보드는 단단히 고정하고 스펀지 · 폼을 끼우지 마세요.
 
 **Jetson 쪽 코드**
 
@@ -367,7 +379,7 @@ rm -rf tmp && find . -name __pycache__ -prune -exec rm -rf {} +
   - 토크가 켜져 있으면 EEPROM 쓰기를 거부합니다.
 - 원본 스크립트도 같은 가짜 서보에 붙여서 새 도구와 출력 · 패킷을 비교합니다.
 - `tests/test_opencr_imu.py` 는 펌웨어의 보드와 무관한 부분(`bridge_core.cpp`)을 PC 의 g++ 로 공유 라이브러리로 빌드해(`--basetemp` 안), 진짜 dynamixel-sdk → 펌웨어 코어 → 가짜 서보로 패킷을 왕복시킵니다(`tests/fake_opencr.py`). g++ 가 없으면 그 시험은 건너뜁니다.
-  - 확인하는 것: CRC · 스터핑이 SDK 와 같음, PING · READ 200 이 버스에 안 나감, 스터핑된 답, 오류 답, 서보 패킷이 바이트 하나 안 바뀌고 넘어감, 브로드캐스트가 바로 넘어감, 멈춘 앞머리를 시간 초과로 넘김, 필터 시작 자세가 가속도와 같음, 준비 안 된 IMU 거부, 회전행렬 부호, `PolicyIO` 시간 기록.
+  - 확인하는 것: CRC · 스터핑이 SDK 와 같음, PING · READ 200 이 버스에 안 나감, 스터핑된 답, 오류 답, 서보 패킷이 바이트 하나 안 바뀌고 넘어감, 브로드캐스트가 바로 넘어감, 멈춘 앞머리를 시간 초과로 넘김, 필터 시작 자세가 가속도와 같음, 준비 안 된 IMU 거부, 회전행렬 부호, `PolicyIO` 시간 기록, 수평 영점 보정(`r_level` 적용 · 저장 · 다시 돌려도 같음 · 15° 초과와 움직임 거부).
 - 펌웨어 전체(`.ino`)는 `arduino-cli compile --fqbn OpenCR:OpenCR:OpenCR` 로 컴파일만 확인했습니다(2026-11-28, 보드 패키지 1.5.3, 129,640 바이트). 실물 보드에서는 안 돌렸습니다.
 
 ## 11. [확인 필요] 모음

@@ -10,11 +10,13 @@ Frames
   board : OpenCR STEP frame (z out of the component face, x / y in the board plane)
   body  : robot torso frame, the same axes as the MuJoCo "torso" body (x forward, z up)
 
-  v_body = R_body_board @ R_board_chip @ v_chip
+  v_body = R_level @ R_body_board @ R_board_chip @ v_chip
 
 R_body_board comes from the design (code_v17/build17.py oc_box: board z -> body -x,
 board x -> body +y, board y -> body -z). R_board_chip is identity until checked on the
-real board [확인 필요]. Both can be overridden in the YAML `imu:` section.
+real board [확인 필요]. R_level is the small level-zero correction for a slightly tilted
+mount, measured with the torso held level (tools/imu_level.py); identity until measured.
+All three can be overridden in the YAML `imu:` section.
 
 The policy (kitoru-rl envs/kitoru_walk/mdp.py) uses
   meas_gravity_b : gravity direction in the body frame, unit vector, (0, 0, -1) standing
@@ -155,6 +157,7 @@ class OpenCRImu:
     def __init__(self, bus: DxlBus, virtual_id: int = DEFAULT_VIRTUAL_ID,
                  r_body_board: Sequence[Sequence[float]] = R_BODY_BOARD_V17,
                  r_board_chip: Sequence[Sequence[float]] = IDENTITY,
+                 r_level: Sequence[Sequence[float]] = IDENTITY,
                  require_calibrated: bool = True):
         if not 0 <= virtual_id <= 252:
             raise ValueError(f"virtual ID {virtual_id} out of range")
@@ -166,7 +169,10 @@ class OpenCRImu:
         self.virtual_id = virtual_id
         self.r_body_board = check_rotation(r_body_board, "imu.r_body_board")
         self.r_board_chip = check_rotation(r_board_chip, "imu.r_board_chip")
-        self.r_body_chip = matmul(self.r_body_board, self.r_board_chip)
+        self.r_level = check_rotation(r_level, "imu.r_level")
+        # mount only (no level correction): what tools/imu_level.py measures against, so a re-run is idempotent
+        self.r_body_mount = matmul(self.r_body_board, self.r_board_chip)
+        self.r_body_chip = matmul(self.r_level, self.r_body_mount)
         self.require_calibrated = require_calibrated
         self.firmware_version: Optional[int] = None
         self.config: Dict[str, int] = {}
@@ -175,11 +181,12 @@ class OpenCRImu:
 
     @classmethod
     def from_config(cls, bus: DxlBus, imu_cfg: Optional[Mapping] = None, **kwargs) -> "OpenCRImu":
-        """Build from the YAML `imu:` section (keys: virtual_id, r_body_board, r_board_chip)."""
+        """Build from the YAML `imu:` section (keys: virtual_id, r_body_board, r_board_chip, r_level)."""
         cfg = dict(imu_cfg or {})
         return cls(bus, virtual_id=int(cfg.get("virtual_id", DEFAULT_VIRTUAL_ID)),
                    r_body_board=cfg.get("r_body_board") or R_BODY_BOARD_V17,
-                   r_board_chip=cfg.get("r_board_chip") or IDENTITY, **kwargs)
+                   r_board_chip=cfg.get("r_board_chip") or IDENTITY,
+                   r_level=cfg.get("r_level") or IDENTITY, **kwargs)
 
     # ----- low level ------------------------------------------------------
     def _read(self, address: int, length: int, what: str) -> bytes:

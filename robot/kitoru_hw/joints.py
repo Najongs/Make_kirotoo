@@ -168,3 +168,27 @@ def update_zero_offsets(path: str, offsets: Dict[str, int], note: str = "record_
     with open(tmp_path, "w", encoding="utf-8") as file:
         file.write("\n".join(lines))
     os.replace(tmp_path, path)
+
+
+def update_imu_r_level(path: str, matrix, note: str = "imu_level.py"):
+    """Rewrite only the three rows under `imu:` -> `r_level:`, keeping comments and layout."""
+    with open(path, encoding="utf-8") as file:
+        lines = file.read().split("\n")
+    in_imu, rows = False, None
+    for index, line in enumerate(lines):
+        if re.match(r"^\S", line):
+            in_imu = bool(re.match(r"^imu:\s*(#.*)?$", line))
+            continue
+        if in_imu and re.match(r"^  r_level:\s*(#.*)?$", line):
+            rows = list(range(index + 1, index + 4))
+            break
+    if rows is None or rows[-1] >= len(lines) or not all(re.match(r"^    - \[", lines[i]) for i in rows):
+        raise ValueError(f"imu.r_level with three '    - [..]' rows not found in {path}")
+    for i, (index, row) in enumerate(zip(rows, matrix)):
+        # 9 decimals: check_rotation allows 1e-6, rounding to 6 decimals could fail it
+        values = ", ".join(repr(round(float(x), 9) + 0.0) for x in row)
+        lines[index] = f"    - [{values}]" + (f"  # {note}" if i == 0 and note else "")
+    tmp_path = f"{path}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as file:
+        file.write("\n".join(lines))
+    os.replace(tmp_path, path)

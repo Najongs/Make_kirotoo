@@ -5,6 +5,7 @@ The core tests need a host C++ compiler (g++); without one they are skipped.
 
 import math
 import random
+import shutil
 import struct
 
 import pytest
@@ -21,6 +22,7 @@ from kitoru_hw.policy_io import PolicyIO
 from kitoru_hw.robot import Robot
 
 import imu_check
+import imu_level
 
 needs_cxx = pytest.mark.skipif(compiler() is None, reason="no host C++ compiler for the firmware core")
 PH = Protocol2PacketHandler()
@@ -356,3 +358,113 @@ def test_imu_check_tool(so, capsys):
     assert all(s.get("TORQUE_ENABLE") == 0 for s in port.servos.values())
     imu_check.main(["--seconds", "0", "--no-servos"], port_handlers={"opencr": BridgePort([], core)}, settle_s=0)
     assert "ID 200" in capsys.readouterr().out
+
+
+# ---- level-zero calibration (r_level, tools/imu_level.py) -------------------------------
+def flat(m):
+    return [x for row in m for x in row]
+
+
+def rot_x(deg):
+    a = math.radians(deg)
+    return [[1.0, 0.0, 0.0], [0.0, math.cos(a), -math.sin(a)], [0.0, math.sin(a), math.cos(a)]]
+
+
+def test_r_level_is_applied_last_and_read_from_yaml():
+    bus = DxlBus("fake", 1_000_000, {"R_knee": (4, "XL430-W250")}, port_handler=FakePort([]))
+    level = rot_x(3)
+    imu = oi.OpenCRImu(bus, r_level=level)
+    assert imu.r_body_mount == oi.R_BODY_BOARD_V17
+    assert flat(imu.r_body_chip) == pytest.approx(flat(oi.matmul(level, oi.R_BODY_BOARD_V17)))
+    cfg = dict(load_config(V20).imu, r_level=level)
+    assert flat(oi.OpenCRImu.from_config(bus, cfg).r_body_chip) == pytest.approx(flat(imu.r_body_chip))
+    assert oi.OpenCRImu.from_config(bus, load_config(V20).imu).r_level == oi.IDENTITY  # YAML default
+    with pytest.raises(ValueError, match="imu.r_level"):
+        oi.OpenCRImu(bus, r_level=[[1, 0, 0], [0, 1, 0], [0, 0, -1]])
+
+
+def test_level_rotation_maps_gravity_down():
+    a = math.radians(7)
+    g = [0.0, -math.sin(a), -math.cos(a)]   # right side down 7 deg
+    tilt, r = imu_level.level_rotation(g)
+    assert tilt == pytest.approx(7.0)
+    assert oi.matvec(r, g) == pytest.approx([0, 0, -1], abs=1e-9)
+    oi.check_rotation(r)
+    assert imu_level.level_rotation([0, 0, -1]) == (0.0, oi.IDENTITY)
+    assert imu_level.level_rotation([0, 0, 1])[1] is None   # upside down: no unique axis
+
+
+def tilted_core(so, g_body, gyro_body=(0.0, 0.0, 0.0)):
+    """Firmware core whose chip sees body gravity g_body (identity r_board_chip, design r_body_board)."""
+    r = oi.R_BODY_BOARD_V17
+    rt = oi.transpose(r)
+    g_chip = oi.matvec(rt, g_body)
+    # world <- body = L (L g_body = (0,0,-1), so the filter's body gravity L^T (0,0,-1) = g_body); world <- chip = L r
+    _, world_body = imu_level.level_rotation(g_body)
+    q_chip = oi.matrix_to_quat(oi.matmul(world_body, r))
+    core = Core(so)
+    core.set_imu(count=1, status=0x07, quat=q_chip, gyro=oi.matvec(rt, gyro_body), acc=[-9.80665 * c for c in g_chip])
+    return core
+
+
+@needs_cxx
+def test_imu_level_saves_r_level_and_is_idempotent(so, tmp_path, capsys):
+    a = math.radians(7)
+    g_body = [0.0, -math.sin(a), -math.cos(a)]
+    config = load_config(V20)
+    core = tilted_core(so, g_body)
+    path = tmp_path / "joints.yaml"
+    shutil.copy(V20, path)
+    args = ["--config", str(path), "--seconds", "0.1", "--hz", "100", "--save"]
+    port = BridgePort(servos_for(config), core)
+    imu_level.main(args, port_handlers={"opencr": port}, settle_s=0)
+    out = capsys.readouterr().out
+    assert all(s.get("TORQUE_ENABLE") == 0 for s in port.servos.values())
+    assert "tilt 7.00 deg (roll +7.00, pitch +0.00 deg)" in out
+    assert "경고: OpenCR 보드가 7.0° 기울어" in out and "saved imu.r_level" in out
+    text = path.read_text(encoding="utf-8")
+    assert "# imu_level.py " in text and "기울기 7.0°" in text
+    assert "15° 넘으면 도구가 저장을 거부한다" in text   # the explaining comment is kept
+    saved = load_config(str(path))
+    bus = DxlBus("fake", 1_000_000, {"R_knee": (4, "XL430-W250")}, port_handler=BridgePort([FakeServo(4)], core),
+                 settle_s=0)
+    with bus:
+        imu = oi.OpenCRImu.from_config(bus, saved.imu).open()   # check_rotation passes on the saved rows
+        assert imu.read()["gravity_b"] == pytest.approx([0, 0, -1], abs=1e-5)
+    # second run measures against the mount only: the same r_level again, not identity
+    imu_level.main(args, port_handlers={"opencr": BridgePort(servos_for(config), core)}, settle_s=0)
+    assert "tilt 7.00 deg" in capsys.readouterr().out
+    again = load_config(str(path)).imu["r_level"]
+    assert flat(again) == pytest.approx(flat(saved.imu["r_level"]), abs=1e-6)
+    assert flat(again) != pytest.approx(flat(oi.IDENTITY), abs=1e-3)
+
+
+@needs_cxx
+def test_imu_level_small_tilt_ok_without_save(so, tmp_path, capsys):
+    a = math.radians(2)
+    core = tilted_core(so, [math.sin(a), 0.0, -math.cos(a)])   # nose down 2 deg
+    path = tmp_path / "joints.yaml"
+    shutil.copy(V20, path)
+    imu_level.main(["--config", str(path), "--seconds", "0.05", "--hz", "100", "--no-servos"],
+                   port_handlers={"opencr": BridgePort([], core)}, settle_s=0)
+    out = capsys.readouterr().out
+    assert "pitch +2.00 deg" in out and "OK: 장착 기울기 2.0°" in out and "saved" not in out
+    assert path.read_text(encoding="utf-8") == open(V20, encoding="utf-8").read()
+
+
+@needs_cxx
+@pytest.mark.parametrize("g_deg, gyro, message", [
+    (20.0, (0.0, 0.0, 0.0), "저장을 거부합니다"),     # > 15 deg
+    (3.0, (0.5, 0.0, 0.0), "움직였습니다"),          # turning while measuring
+])
+def test_imu_level_refuses(so, tmp_path, capsys, g_deg, gyro, message):
+    a = math.radians(g_deg)
+    core = tilted_core(so, [0.0, -math.sin(a), -math.cos(a)], gyro_body=gyro)
+    path = tmp_path / "joints.yaml"
+    shutil.copy(V20, path)
+    with pytest.raises(SystemExit) as exit_info:
+        imu_level.main(["--config", str(path), "--seconds", "0.05", "--hz", "100", "--no-servos", "--save"],
+                       port_handlers={"opencr": BridgePort([], core)}, settle_s=0)
+    assert exit_info.value.code == 1
+    assert message in capsys.readouterr().err
+    assert path.read_text(encoding="utf-8") == open(V20, encoding="utf-8").read()
