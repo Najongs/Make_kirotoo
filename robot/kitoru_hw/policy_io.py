@@ -44,6 +44,11 @@ class TimingLog:
                 for k, (c, t, m) in self.stats.items()}
 
 
+# Observation age budget (sensor read start -> target write). The get-up policy (kitoru-rl getup_t44_s1) stands
+# 99.6 % with observations one 20 ms step old, 83 % at 40 ms, 36-37 % at 60 ms [sim, kitoru-rl 98fbe2c getup.md].
+OBS_AGE_BUDGET_S = 0.020
+
+
 class PolicyIO:
     def __init__(self, robot: Robot, imu=None, clip_to_work: bool = True, max_step_rad: Optional[float] = None):
         """max_step_rad: per-command jump guard for this policy. None = the robot default (safety.max_step_deg).
@@ -59,6 +64,9 @@ class PolicyIO:
         self.max_step_rad = max_step_rad
         self.joint_names: List[str] = list(robot.joints)
         self.timing = TimingLog()
+        self._obs_t0: Optional[float] = None
+        self.obs_age_budget_s = OBS_AGE_BUDGET_S
+        self.late_cycles = 0  # act() calls whose observation was older than obs_age_budget_s
 
     def observe(self) -> Dict[str, object]:
         """One synchronous sample: q, dq in joint order and the IMU (None if not wired).
@@ -68,6 +76,7 @@ class PolicyIO:
         """
         stamp = time.monotonic()
         t0 = time.perf_counter()
+        self._obs_t0 = t0
         state = self.robot.read_state(self.joint_names)
         t1 = time.perf_counter()
         imu = self.imu.read()
@@ -88,5 +97,11 @@ class PolicyIO:
         """Write target angles in joint order. Returns the joints that were clipped."""
         if len(q_target) != len(self.joint_names):
             raise ValueError(f"expected {len(self.joint_names)} targets, got {len(q_target)}")
+        if self._obs_t0 is not None:  # sensor read start -> this write: what the policy's observation delay is
+            age = time.perf_counter() - self._obs_t0
+            self.timing.add("obs_age", age)
+            if age > self.obs_age_budget_s:
+                self.late_cycles += 1
+            self._obs_t0 = None
         return self.robot.command_positions(dict(zip(self.joint_names, q_target)), use_work=self.clip_to_work,
                                             max_step_rad=self.max_step_rad)

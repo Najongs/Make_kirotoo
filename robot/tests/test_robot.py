@@ -131,3 +131,20 @@ def test_policy_io_max_step_override_for_getup():
         assert robot.last_command["R_knee"] == pytest.approx(R(17), abs=R(0.1))
         getup.act(target)
         assert robot.last_command["R_knee"] == pytest.approx(R(60), abs=R(0.1))
+
+
+def test_policy_io_logs_observation_age_and_late_cycles():
+    # observation delay matters for get-up (sim: 20 ms 99.6 %, 40 ms 83 %); PolicyIO measures read start -> write
+    config = calibrated(load_config(V20))
+    port = FakePort(servos_for(config))
+    with Robot(config, port_handlers={"opencr": port}, settle_s=0) as robot:
+        robot.arm()
+        io = PolicyIO(robot)
+        q = io.observe()["q"]
+        io.act(q)
+        assert io.timing.summary()["obs_age"]["count"] == 1 and io.late_cycles == 0
+        io.act(q)                                   # no new observe(): not counted again
+        assert io.timing.summary()["obs_age"]["count"] == 1
+        io.obs_age_budget_s = 0.0                   # any real delay is now over budget
+        io.act(io.observe()["q"])
+        assert io.late_cycles == 1 and io.timing.summary()["obs_age"]["count"] == 2
