@@ -1107,7 +1107,7 @@ def fdm_joints(links, joints):
 # coarse (+-0.4 mm, 0.3 layers, blurred 0.4 lines) -> no snaps, no press fits, fit gaps >= 0.4 per side, features
 # >= 3 mm where they carry load, walls >= 2, side holes as teardrops, holes printed small and drilled to size.
 # * shell beam latch (beam 1.2 x 4.8, 14 long, barb 1.15; root bending across the +z layers) -> 2 M2.5 tapping screws
-#   per shell on the leg centre line: 3.0 clearance hole in the shell front, boss d 7 on the frame front face (0.4 to
+#   per shell on the leg centre line: 3.6 clearance hole in the shell front, boss d 7 on the frame front face (0.4 to
 #   the shell) with a 2.2 pilot through boss + front wall (6.45 deep; an M2.5 x 8 ends 1.25 before the servo case)
 # * shell saddle (1.8 mm legs) + frame pad + latch groove dropped (the groove left 2.0 mm around case holes 1 / 2)
 # * shell walls 1.5 -> 2.0, inward (own-link gap was >= 0.9); the thigh shell's inner side moves 0.6 outward (0.3 to
@@ -1115,7 +1115,7 @@ def fdm_joints(links, joints):
 # * cable J-hooks (0.8 lip, 1.2 opening = a printed snap) -> closed zip-tie tunnel (3.0 x 1.5) in the old footprint
 # * yaw hub in the 6805: r 12.4 (0.1 per side) -> 12.1 (0.4), epoxy; ankle bracket 0.4 mm strips dropped (ties hold)
 SHELL_T_ADD = 0.5
-SHELL_HOLE_D = 3.0          # printed; drill 3.0
+SHELL_HOLE_D = 3.6          # printed; 3.0 came out closed on the coarse printer (owner 11-30); drill 3.0 in older shells
 PILOT_D = 2.2               # printed; drill 2.2-2.3 (M2.5 tapping)
 BOSS_D = 7.0
 FIT_GAP = 0.4
