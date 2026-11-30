@@ -48,6 +48,11 @@ outline arcs (shorts_hole_corners)
 Fix (2026-11-28, STEP solid audit print_tests/tools/step_audit.py): antenna loop -> arc + chord (its fillets overlapped,
 solid inside out); lid plug U band split into its simple pieces (outline crossed itself at the back corners,
 lid_plug_split); camera FFC slots in the head floor / lid cap 16 -> 20 wide, r 1 (camera_cable_slots)
+
+Fix (2026-11-30, owner: needless gaps catch support; servo side screws too short): gaps found by
+print_tests/tools/gap_scan.py filled (fill_gaps: frame lid hook windows, frame wall bottom corners, head_front bevel
+stair over the catch bars, head_back nod servo pad front edge; seam tab edge + 0.1); hip yaw outer case screws
+counterbored to a 4.6 stack for M2.5 x 8 (yaw_counterbores; the back rail wedge cut back over the upper x -28 head)
 """
 import os, sys, json, math
 import numpy as np
@@ -105,7 +110,8 @@ def _hook(ins, flex, root, catch, face, w0, w1, rgb, t=B14.HT_, b=B14.HB):
                 B14.poly("z", zc - 4.5, zc + 4.5, [B14.W(x=-3, y=y_in), B14.W(x=-3, y=s * (B14.HW - SHELL_T + 0.1)),  # 45 deg
                                                    B14.W(x=-3 - abs(y_in - s * (B14.HW - SHELL_T + 0.1)),            # under
                                                          y=s * (B14.HW - SHELL_T + 0.1))], rgb),                    # the tab
-                PROFI("y", yc, yd, rrect(zc - 4.5, zc + 4.5, B14.XS - 0.5, SEAM_X + 3.5, 0), [], rgb, [(zc, SEAM_X, TAP_R)])]
+                # tab edge SEAM_X + 3.6 (was 3.5, 2026-11-30): 2.04 past the teardrop point (full point, no 0.1 flat top)
+                PROFI("y", yc, yd, rrect(zc - 4.5, zc + 4.5, B14.XS - 0.5, SEAM_X + 3.6, 0), [], rgb, [(zc, SEAM_X, TAP_R)])]
     rec["now"] = {"-z": "lid: M2.5 into the frame wall pads" if abs(abs(face) - 54.85) < 0.01 else "crest: glued",
                   "+x": "head seam bottom: removed", "-x": "face plate: M2.5 into head front bosses"}.get(ins, "?")
     return []
@@ -407,9 +413,117 @@ def yaw_side_screws(links):
         s = 1 if pts[0][1][1] > 0 else -1
         xs = [p[0] for _, p in pts]; zs = [p[2] for _, p in pts]
         y0, y1 = sorted((s * 55.0, s * 60.0))
-        fr.append(PROFI("y", y0, y1, rrect(min(zs) - 4.0, max(zs) + 5.0, min(xs) - 8.4, max(xs) + 6.4, 0), [], PRINT,
+        # top max(zs) + 6.5 (was + 5.0, 2026-11-30): room for the teardrop point of the head counterbore (yaw_counterbores)
+        fr.append(PROFI("y", y0, y1, rrect(min(zs) - 4.0, max(zs) + 6.5, min(xs) - 8.4, max(xs) + 6.4, 0), [], PRINT,
                         [(p[2], p[0], B19.CASE_HOLE_D / 2) for _, p in pts]))
         rec.append(dict(servo=sv, holes=[hn for hn, _ in pts], world=[[round(float(c), 2) for c in p] for _, p in pts]))
+    return rec
+
+
+# ---------------------------------------------------------------- servo case screw length (owner 2026-11-30)
+# "the M2.5 screws into the servo sides seem too short": XL430 case holes 2.1 x about 3.9 deep (references/XL-430_new.stp);
+# kit screws M2.5 x 8 tapping. stack = screw head seat -> case face; bite = 8 - stack must be 3.0 .. 3.8
+YAW_STACK = 4.6             # hip yaw outer case screws: stack 5.75 (wall 5 + gap 0.75, bite 2.25) -> 4.6 (bite 3.4)
+YAW_WIN1 = (245.0, 296.0, -41.0, -31.0, 3.0)    # side wall window 1 (z0, z1, x0, x1, r), build15.WALL_WINDOWS
+YAW_WIN2_Z0 = 243.6         # side wall window 2 bottom 245 -> 243.6 (under the yaw pad, z 243 ..): clear of the counterbore
+
+
+def _notched_window(sites_z, xc, r):
+    """outer layer loop (z, x, r): side wall window 1 + the counterbores r at (z, xc) for z in sites_z opening into it
+    (their rim to the window would be 0.1): from the window edge x x1 a 45 deg line up to the teardrop point, the circle
+    round the far side, back to the edge 2 below the centre (the lowest one opens into the window bottom)"""
+    from shapes import orient
+    z0, z1, x0, x1, rw = YAW_WIN1
+    tip = r * math.sqrt(2)
+    out = [(z0, x0, rw), (z1, x0, rw), (z1, x1, rw)]
+    th0 = math.degrees(math.acos(-2.0 / r))                        # circle point 2 below the centre, window side
+    bottom = False
+    for c in sorted(sites_z, reverse=True):
+        assert c - 2.0 >= z0 - 1e-6 and c + tip - (xc - x1) <= z1 - rw, c
+        out += [(c + tip - (xc - x1), x1, 0.0), (c + tip, xc, 0.0)]
+        for t in np.linspace(45.0, 360.0 - th0, 16):
+            out.append((c + r * math.cos(math.radians(t)), xc + r * math.sin(math.radians(t)), 0.0))
+        bottom = abs(c - 2.0 - z0) < 1e-6                          # opens into the window bottom edge: no corner
+        if not bottom:
+            out.append((c - 2.0, x1, 0.0))
+    if not bottom:
+        out.append((z0, x1, rw))
+    return orient([(round(u, 4), round(v, 4), rr) for u, v, rr in out], False)
+
+
+def yaw_counterbores(links):
+    """hip yaw outer case screws (holes 1-4 R / 11-14 L at x -28 / -4, z 247 / 259): counterbore CB_R from the outside
+    to |y| = case face + YAW_STACK (58.85, 3.85 under the head): the wall / pad (|y| 55 .. 60) split there, the outer
+    layer gets the counterbores (teardrops later). x -4 pair: in the pad over window 2 (window bottom -> YAW_WIN2_Z0, pad
+    top + 1.5 in yaw_side_screws). x -28 pair: in the wall between windows 1 and 2, opening into window 1
+    (_notched_window). The back rail's 45 deg wedge (x -29.5 .. -17.5, root z 258.5 on the wall face) stood in front of
+    the upper x -28 screw head: over the counterbore (x -29.5 .. -25.1) its root is raised in 0.5 mm x-slabs to 0.4
+    above the teardrop's 45 deg lines (rail pedestal and dovetail unchanged)"""
+    fr = links["torso"]["parts"]["torso_frame"]
+    frames = X.servo_frames(links)
+    sites = []
+    for sv, f in sorted(frames.items()):
+        if "yaw_servo" not in sv:
+            continue
+        for hn, (p, n) in enumerate(X.HOLES, 1):
+            pw, nw = X.to_world(f, p, n)
+            if abs(abs(pw[1]) - 54.25) < 0.6 and pw[1] * nw[1] > 0:
+                sites.append(dict(servo=sv, hole=hn, s=1 if pw[1] > 0 else -1, z=round(float(pw[2]), 4),
+                                  x=round(float(pw[0]), 4), face=round(abs(float(pw[1])), 4)))
+    assert len(sites) == 8, sites
+    out, rec = [], dict(stack=(5.75, YAW_STACK), cb_d=2 * CB_R, sites=sites, split=0, wedge_slabs=0)
+    for x in fr:
+        a = x[1]
+        if not (x[0] == "rprism" and a[0] == "y" and sorted((abs(a[1]), abs(a[2]))) == [55.0, 60.0]):
+            out.append(x); continue
+        s = 1 if a[1] > 0 else -1
+        mine = [q for q in sites if q["s"] == s]
+        ym = s * (mine[0]["face"] + YAW_STACK)
+        at = lambda h, q: abs(h[0] - q["z"]) < 1e-3 and abs(h[1] - q["x"]) < 1e-3
+        hit = [q for q in mine if any(at(h, q) for h in a[5])]
+        if not hit:
+            out.append(x); continue
+        wall = len(a[4]) > 0
+        loops = [[(YAW_WIN2_Z0 if abs(p[0] - 245.0) < 1e-6 else p[0],) + tuple(p[1:]) for p in l]
+                 if sorted({round(p[1], 3) for p in l}) == [-12.0, 2.0] else l for l in a[4]]
+        inner = (s * 55.0, ym) if s > 0 else (ym, s * 55.0)
+        outer = (ym, s * 60.0) if s > 0 else (s * 60.0, ym)
+        out.append(("rprism", (a[0], inner[0], inner[1], a[3], loops, a[5]), x[2]))
+        if wall:      # x -28 pair: counterbores open into window 1 in the outer layer
+            assert all(abs(q["x"] + 28.0) < 1e-3 for q in hit), hit
+            w1 = [i for i, l in enumerate(loops) if sorted({round(p[1], 3) for p in l}) == [YAW_WIN1[2], YAW_WIN1[3]]]
+            assert len(w1) == 1
+            lo = list(loops); lo[w1[0]] = _notched_window([q["z"] for q in hit], hit[0]["x"], CB_R)
+            out.append(("rprism", (a[0], outer[0], outer[1], a[3], lo, [h for h in a[5] if not any(at(h, q) for q in hit)]), x[2]))
+        else:         # x -4 pair: pad over window 2
+            out.append(("rprism", (a[0], outer[0], outer[1], a[3], a[4],
+                                   [(h[0], h[1], CB_R) if any(at(h, q) for q in hit) else h for h in a[5]]), x[2]))
+        rec["split"] += 1
+    fr[:] = out
+    assert rec["split"] == 4, rec["split"]
+    # back rail wedge over the upper x -28 counterbore (_frame_rail: x c +- 6, (y, z) (60, 258.5) (71.5, 270) (60, 270))
+    tip = CB_R * math.sqrt(2)
+    out = []
+    for x in fr:
+        a = x[1]
+        if not (x[0] == "rprism" and a[0] == "x" and abs(a[1] - (RAIL_X["back"] - 6)) < 1e-6 and len(a[3]) == 3
+                and abs(min(p[1] for p in a[3]) - 258.5) < 1e-6):
+            out.append(x); continue
+        s = 1 if a[3][0][0] > 0 else -1
+        q = [q for q in sites if q["s"] == s and abs(q["x"] + 28.0) < 1e-3 and q["z"] + tip + 0.4 > 258.5]
+        assert len(q) == 1, q
+        c, xc = q[0]["z"], q[0]["x"]
+        xe = xc + CB_R                                       # -25.1: circle edge, the full wedge from here on
+        out.append(("rprism", (a[0], xe, a[2], a[3], a[4], a[5]), x[2]))
+        xs = np.linspace(a[1], xe, 10)
+        for xa, xb in zip(xs[:-1], xs[1:]):
+            dx = 0.0 if xa <= xc <= xb else min(abs(xa - xc), abs(xb - xc))
+            zr = c + tip - dx + 0.4
+            y0, yt = s * 60.0, s * (60.0 + 270.0 - zr)
+            out.append(PROFI("x", xa, xb, [(y0, zr, 0), (yt, 270.0, 0), (y0, 270.0, 0)], [], x[2]))
+            rec["wedge_slabs"] += 1
+    fr[:] = out
+    assert rec["wedge_slabs"] == 18, rec["wedge_slabs"]
     return rec
 
 
@@ -872,6 +986,92 @@ def no_support(links):
     return out
 
 
+# needless gaps (owner 2026-11-30: "too many needless gaps, support keeps getting in between"): print_tests/tools/gap_scan.py
+# (downward faces with solid <= 6 mm below them in the print orientation) on the fused STLs; filled where nothing mates
+# * torso_frame side walls: the lid hook windows (x c +- 3.2, z 308.6 .. 312, build14) have been empty since the lid screws
+#   (lid_screws) -> closed (a 6.4 x 3.4 roof 3.4 above the window floor)
+# * torso_frame side walls: bottom corners r 12 (x-z) over the pelvis plate: a slit 0 .. 0.5 under the arc, the 45 deg
+#   part of the arc 0.4 .. 3 above the plate -> filled down to the plate top inside the plate outline (its r 20 corners),
+#   45 deg up from the plate edge to the arc's 45 deg point, in 1 mm y slices (each takes the plate edge at its outer y)
+# * head_front: the face bevel's inner 1 mm stair over each catch bar (bar top x 46, stair ledges x 47 .. 52, 1 .. 6 mm
+#   above it, y 90 .. 96, z FZ +- 5) -> an 8 x 8 wedge on the bar top under the stair, vertical face at y 89.17 (the
+#   ledges above x 54 are 8 mm and more over the bar: no trap); the face plate boss (y 70.5 +- 3.5) and plate (|y| <= 74.4)
+#   stay clear
+# * head_back nod servo pad (x -41 .. 2): front edge -> 3.5 so its two front case holes (x -0.75) get teardrops like the
+#   back pair (wall to the edge 0.9 left them round: their round tops were the 0.5 mm flats at x 0.6)
+# kept: cover dovetail entry flare (z 280 .. 283, 0.4 mm steps per 1 mm = 68 deg, self-supporting; it guides the cover
+# onto the rail); ear disc seat / cup lid seams and single points on curved faces (< 3 mm2, mesh slivers)
+CORNER_SLICE = 1.0          # torso frame corner fill: y slice (each slice takes the plate edge x at its outer y)
+BEVEL_FILL = 8.0            # head_front wedge over the catch bars: y / x size (ledges up to x XB + BEVEL_FILL - 1 filled)
+PAD_FRONT_X = 3.5           # head_back nod servo pad front edge (was 2)
+
+
+def fill_gaps(links):
+    rec = {}
+    tf = links["torso"]["parts"]["torso_frame"]
+    n = 0
+    for i, x in enumerate(tf):
+        a = x[1]
+        if x[0] == "rprism" and a[0] == "y" and a[4] and min(abs(a[1]), abs(a[2])) >= 55.0 - 1e-6 and max(abs(a[1]), abs(a[2])) <= 60.0 + 1e-6:
+            keep = [l for l in a[4] if sorted({round(p[0], 3) for p in l}) != [308.6, 312.0]]
+            n += len(a[4]) - len(keep)
+            tf[i] = (x[0], (a[0], a[1], a[2], a[3], keep, a[5]), x[2])
+    assert n == 8, n                                   # 2 windows x 2 sides x 2 layers (yaw_counterbores split)
+    rec["lid_hook_windows_closed"] = n // 2
+    # wall bottom corners (wall outline rrect z 235 .. 330, x -65 .. 50, r 12) over the pelvis plate (z .. 235, x -65 .. 50,
+    # |y| <= 62, r 20 corners)
+    pl = [x for x in tf if x[0] == "rprism" and x[1][0] == "z" and abs(x[1][2] - 235.0) < 1e-6 and len(x[1][3]) == 4
+          and sorted({round(p[0], 3) for p in x[1][3]}) == [-65.0, 50.0] and {round(p[2], 3) for p in x[1][3]} == {20.0}]
+    assert len(pl) == 1
+    R, RP, z0 = 12.0, 20.0, 235.0
+    k = R / math.sqrt(2)
+    fills = []
+    for s in (1, -1):
+        for xw, sx in ((50.0, 1), (-65.0, -1)):        # wall end x, outward direction
+            xa = xw - sx * R                           # arc centre x (z 247)
+            xpc = xw - sx * RP                         # plate corner centre x (|y| 42)
+            xt, zt = xa + sx * k, z0 + R - k           # arc 45 deg point
+            for yi in np.arange(55.0, 60.0 - 1e-9, CORNER_SLICE):
+                yo = yi + CORNER_SLICE
+                xe = xpc + sx * math.sqrt(RP ** 2 - (yo - (62.0 - RP)) ** 2)     # plate edge at |y| yo
+                assert sx * (xt - xe) > 0, (xe, xt)
+                zl = z0 + sx * (xt - xe)
+                P = [(z0, xa - sx * 1.0), (z0, xe), (zl, xt)]
+                P += [(zt, xt), (zt, xa - sx * 1.0)] if zl < zt else [(zl, xa - sx * 1.0)]
+                y0, y1 = sorted((s * yi, s * yo))
+                tf.append(PROFI("y", y0, y1, [(u, v, 0) for u, v in P], [], PRINT))
+                fills.append(dict(y=(y0, y1), x_plate_edge=round(xe, 2), z45=round(zl, 2)))
+    rec["frame_corner_fill"] = dict(slices=len(fills), arc_45deg=(round(xt, 2), round(zt, 2)), detail=fills)
+    # head_front: wedge on each catch bar under the bevel stair
+    hf = links["head"]["parts"]["head_front"]
+    XB, FZ = B14.XB, B14.FZ
+    rings = sorted([x for x in hf if x[0] == "rprism" and x[1][0] == "x" and len(x[1][4]) == 1 and XB - 1e-6 <= x[1][1]
+                    and x[1][2] <= XB + BEVEL_FILL + 1e-6 and abs(x[1][2] - x[1][1] - 1.0) < 1e-6], key=lambda x: x[1][1])
+    yi = [max(p[0] for p in x[1][4][0]) for x in rings]          # inner loop half width (u = y) per 1 mm ring
+    assert len(rings) == BEVEL_FILL and all(abs(yi[j] - yi[0] + j) < 1e-6 for j in range(len(yi))), yi
+    y_top, y_low = yi[0] + 1.0, yi[0] + 1.0 - BEVEL_FILL       # 45 deg line through the step corners, 1 mm into the rings
+    bars = [x for x in hf if x[0] == "rprism" and x[1][0] == "z" and abs(x[1][1] - (FZ - 5)) < 1e-6 and abs(x[1][2] - (FZ + 5)) < 1e-6
+            and len(x[1][3]) == 4 and abs(max(p[0] for p in x[1][3]) - XB) < 1e-6]
+    assert len(bars) == 2, len(bars)
+    for x in bars:
+        s = 1 if sum(p[1] for p in x[1][3]) > 0 else -1
+        assert min(abs(p[1]) for p in x[1][3]) < y_low and max(abs(p[1]) for p in x[1][3]) > y_top
+        hf.append(PROFI("z", FZ - 5, FZ + 5, [(XB - 0.05, s * y_low, 0), (XB + BEVEL_FILL, s * y_low, 0),
+                                              (XB - 0.05, s * (y_top + 0.05), 0)], [], x[2]))
+    rec["head_front_bevel_wedge"] = dict(x=(XB, XB + BEVEL_FILL), y=(round(y_low, 2), round(y_top, 2)), z=(FZ - 5, FZ + 5))
+    # head_back nod servo pad front edge
+    hb = links["head"]["parts"]["head_back"]
+    n = 0
+    for i, x in enumerate(hb):
+        a = x[1]
+        if x[0] == "rprism" and a[0] == "z" and sorted({round(p[0], 3) for p in a[3]}) == [-41.0, 2.0] and abs(a[1] - 366.2) < 0.05:
+            hb[i] = (x[0], (a[0], a[1], a[2], [(PAD_FRONT_X if abs(p[0] - 2.0) < 1e-6 else p[0],) + tuple(p[1:]) for p in a[3]],
+                            a[4], a[5]), x[2]); n += 1
+    assert n == 1, n
+    rec["nod_pad_front_x"] = (2.0, PAD_FRONT_X)
+    return rec
+
+
 def build_model():
     LOG.clear()
     saved = (B14.hook, B14.cover_channel, B14.frame_rail, dict(B14.RAIL_X))
@@ -892,12 +1092,14 @@ def build_model():
     LOG["yoke_screws"] = yoke(links)
     LOG["nod_crank"] = nod_crank_xl(links)
     LOG["yaw_side_screws"] = yaw_side_screws(links)
+    LOG["yaw_counterbores"] = yaw_counterbores(links)
     LOG["shell_walls"] = shell_walls(links)
     LOG["shorts_notches"] = shorts_notches(links)
     LOG["shorts_hole_corners"] = shorts_hole_corners(links)
     LOG["lid_plug_split"] = lid_plug_split(links)
     LOG["camera_cable_slots"] = camera_cable_slots(links)
     LOG["no_support"] = no_support(links)
+    LOG["fill_gaps"] = fill_gaps(links)
     LOG["teardrops"] = teardrops(links, body_names())
     return links, joints, fasteners
 

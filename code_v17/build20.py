@@ -1657,6 +1657,7 @@ SFR_OPEN = (15.0, -10.25, 6.25)     # back opening half width |dy|, bottom z, si
 SFR_COL = (15.0, 22.0)              # back column |dy| band
 SFR_IN = (17.4, 22.0)               # inner walls |dy| band (servo case |dy| <= 17)
 SFR_CB_R = 3.0                      # case screw head counterbore radius (M2.5 pan head 4.5)
+SFR_ZSW = -4.13                     # side wall bottom (lower side plates' bottom)
 
 
 def shank_frame_robust(links):
@@ -1748,7 +1749,7 @@ def shank_frame_robust(links):
         ss.append(PROFI("y", Y(-c0), Y(-17.6), pB, [], rgb))                         # inner, above the window
         # ---- inner walls under the side walls (front plate <-> back plate), 45 deg roof underside
         i0, i1 = SFR_IN
-        zsw = -4.13
+        zsw = SFR_ZSW
         zr0 = zsw - 14.7
         ip = [(zr0, -14.7, 0.0), (zsw, 0.0, 0.0), (zr0, 14.7, 0.0), (zsw + 1.0, 14.7, 0.0), (zsw + 1.0, -14.7, 0.0)]
         for g in (1, -1):
@@ -1778,6 +1779,347 @@ def shank_frame_robust(links):
         out.append(dict(side=side, dropped=len(dropped), front_corners=nfc, windows=nwin, added=len(ss) - (n0 - len(dropped)),
                         back_open=dict(dy=w, z=(zb, zt), slot_dy=round(wn, 2)), cols=dict(dy=SFR_COL, x=(bx, dx)),
                         inner=dict(dy=SFR_IN, roof_z=(round(zr0, 2), zsw)), front=dict(x=fx, z0=fz, edge=SFR_FRONT_EDGE)))
+    return out
+
+
+# ---------------------------------------------------------------- fill the needless gaps (owner 2026-11-30: "too many
+# needless gaps in the design, fill them: the support keeps getting in between").  print_tests/tools/gap_scan.py on the
+# fused STLs (rays down from every downward face, solid <= 6 mm below = support trapped there):
+# * foot: the block bands (print_robust) start 0.5 into the sole rim top, but inside the rim the sole top is 4 mm lower
+#   (rim = decoration): the block hung 0-3.5 mm over that floor (90 mm2).  Filled under each band down to the floor.
+# * foot: the 1.5 front layer bridged the driver slot (|dy| < 4) 1.9 above the doubler: filled (the lowest horn screw's
+#   counterbore top stays 0.85 below the fill, the driver comes along it from the front).
+# * foot: the horn pad (r 10.25) sat in the back ring's 0.4 arc gap (r 10.65) over the pad's own length; the horn disc
+#   lives behind the pad's back face only, so the annulus is filled over the pad's length (from the horn face on).
+# * ankle bracket: the side plates' back ends stopped 0.3 in front of the back plate (seat gap left since the 0.5
+#   strips went): outer plate rejoined over its height, its r 10 back corners filled down to 45 deg (the corners stay
+#   inside the back plate's z range and in front of its face); inner plate (no back plate there): its back corners
+#   squared over the no_support fill band only.
+# * shank / thigh frames: lower side plate's r 3 top corners under the square-cornered upper plate left 0.04 mm slits
+#   (layer-plane cracks even after fusing): filled under the upper plate.  The shank's lower side plates' r 3
+#   bottom-back corners hung 0-0.55 over the side wall wedge: filled down to a 45 deg chamfer.
+# * zip-tie tunnels (3.0 x 1.5, functional): flat 1.7 mm roof -> 45 deg point (wall above 3.0 -> 2.15).
+# * round counterbores / driver holes the teardrop pass skipped (circle within 0.05 of the outline, mostly the M2 horn
+#   screw counterbores in the horn pads and their 0.5 strips): full teardrop where it fits, else the teardrop opens the
+#   outline (notch; the skin above was 0.05-0.4 mm).  Flat caps clipped for >= 0.8 mm walls to the next hole stay.
+# Servo case screws (owner 2026-11-30: "the M2.5 screws into the servo sides seem too short"): XL430 side holes d 2.1,
+# 3.9 deep; M2.5 x 8 tapping -> stack (head seat to case face, fit gap included) 4.2-5.0 for 3.0-3.8 mm of thread.
+# Hip pitch servo side screws in the hip roll U clamp walls stacked 0.4 + 5.85 = 6.25: counterbore d 5.6 from outside
+# down to a 4.5 stack (4.1 mm of wall under the head).  Other leg case screws already stack 4.25 (frames, yaw bracket),
+# the ankle roll ones go through the spacers (12.75, M2.5 x 16), the hip pitch top pair 3.3 (-> M2.5 x 6).
+SCREW_STACK = 4.5           # head seat -> case face after a counterbore
+SCREW_STACK_MAX = 5.0       # M2.5 x 8: thread 8 - stack must stay <= 3.8 (hole 3.9 deep)
+SCREW_CB_R = 2.8            # counterbore d 5.6 (M2.5 pan head 4.5)
+FILL_OV = 0.05              # overlap of a fill into the solids it joins
+
+
+def _seg_cross(p, q, a, b):
+    """(t, s) of the crossing of segments pq and ab, or None"""
+    d1, d2 = q - p, b - a
+    den = d1[0] * d2[1] - d1[1] * d2[0]
+    if abs(den) < 1e-12:
+        return None
+    w = a - p
+    t = (w[0] * d2[1] - w[1] * d2[0]) / den; s_ = (w[0] * d1[1] - w[1] * d1[0]) / den
+    return (t, s_) if 0.0 <= t < 1.0 and 0.0 <= s_ < 1.0 else None
+
+
+def _notch(O, T):
+    """outline polygon O minus the loop T when T bites one stretch of O (two crossings); None otherwise"""
+    from matplotlib.path import Path
+    O, T = np.asarray(O, float)[:, :2], np.asarray(T, float)[:, :2]
+    hits = []
+    for i in range(len(O)):
+        for j in range(len(T)):
+            c = _seg_cross(O[i], O[(i + 1) % len(O)], T[j], T[(j + 1) % len(T)])
+            if c:
+                hits.append((i + c[0], j, O[i] + c[0] * (O[(i + 1) % len(O)] - O[i])))
+    if len(hits) != 2:
+        return None
+    hits.sort(key=lambda h: h[0])
+    (ta, ja, A), (tb, jb, B) = hits
+    PT, PO = Path(T), Path(O)
+    mid = O[int(ta) + 1] if int(ta) != int(tb) else (A + B) / 2
+    (te, je, E), (tx, jx, Xp) = ((ta, ja, A), (tb, jb, B)) if PT.contains_point(mid) else ((tb, jb, B), (ta, ja, A))
+    n, m = len(O), len(T)
+    i, keep = (int(tx) + 1) % n, []
+    while True:                                   # outline vertices outside T: from the exit round to the entry
+        keep.append(O[i])
+        if i == int(te) % n:
+            break
+        i = (i + 1) % n
+    fwd = [T[(je + 1 + k) % m] for k in range((jx - je) % m)]
+    bwd = [T[(je - k) % m] for k in range((je - jx) % m)]
+    path = next((p_ for p_ in (fwd, bwd) if all(PO.contains_point(v) for v in p_)), None)
+    if path is None:
+        return None
+    return [Xp] + keep + [E] + path
+
+
+def _open_drops(ss, up):
+    """round horizontal holes / round inner loops left by _teardrops -> full teardrop (inside the outline, >= 0.05 to
+    it, the other holes no nearer than DROP_LIG or than the round hole was) or, where the point leaves the outline,
+    the teardrop notched into the outline; returns [(solid, centre, r, 'drop' | 'notch' | 'round')]"""
+    from matplotlib.path import Path
+    ku, sg = "xyz".index(up[1]), (1 if up[0] == "+" else -1)
+    log = []
+    for i, x in enumerate(ss):
+        if x[0] != "rprism" or x[1][0] == up[1]:
+            continue
+        axn, a0, a1, outer, inn, holes = x[1]
+        iu, iv = UVI[axn]
+        swap = ku == iu
+        kk = 0 if swap else 1                                   # loop coordinate pointing up in print
+        cand, inn2 = [(h, None) for h in holes], []
+        for l in inn:
+            P = np.asarray([q[:2] for q in l], float)
+            o, w = P[:, 1 - kk], P[:, kk] * sg
+            r = (o.max() - o.min()) / 2; vc = w.min() + r
+            if len(l) >= 8 and np.median(np.abs(np.hypot(o - (o.max() + o.min()) / 2, w - vc) - r)) < 0.1 * r \
+                    and w.max() - vc < 1.1 * r:
+                cu_, cv_ = ((vc * sg, (o.max() + o.min()) / 2) if swap else ((o.max() + o.min()) / 2, vc * sg))
+                # _drop vertices sit on the circle but miss 0 / 180 deg: the half width is r cos 15 (9) deg
+                dv = np.hypot(o - (o.max() + o.min()) / 2, w - vc)
+                cand.append(((cu_, cv_, float(np.median(dv[dv < 1.15 * r]))), l))
+            else:
+                inn2.append(l)
+        if not cand:
+            continue
+        keep, new_inn, out_ = [], list(inn2), list(outer)
+        for h, l in cand:
+            cu, cv, r = h
+            others_h = [g for g, _ in cand if g is not h] + keep
+            others_l = new_inn
+            t = np.linspace(0, 2 * math.pi, 36, endpoint=False)
+            circ = np.c_[cu + r * np.cos(t), cv + r * np.sin(t)]
+            def clear(Q):
+                for g in others_h:
+                    dq = (np.hypot(Q[:, 0] - g[0], Q[:, 1] - g[1]) - g[2]).min()
+                    if dq < min(DROP_LIG, (np.hypot(circ[:, 0] - g[0], circ[:, 1] - g[1]) - g[2]).min()) - 1e-6:
+                        return False
+                for L in others_l:
+                    L = np.asarray([q[:2] for q in build4.sample(L)], float)
+                    if _loop_dist(Q, L) < min(DROP_LIG, _loop_dist(circ, L)) - 1e-6 or Path(L).contains_points(Q).any():
+                        return False
+                return True
+            O = np.asarray(build4.sample(out_), float)[:, :2]
+            kind = "round"
+            hmax = r * math.sqrt(2)
+            for hh in [hmax] + list(np.arange(hmax - 0.1, r - 1e-6, -0.1)):
+                T = _drop_cap(cu, cv, r, sg, None if hh >= hmax else hh, swap, 16 if r > 3.0 else 10)
+                Pd = np.asarray([q[:2] for q in T], float)
+                dense = np.concatenate([np.linspace(Pd[j], Pd[(j + 1) % len(Pd)], 6, endpoint=False) for j in range(len(Pd))])
+                if not clear(dense):
+                    continue
+                if Path(O).contains_points(dense).all() and _loop_dist(dense, O) >= 0.05:
+                    new_inn.append(T); kind = "drop" if hh >= hmax else f"flat {hh:.2f}"
+                    break
+                lift = (Pd[:, kk] * sg) - (cv if not swap else cu) * sg
+                outside = ~Path(O).contains_points(Pd)
+                N = _notch(O, T) if hh >= hmax and outside.any() and (lift[outside] > 0.7 * r).all() else None
+                if N is not None:
+                    out_ = [(float(p[0]), float(p[1]), 0.0) for p in N]; kind = "notch"
+                    break
+            if kind == "round":
+                (keep.append(h) if l is None else new_inn.append(l))
+            log.append((i, (round(cu, 2), round(cv, 2)), round(r, 2), kind))
+        ns = PROFI(axn, a0, a1, out_, new_inn, x[2], keep)
+        bad = build4.check_profile(ns)[1]
+        assert not bad, (axn, a0, a1, bad)
+        ss[i] = ns
+    return log
+
+
+def _split_axial(x, c):
+    """rprism -> (part below c, part above c) along its axis"""
+    axn, a0, a1, outer, inn, holes = x[1]
+    return PROFI(axn, a0, c, outer, inn, x[2], holes), PROFI(axn, c, a1, outer, inn, x[2], holes)
+
+
+def _screw_cb(ss, up, k, sgn, cuv, floor, top, r):
+    """counterbore (teardrop pointing up in print `up`) of radius r about (u, v) = cuv on axis k, from the outer face
+    `top` (outside) down to `floor` in every prism along k that covers it: the solid is split at the floor (the outer
+    piece reaches FILL_OV past it); coaxial smaller loops / holes in the outer piece go"""
+    axn = "xyz"[k]; iu, iv = UVI[axn]
+    ku, sg = "xyz".index(up[1]), (1 if up[0] == "+" else -1)
+    cu, cv = cuv
+    lo_, hi_ = sorted((floor, top))
+    n = 0
+    for i in range(len(ss)):
+        x = ss[i]
+        if x[0] != "rprism":
+            continue
+        a = x[1]
+        if a[0] != axn:
+            bb = build4.aabb(build4.sampled(x))
+            box = [None] * 3; box[k] = (lo_, hi_); box[iu] = (cu - r, cu + r); box[iv] = (cv - r, cv + r)
+            assert any(bb[j][1] <= box[j][0] + 1e-6 or bb[j][0] >= box[j][1] - 1e-6 for j in range(3)), ("counterbore meets", a[:3])
+            continue
+        if a[2] <= lo_ + 1e-6 or a[1] >= hi_ - 1e-6 or not _inside_loop(x, cu, cv, 0.1):
+            continue
+        cut = lambda y: (y[0], (y[1][0], y[1][1], y[1][2], y[1][3],
+                                [l for l in y[1][4] if not (max(math.hypot(q[0] - cu, q[1] - cv) for q in l) < 1.5 * r)]
+                                + [_drop_cap(cu, cv, r, sg, None, ku == iu, 16)],
+                                [h for h in y[1][5] if math.hypot(h[0] - cu, h[1] - cv) > 0.05]), y[2])
+        if sgn > 0:                 # outside toward +k: [floor - ov, a1] gets the bore
+            inner = _split_axial(x, floor)[0] if a[1] < floor else None
+            outer_ = cut(_split_axial(x, max(a[1], floor - FILL_OV))[1])
+        else:
+            inner = _split_axial(x, floor)[1] if a[2] > floor else None
+            outer_ = cut(_split_axial(x, min(a[2], floor + FILL_OV))[0])
+        assert not build4.check_profile(outer_)[1], build4.check_profile(outer_)[1]
+        ss[i] = outer_
+        if inner is not None:
+            ss.append(inner)
+        n += 1
+    return n
+
+
+def print_fill(links, joints):
+    J = {j["name"]: j for j in joints}
+    out = dict(foot=[], ankle=[], slits=[], tunnels=[], screws=[], drops={})
+    frames = X.servo_frames(links)
+    for i_s, side in enumerate(("R", "L")):
+        s = -1 if side == "R" else 1
+        ys = 40.0 * s
+        za = J[f"{side}_ankle_pitch"]["point_mm"][2]
+        rx = lambda x: x[0] == "rprism"
+        uvr = lambda x, j: [q[j] for q in x[1][3]]
+        # ---- foot
+        so = links[f"{side}_foot"]["parts"][f"{side}_foot_sole"]; rgb = so[0][2]
+        rec = dict(side=side)
+        z0 = LOG["print_robust"]["foot"][i_s]["bands"][0]["z"][0]                 # band bottoms (sole rim top - 0.5)
+        rim = next(x for x in so if rx(x) and x[1][0] == "z" and x[1][4] and abs(x[1][2] - (z0 + 0.5)) < 1e-6)
+        floor = rim[1][1]
+        fills = []
+        for x in [x for x in so if rx(x) and x[1][0] == "y" and abs(min(uvr(x, 0)) - z0) < 1e-6]:
+            vs = [q[1] for q in x[1][3] if abs(q[0] - z0) < 1e-6]
+            xb_, xf_ = min(vs), max(vs)
+            so.append(PROFI("y", x[1][1], x[1][2], rrect(floor - FILL_OV, z0 + FILL_OV, xb_, xf_, 0.0), [], rgb))
+            fills.append((round(x[1][1] - ys, 2), round(x[1][2] - ys, 2), round(xf_, 2)))
+        rec["under_block"] = dict(z=(round(floor, 2), round(z0, 2)), bands=fills)
+        lay = next(x for x in so if rx(x) and x[1][0] == "x" and abs(x[1][2] - x[1][1] - 1.55) < 0.01
+                   and abs(min(uvr(x, 1)) - (za - 3.0)) < 0.01)
+        dbl = next(x for x in so if rx(x) and x[1][0] == "x" and abs(x[1][1] - lay[1][1]) < 0.01 and abs(max(uvr(x, 1)) - (za - 4.9)) < 0.01)
+        zt8 = max(uvr(dbl, 1))
+        assert za - 8.0 + CB_D / 2 < zt8 - FILL_OV - 0.5             # lowest horn screw counterbore stays open below
+        slot = rrect(ys - FOOT_SLOT - FILL_OV, ys + FOOT_SLOT + FILL_OV, zt8 - FILL_OV, za - 3.0 + FILL_OV, 0.0)
+        # the lowest horn screw's counterbore teardrop (opened through the doubler top below) keeps its point in here
+        nb = _notch(build4.sample(slot), _drop_cap(ys, za - 8.0, CB_D / 2, 1, None, False, 10))
+        so.append(PROFI("x", lay[1][1], lay[1][2], slot if nb is None else [(float(p[0]), float(p[1]), 0.0) for p in nb], [], rgb))
+        rec["slot"] = dict(x=(lay[1][1], lay[1][2]), z=(round(zt8, 2), round(za - 3.0, 2)))
+        pads = [x for x in so if rx(x) and x[1][0] == "x" and abs(max(q[2] for q in x[1][3]) - PAD_R) < 1e-6
+                and abs(min(uvr(x, 0)) - (ys - PAD_R)) < 0.01]
+        x_pb = min(x[1][1] for x in pads)
+        ring = next(x for x in so if rx(x) and x[1][0] == "x" and len(x[1][3]) > 20 and x[1][1] < x_pb)
+        rr = 10.25 + FIT_GAP
+        ta = math.degrees(math.asin((3.0 - 0.02) / (rr + FILL_OV)))
+        so.append(PROFI("x", x_pb, ring[1][2], annulus_sector(ys, za, PAD_R - FILL_OV, rr + FILL_OV, -180.0 - ta, ta), [], rgb))
+        rec["pad_ring"] = dict(x=(round(x_pb, 2), round(ring[1][2], 2)), r=(PAD_R, rr))
+        out["foot"].append(rec)
+        # ---- ankle bracket
+        ab = links[f"{side}_ankle_link"]["parts"][f"{side}_ankle_bracket"]; rgb = ab[0][2]
+        a1b = LOG["ankle_back"][i_s]["pocket_x"][3]
+        bp = next(x for x in ab if rx(x) and x[1][0] == "x" and abs(x[1][2] - a1b) < 0.01 and len(x[1][3]) > 8)
+        plates = [x for x in ab if rx(x) and x[1][0] == "y" and abs(x[1][2] - x[1][1] - 4.0) < 0.01
+                  and min(uvr(x, 1)) < -60 and max(uvr(x, 1)) > 10]
+        rec = dict(side=side)
+        for pl in plates:
+            y0, y1 = pl[1][1], pl[1][2]
+            x_end = min(uvr(pl, 1)); zp0, zp1 = min(uvr(pl, 0)), max(uvr(pl, 0))
+            rc = max(q[2] for q in pl[1][3] if abs(q[1] - x_end) < 1e-6)
+            xc = x_end + rc
+            if ((y0 + y1) / 2 - ys) * s > 0:                        # outer: the back plate is behind it
+                assert abs(min(uvr(bp, 1)) - zp0) < 0.01 and abs(max(uvr(bp, 1)) - zp1) < 0.01
+                xbk = a1b - FILL_OV
+                ab.append(PROFI("y", y0, y1, rrect(zp0, zp1, xbk, x_end + FILL_OV, 0.0), [], rgb))
+                d = rc / math.sqrt(2); xt = xc - d; u = xt - xbk
+                zb, zt_ = zp0 + rc - d, zp1 - rc + d                # 45 deg tangent points of the corner arcs
+                ab.append(PROFI("y", y0, y1, [(zb, xt, 0.0), (zb + u, xbk, 0.0), (zt_ - u, xbk, 0.0), (zt_, xt, 0.0),
+                                              (zt_ - 2.0, xt + 2.0, 0.0), (zb + 2.0, xt + 2.0, 0.0)], [], rgb))
+                rec["outer"] = dict(x=(round(xbk, 2), round(x_end, 2)), corner45=(round(zb + u, 2), round(zt_ - u, 2)), x45=round(xt, 2))
+            else:                                                   # inner: over the no_support fill band
+                zf = LOG["no_support"][i_s]["fill"]["z"]
+                dz = max(abs(zf[0] - (zp0 + rc)), abs(zf[1] - (zp1 - rc)))
+                assert x_end + 2.0 > xc - math.sqrt(rc ** 2 - dz ** 2)
+                ab.append(PROFI("y", y0, y1, rrect(zf[0], zf[1], x_end, x_end + 2.0, 0.0), [], rgb))
+                rec["inner"] = dict(z=zf, x=(round(x_end, 2), round(x_end + 2.0, 2)))
+        out["ankle"].append(rec)
+        # ---- frames: slits under square upper plate corners; tunnel roofs
+        for seg in ("thigh", "shank"):
+            fr_ = links[f"{side}_{seg}"]["parts"][f"{side}_{seg}_frame"]; rgb = fr_[0][2]
+            ys_ = [x for x in fr_ if rx(x) and x[1][0] == "y"]
+            nsl = 0
+            for U in ys_:
+                for L in ys_:
+                    if U is L or abs(U[1][1] - L[1][1]) > 1e-6 or abs(U[1][2] - L[1][2]) > 1e-6:
+                        continue
+                    zj = min(uvr(U, 0))
+                    if abs(max(uvr(L, 0)) - zj) > 1e-6:
+                        continue
+                    for g in (1, -1):
+                        vu = max(uvr(U, 1)) if g > 0 else min(uvr(U, 1)); vl = max(uvr(L, 1)) if g > 0 else min(uvr(L, 1))
+                        rcl = next((q[2] for q in L[1][3] if abs(q[0] - zj) < 1e-6 and abs(q[1] - vl) < 1e-6), 0.0)
+                        ru = next((q[2] for q in U[1][3] if abs(q[0] - zj) < 1e-6 and abs(q[1] - vu) < 1e-6), None)
+                        if rcl > 0 and ru == 0 and 0 < g * (vl - vu) < rcl:
+                            fr_.append(PROFI("y", U[1][1], U[1][2], rrect(zj - 1.0, zj + FILL_OV, *sorted((vl - g * rcl, vu)), 0.0), [], rgb))
+                            nsl += 1
+            dn = 1 if FORCE[f"{seg}_frame"] == "+z" else -1
+            # lower side plates' r 3 bottom-back corners over the side wall wedge (shank_frame_robust): 45 deg fill
+            ncf = 0
+            for x in (ys_ if seg == "shank" else []):
+                if abs(x[1][2] - x[1][1] - 3.5) > 1e-6 or abs(min(uvr(x, 0)) - SFR_ZSW) > 0.01:
+                    continue
+                zm, xm = min(uvr(x, 0)), min(uvr(x, 1))
+                rc = next((q[2] for q in x[1][3] if abs(q[0] - zm) < 1e-6 and abs(q[1] - xm) < 1e-6), 0.0)
+                if rc <= 0:
+                    continue
+                zc, xc = zm + rc, xm + rc; tz, tx = zc - rc / math.sqrt(2), xc - rc / math.sqrt(2)
+                fr_.append(PROFI("y", x[1][1], x[1][2], [(tz + (tx - xm), xm, 0.0), (zc, xm, 0.0), (zc, xc, 0.0), (zm, xc, 0.0),
+                                                       (zm, tx + (tz - zm), 0.0)], [], rgb))
+                ncf += 1
+            nt = 0
+            for i, x in enumerate(fr_):
+                a = x[1]
+                if rx(x) and a[0] == "y" and abs(a[1] - (ys - 3.3)) < 1e-6 and abs(a[2] - (ys + 3.2)) < 1e-6 and len(a[4]) == 1 and len(a[4][0]) == 4:
+                    l = a[4][0]; us, vs = [q[0] for q in l], [q[1] for q in l]
+                    zc, v0, v1 = (min(us) + max(us)) / 2, min(vs), max(vs); hu = (max(us) - min(us)) / 2
+                    lp = [(zc - dn * hu, v0, 0.3), (zc - dn * hu, v1, 0.3), (zc + dn * hu, v1, 0.0),
+                          (zc + dn * (hu + (v1 - v0) / 2), (v0 + v1) / 2, 0.0), (zc + dn * hu, v0, 0.0)]
+                    fr_[i] = PROFI("y", a[1], a[2], a[3], [lp], x[2], a[5])
+                    nt += 1
+            out["slits"].append(dict(part=f"{side}_{seg}_frame", fills=nsl, corners45=ncf))
+            out["tunnels"].append(dict(part=f"{side}_{seg}_frame", roofs=nt))
+        # ---- hip pitch servo case screws in the hip roll U: stack -> counterbore
+        ub = links[f"{side}_hip_roll_link"]["parts"][f"{side}_hip_roll_bracket"]
+        fr = frames[f"{side}_hip_pitch_servo_XM430"]
+        todo = []
+        for hn in range(1, 15):
+            p, nrm = X.HOLES[hn - 1]; pw, nw = X.to_world(fr, p, nrm)
+            k = int(np.argmax(np.abs(nw))); sgn = 1 if nw[k] > 0 else -1; axn = "xyz"[k]; iu, iv = UVI[axn]
+            walls = [x for x in ub if rx(x) and x[1][0] == axn and _inside_loop(x, pw[iu], pw[iv], 0.1)
+                     and 0.0 < (x[1][1] - pw[k] if sgn > 0 else pw[k] - x[1][2]) < 1.0]
+            if not walls:
+                continue
+            w = walls[0][1]
+            gap = w[1] - pw[k] if sgn > 0 else pw[k] - w[2]
+            top = w[2] if sgn > 0 else w[1]
+            stack = abs(top - pw[k])
+            r_ = dict(servo=f"{side}_hip_pitch", hole=hn, gap=round(gap, 2), stack=round(stack, 2))
+            if stack > SCREW_STACK_MAX + 1e-6:
+                todo.append((r_, k, sgn, (pw[iu], pw[iv]), pw[k] + sgn * SCREW_STACK, top))
+            out["screws"].append(r_)
+        for r_, k, sgn, cuv, floor, top in todo:          # after measuring: a split wall would read short
+            r_["solids"] = _screw_cb(ub, FORCE["hip_roll_bracket"], k, sgn, cuv, floor, top, SCREW_CB_R)
+            r_["stack_after"] = SCREW_STACK
+    # ---- round holes the teardrop pass left
+    for ln, L in links.items():
+        for pn, ss in L["parts"].items():
+            key = next((k for k in LEG_PIECES if pn.endswith(k) and pn[:2] in ("R_", "L_")), None)
+            if key:
+                lg = _open_drops(ss, FORCE[key])
+                if lg:
+                    out["drops"][pn] = lg
     return out
 
 
@@ -1844,6 +2186,7 @@ def build_model():
     LOG["print_robust"] = print_robust(links, joints)
     LOG["no_support"] = no_support(links)
     LOG["shank_frame_robust"] = shank_frame_robust(links)
+    LOG["print_fill"] = print_fill(links, joints)
     return links, joints, fasteners
 
 
