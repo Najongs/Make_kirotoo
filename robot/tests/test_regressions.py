@@ -69,6 +69,7 @@ def test_2_failed_fall_pwm_write_is_retried_next_cycle():
         robot.arm(["R_knee"])
         good = port.writePort
         port.writePort = lambda packet: 0  # transmit failure
+        robot.safety_step(tilt_deg=40, read_health=False)  # 1st of fall_confirm_cycles (2)
         events = robot.safety_step(tilt_deg=40, read_health=False)
         assert any("will retry" in e.message for e in events) and not robot.monitor.fall.fallen
         port.writePort = good
@@ -167,6 +168,7 @@ def test_7_reset_fall_restores_the_goal_pwm_given_at_arm():
     with robot:
         robot.start_monitor()
         robot.arm(["R_knee"], goal_pwm=200)
+        robot.safety_step(tilt_deg=40, read_health=False)  # 1st of fall_confirm_cycles (2)
         robot.safety_step(tilt_deg=40, read_health=False)
         assert servo(port, config, "R_knee").get("GOAL_PWM") == 265
         robot.reset_fall()

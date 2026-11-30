@@ -94,23 +94,37 @@ class FallGuard:
     is retried on the next cycle. It stays set until reset().
     """
 
-    def __init__(self, threshold_deg: float = 25.0, reduced_pwm: int = 265, normal_pwm: int = 885):
+    def __init__(self, threshold_deg: float = 25.0, reduced_pwm: int = 265, normal_pwm: int = 885,
+                 confirm_cycles: int = 1):
+        """confirm_cycles: tilt must exceed the threshold this many cycles in a row. 2 (40 ms at 50 Hz) cuts false
+        detections in the roughest sim conditions from 0.8-1.3 % to 0.4 % with 0 % missed falls (kitoru-rl DEPLOY 6-11)."""
+        if confirm_cycles < 1:
+            raise ValueError("confirm_cycles must be >= 1")
         self.threshold_deg = threshold_deg
         self.reduced_pwm = reduced_pwm
         self.normal_pwm = normal_pwm
+        self.confirm_cycles = confirm_cycles
+        self.over = 0
         self.fallen = False
 
     def update(self, tilt: Optional[float]) -> Optional[Event]:
-        if tilt is None or self.fallen or tilt <= self.threshold_deg:
+        if tilt is None or self.fallen:
             return None
-        return Event("reduce", "fall", f"tilt {tilt:.1f} deg > {self.threshold_deg} deg, "
-                     f"Goal PWM -> {self.reduced_pwm}")
+        if tilt <= self.threshold_deg:
+            self.over = 0
+            return None
+        self.over += 1
+        if self.over < self.confirm_cycles:
+            return None
+        return Event("reduce", "fall", f"tilt {tilt:.1f} deg > {self.threshold_deg} deg "
+                     f"for {self.over} cycles, Goal PWM -> {self.reduced_pwm}")
 
     def mark_applied(self):
         self.fallen = True
 
     def reset(self):
         self.fallen = False
+        self.over = 0
 
 
 class VoltageGuard:
@@ -165,7 +179,8 @@ class TemperatureGuard:
 class SafetyMonitor:
     def __init__(self, temperature_limits_c: Mapping[str, float], settings: Optional[Mapping] = None):
         s = dict(settings or {})
-        self.fall = FallGuard(s.get("fall_tilt_deg", 25.0), s.get("fall_goal_pwm", 265), s.get("normal_goal_pwm", 885))
+        self.fall = FallGuard(s.get("fall_tilt_deg", 25.0), s.get("fall_goal_pwm", 265), s.get("normal_goal_pwm", 885),
+                              int(s.get("fall_confirm_cycles", 1)))
         self.voltage = VoltageGuard(s.get("low_voltage_stop_v", 10.8), s.get("low_voltage_warn_v", 11.1),
                                     s.get("voltage_debounce", 3))
         self.temperature = TemperatureGuard(temperature_limits_c, s.get("temp_warn_margin_c", 10.0),

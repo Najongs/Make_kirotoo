@@ -65,6 +65,9 @@ def test_fall_hook_lowers_goal_pwm_on_armed_joints():
         assert robot.start_monitor() == []
         robot.arm(LEGS)
         port.tx_log.clear()
+        assert robot.safety_step(tilt_deg=30) == []          # 1st cycle over 25 deg: not yet (fall_confirm_cycles 2)
+        assert robot.safety_step(tilt_deg=10) == []          # back under: count restarts
+        assert robot.safety_step(tilt_deg=30) == []
         events = robot.safety_step(tilt_deg=30)
         assert [e.kind for e in events] == ["fall"]
         ids = [robot.joints[n].motor_id for n in LEGS]
