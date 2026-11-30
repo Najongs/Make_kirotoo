@@ -32,7 +32,12 @@ class DxlBus:
     def __init__(self, port: str, baud: int = 1_000_000,
                  motors: Optional[Mapping[str, Tuple[int, str]]] = None,
                  port_handler: Optional[PortHandler] = None,
-                 max_consecutive_failures: int = 3, settle_s: float = 0.25):
+                 max_consecutive_failures: int = 3, settle_s: float = 0.25,
+                 latency_timer_ms: Optional[float] = None):
+        """latency_timer_ms: the SDK waits (bytes on the wire) + 2 x LATENCY_TIMER + 2 ms for a reply; its default 16 ms
+        is for FTDI adapters (USB latency timer), so one missed reply stalls a cycle about 34 ms. The OpenCR is a USB
+        CDC device without that timer, so a smaller value (YAML buses.<name>.latency_timer_ms) keeps a missed reply
+        from pushing the next command past the 50 ms cliff (kitoru-rl fullseq: command delay 70 ms -> 16 % end-to-end)."""
         self.motors = dict(motors or {})
         ids = [motor_id for motor_id, _ in self.motors.values()]
         if not ids or len(ids) != len(set(ids)):
@@ -44,6 +49,11 @@ class DxlBus:
                 raise ValueError(f"{name}: unknown model {model!r}, known: {', '.join(ct.MODELS)}")
 
         self.port = port_handler if port_handler is not None else PortHandler(port)
+        self.latency_timer_ms = latency_timer_ms
+        if latency_timer_ms is not None:
+            if not 1.0 <= latency_timer_ms <= 16.0:
+                raise ValueError(f"latency_timer_ms {latency_timer_ms} outside 1..16")
+            self._patch_packet_timeout(latency_timer_ms)
         self.baud = baud
         self.packet = PacketHandler(2.0)
         self.max_consecutive_failures = max_consecutive_failures
@@ -51,6 +61,15 @@ class DxlBus:
         self.failures = 0
         self.is_open = False
         self._readers: Dict[tuple, GroupSyncRead] = {}
+
+    def _patch_packet_timeout(self, latency_ms: float):
+        """Replace this port's setPacketTimeout with the SDK formula using latency_ms instead of LATENCY_TIMER."""
+        port = self.port
+
+        def set_packet_timeout(packet_length, _port=port, _lat=latency_ms):
+            _port.packet_start_time = _port.getCurrentTime()
+            _port.packet_timeout = (getattr(_port, "tx_time_per_byte", 0.0) * packet_length) + (_lat * 2.0) + 2.0
+        port.setPacketTimeout = set_packet_timeout
 
     # ----- open / close -------------------------------------------------
     def open(self, check_models: bool = True):

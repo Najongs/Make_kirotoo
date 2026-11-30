@@ -38,7 +38,9 @@ class Robot:
                 continue
             port = port_override or bus_cfg["port"]
             baud = baud_override or int(bus_cfg.get("baud", 1_000_000))
-            self.buses[bus_name] = DxlBus(port, baud, motors, port_handler=port_handlers.get(bus_name), settle_s=settle_s)
+            lat = bus_cfg.get("latency_timer_ms")
+            self.buses[bus_name] = DxlBus(port, baud, motors, port_handler=port_handlers.get(bus_name), settle_s=settle_s,
+                                          latency_timer_ms=float(lat) if lat is not None else None)
         self._limits: Dict[str, tuple] = {}
         self._saved: Dict[str, Dict[str, int]] = {}
         self.armed: List[str] = []

@@ -115,3 +115,16 @@ def test_scan_broadcast_ping():
     port = FakePort([FakeServo(6), FakeServo(12, "XM430-W350"), FakeServo(7, "XC430-W240")])
     port.setBaudRate(1_000_000)
     assert scan(port) == {6: ("XL430-W250", 46), 7: ("XC430-W240", 46), 12: ("XM430-W350", 46)}
+
+
+def test_latency_timer_override_shortens_packet_timeout():
+    # a missed reply should stall ~4*2+2 ms + wire time, not the FTDI default 16*2+2 ms (kitoru-rl: 70 ms command delay cliff)
+    from dynamixel_sdk import PortHandler
+    from kitoru_hw.dxl_bus import DxlBus
+    ph = PortHandler("/dev/null-kitoru-test")
+    ph.tx_time_per_byte = 0.01
+    DxlBus("/dev/null-kitoru-test", motors={"j": (1, "XL430-W250")}, port_handler=ph, latency_timer_ms=4)
+    ph.setPacketTimeout(100)
+    assert ph.packet_timeout == pytest.approx(0.01 * 100 + 4 * 2 + 2)
+    with pytest.raises(ValueError):
+        DxlBus("/dev/null-kitoru-test", motors={"j": (1, "XL430-W250")}, port_handler=PortHandler("x"), latency_timer_ms=0.5)

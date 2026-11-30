@@ -24,6 +24,9 @@ buses:
   opencr:
     port: /dev/ttyACM0   # Jetson 은 README 의 udev 규칙으로 /dev/kitoru_opencr 고정 이름을 쓸 수 있다
     baud: 1000000        # 서보 Baud Rate(8) 와 같아야 한다
+    latency_timer_ms: 4  # SDK 답 기다림 = 선 위 시간 + 2 × 이것 + 2 ms. 기본 16(FTDI 용)이면 답 하나 놓칠 때 약 34 ms 멈춤 → 명령 지연이
+                         # 50 ms 낭떠러지(kitoru-rl fullseq: 70 ms 에서 끝까지 16 %)에 가까워짐. OpenCR 은 USB CDC 라 4 로 줄임 [확인 필요: 실물에서
+                         # 정상 주기에 시간 초과가 안 나는지 — 나면 6–8 로]
 
 safety:
   fall_tilt_deg: 25        # BATTERY_6000.md: 몸통 기울기 25° 넘으면
