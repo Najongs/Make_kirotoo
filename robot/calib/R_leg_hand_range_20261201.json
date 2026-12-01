@@ -1,0 +1,48 @@
+{
+ "R_hip_roll": {
+  "id": 2,
+  "start_tick": 2091,
+  "min_tick": -4,
+  "max_tick": 3734,
+  "min_deg": -184.2,
+  "max_deg": 144.4,
+  "end_tick": 2100
+ },
+ "R_hip_pitch": {
+  "id": 3,
+  "start_tick": 985,
+  "min_tick": -596,
+  "max_tick": 2353,
+  "min_deg": -139.0,
+  "max_deg": 120.2,
+  "end_tick": 977
+ },
+ "R_knee": {
+  "id": 4,
+  "start_tick": 33,
+  "min_tick": -1332,
+  "max_tick": 1338,
+  "min_deg": -120.0,
+  "max_deg": 114.7,
+  "end_tick": 52
+ },
+ "R_ankle_pitch": {
+  "id": 5,
+  "start_tick": 3084,
+  "min_tick": 2047,
+  "max_tick": 3390,
+  "min_deg": -91.2,
+  "max_deg": 26.9,
+  "end_tick": 3072
+ },
+ "R_ankle_roll": {
+  "id": 6,
+  "start_tick": 1020,
+  "min_tick": 675,
+  "max_tick": 1334,
+  "min_deg": -30.3,
+  "max_deg": 27.6,
+  "end_tick": 1047
+ },
+ "_note": "2026-12-01 손으로 끝까지 돌린 범위(토크 끔, 시작 = 다리 일직선, 눈금은 0 아래로 이어 셈). 요 브래킷 · 몸통 없음 → 고관절 롤 · 피치 범위는 실제보다 넓음. 발목 값은 앞선 기록(−89/+29, −34/+25)과 비슷. 도구: scratchpad calib.py (토크 끈 채 Present Position 읽기)"
+}
