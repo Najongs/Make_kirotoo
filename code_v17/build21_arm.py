@@ -43,6 +43,8 @@ print_robust, body second pass)
   * 45 deg gussets: box y walls <-> x walls (legs 3), shoulder cover <-> x walls (legs 2), ring frames <-> lid (legs 3)
   * teardrops (build20._teardrops) on every hole that is horizontal in the print orientation: upper frame (-y R / +y L),
     hand (+z); plates and adapter print flat (holes vertical)
+
+Fix (2026-12-01, coarse print): M2.5 pan head counterbores 5.2 -> 6.2 (M25_CB_R: top cap end screws, inner forearm plate)
 """
 import os, json, math
 import numpy as np
@@ -84,7 +86,7 @@ BOT_T = 4.0                         # plate under the elbow servo horn end (M2.5
 BOT_HW = HD - GAP                   # 16.6: its outer |y - YC| extent, 0.4 to the horn disc (|z_s| >= 17)
 BOT_IN = 12.0                       # its inner extent (holes 7 / 10 at |y - YC| 6: 4.65 rim); keeps the inner bottom
                                     # corner away from the thigh at hip roll 33.6 with the arm folded
-M25_CB_R = 2.6                      # M2.5 pan head counterbore (head 4.5 - 5.0)
+M25_CB_R = 3.1                      # M2.5 pan head counterbore d 6.2 (head 4.5 - 5.0, +-0.4 print; was 5.2, 2026-12-01)
 CORNER_IN = 4.7                     # plate <-> ring frame screws: this far in from the plate side / bottom edges
 RING_WIN_IN = 7.8                   # ring frame window: this far in from the frame sides (pilot rim >= 2)
 SHAFT_R = 4.0                       # torso shoulder shaft (steel 8)
@@ -171,7 +173,7 @@ def upper_parts(s, frames=None):
 
 
 def end_holes(links, nm, frames):
-    """horn-end case holes 7 / 10 (X430 face +y_s): shoulder servo up through the top cap (CASE_HOLE_D, counterbore 5.2 in the
+    """horn-end case holes 7 / 10 (X430 face +y_s): shoulder servo up through the top cap (CASE_HOLE_D, counterbore 6.2 in the
     top CAP_CB), elbow servo down through the bottom plate (CASE_HOLE_D). Cable-end holes 5 / 6 / 8 / 9 face the closed box."""
     F = links[f"{nm}_arm"]["parts"][f"arm_{nm}_upper_frame"]
     zs = [x[1][2] for x in F if x[0] == "rprism" and x[1][0] == "z"]
