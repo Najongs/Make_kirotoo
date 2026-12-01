@@ -94,9 +94,9 @@ FIL_BOX, FIL_COVER = B20.FIL, 2.0   # 45 deg gusset legs
 FA_PAD_R = 12.5                     # forearm horn / idler pads (leg PAD_R 10.25): layer section at the pad 3.7 -> ~2 MPa;
                                     # 2.15 to the x walls (14.65), 3.3 round the M2 holes at r 8
 HAND_D1 = 50.0                      # hand top bar starts this far below the elbow axis
-HOLE_CASE = B19.CASE_HOLE_D / 2     # 1.35
+HOLE_CASE = B19.CASE_HOLE_D / 2     # 1.6 (CASE_HOLE_D 3.2, owner 2026-12-01)
 HOLE_HORN = B19.HORN_HOLE_D / 2     # 1.2
-SCREW_CLR = 1.35                    # M2.5 clearance in the plates (same as the case holes)
+SCREW_CLR = 1.6                     # M2.5 clearance in the plates (same as the case holes; 1.35 -> 1.6 owner 2026-12-01)
 SCREW_PILOT = B20.PILOT_D / 2       # 1.1: M2.5 tapping into printed PLA (print 2.2, drill 2.2-2.3)
 TW = 2.0                            # hand shell wall
 HAND_R = 10.0                       # hand bottom roll
@@ -171,8 +171,8 @@ def upper_parts(s, frames=None):
 
 
 def end_holes(links, nm, frames):
-    """horn-end case holes 7 / 10 (X430 face +y_s): shoulder servo up through the top cap (2.7, counterbore 5.2 in the
-    top CAP_CB), elbow servo down through the bottom plate (2.7). Cable-end holes 5 / 6 / 8 / 9 face the closed box."""
+    """horn-end case holes 7 / 10 (X430 face +y_s): shoulder servo up through the top cap (CASE_HOLE_D, counterbore 5.2 in the
+    top CAP_CB), elbow servo down through the bottom plate (CASE_HOLE_D). Cable-end holes 5 / 6 / 8 / 9 face the closed box."""
     F = links[f"{nm}_arm"]["parts"][f"arm_{nm}_upper_frame"]
     zs = [x[1][2] for x in F if x[0] == "rprism" and x[1][0] == "z"]
     z_top, z_bot = max(zs), min(x[1][1] for x in F if x[0] == "rprism" and x[1][0] == "z")
@@ -203,7 +203,7 @@ def end_holes(links, nm, frames):
 
 
 def case_holes_x(links, nm, frames):
-    """M2.5 case holes (2.7) of the two arm servos into the x walls of the upper frame (X430 side holes 1-4, 11-14)"""
+    """M2.5 case holes (CASE_HOLE_D) of the two arm servos into the x walls of the upper frame (X430 side holes 1-4, 11-14)"""
     F = links[f"{nm}_arm"]["parts"][f"arm_{nm}_upper_frame"]
     out = []
     for sv in (f"arm_{nm}_servo_XL430", f"arm_{nm}_elbow_servo_XL430"):

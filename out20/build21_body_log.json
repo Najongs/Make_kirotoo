@@ -954,7 +954,7 @@
   "head_back": {
    "up": "+x",
    "teardrops": 18,
-   "flat_top": 0,
+   "flat_top": 2,
    "kept_round": 2,
    "min_wall": 2.04
   },
@@ -963,7 +963,7 @@
    "teardrops": 2,
    "flat_top": 0,
    "kept_round": 0,
-   "min_wall": 3.55
+   "min_wall": 3.4
   },
   "ear_L": {
    "up": "-y",

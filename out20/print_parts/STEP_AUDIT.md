@@ -5,22 +5,22 @@
 다시 재기: `LD_LIBRARY_PATH=sim/tmp/glu uv run -q --no-project --python 3.12 --with gmsh --with numpy python -I print_tests/tools/step_audit.py out20/print_parts out21_arm/print_parts --md out20/print_parts/STEP_AUDIT.md`
 | 부품 | brep | gmsh | 음의 부피 | 열린 모서리 | 솔리드 합 cm3 | 합친 부피 cm3 | 겹침 cm3 | parts.json cm3 | 판정 |
 |---|---|---|---|---|---|---|---|---|---|
-| `out20/print_parts/L_ankle_bracket.stp` | 1 | 1 | 0 | 0 | 33.30 | 33.30 | 0.00 | 33.3 | 깨끗 |
+| `out20/print_parts/L_ankle_bracket.stp` | 1 | 1 | 0 | 0 | 33.06 | 33.06 | 0.00 | 33.1 | 깨끗 |
 | `out20/print_parts/L_foot_sole.stp` | 1 | 1 | 0 | 0 | 67.69 | 67.69 | 0.00 | 67.7 | 깨끗 |
-| `out20/print_parts/L_hip_roll_bracket.stp` | 1 | 1 | 0 | 0 | 30.26 | 30.26 | 0.00 | 30.3 | 깨끗 |
-| `out20/print_parts/L_hip_yaw_bracket.stp` | 1 | 1 | 0 | 0 | 22.73 | 22.73 | 0.00 | 22.7 | 깨끗 |
-| `out20/print_parts/L_shank_frame.stp` | 1 | 1 | 0 | 0 | 43.29 | 43.29 | 0.00 | 43.3 | 깨끗 |
-| `out20/print_parts/L_shank_shell.stp` | 1 | 1 | 0 | 0 | 15.24 | 15.24 | 0.00 | 15.2 | 깨끗 |
-| `out20/print_parts/L_thigh_frame.stp` | 1 | 1 | 0 | 0 | 36.97 | 36.97 | 0.00 | 37.0 | 깨끗 |
-| `out20/print_parts/L_thigh_shell.stp` | 1 | 1 | 0 | 0 | 5.48 | 5.48 | 0.00 | 5.5 | 깨끗 |
-| `out20/print_parts/R_ankle_bracket.stp` | 1 | 1 | 0 | 0 | 33.30 | 33.30 | 0.00 | 33.3 | 깨끗 |
+| `out20/print_parts/L_hip_roll_bracket.stp` | 1 | 1 | 0 | 0 | 30.20 | 30.20 | 0.00 | 30.2 | 깨끗 |
+| `out20/print_parts/L_hip_yaw_bracket.stp` | 1 | 1 | 0 | 0 | 22.66 | 22.66 | 0.00 | 22.7 | 깨끗 |
+| `out20/print_parts/L_shank_frame.stp` | 1 | 1 | 0 | 0 | 43.22 | 43.22 | 0.00 | 43.2 | 깨끗 |
+| `out20/print_parts/L_shank_shell.stp` | 1 | 1 | 0 | 0 | 15.23 | 15.23 | 0.00 | 15.2 | 깨끗 |
+| `out20/print_parts/L_thigh_frame.stp` | 1 | 1 | 0 | 0 | 36.89 | 36.89 | 0.00 | 36.9 | 깨끗 |
+| `out20/print_parts/L_thigh_shell.stp` | 1 | 1 | 0 | 0 | 5.47 | 5.47 | 0.00 | 5.5 | 깨끗 |
+| `out20/print_parts/R_ankle_bracket.stp` | 1 | 1 | 0 | 0 | 33.06 | 33.06 | 0.00 | 33.1 | 깨끗 |
 | `out20/print_parts/R_foot_sole.stp` | 1 | 1 | 0 | 0 | 67.69 | 67.69 | 0.00 | 67.7 | 깨끗 |
-| `out20/print_parts/R_hip_roll_bracket.stp` | 1 | 1 | 0 | 0 | 30.26 | 30.26 | 0.00 | 30.3 | 깨끗 |
-| `out20/print_parts/R_hip_yaw_bracket.stp` | 1 | 1 | 0 | 0 | 22.73 | 22.73 | 0.00 | 22.7 | 깨끗 |
-| `out20/print_parts/R_shank_frame.stp` | 1 | 1 | 0 | 0 | 43.29 | 43.29 | 0.00 | 43.3 | 깨끗 |
-| `out20/print_parts/R_shank_shell.stp` | 1 | 1 | 0 | 0 | 15.24 | 15.24 | 0.00 | 15.2 | 깨끗 |
-| `out20/print_parts/R_thigh_frame.stp` | 1 | 1 | 0 | 0 | 36.97 | 36.97 | 0.00 | 37.0 | 깨끗 |
-| `out20/print_parts/R_thigh_shell.stp` | 1 | 1 | 0 | 0 | 5.48 | 5.48 | 0.00 | 5.5 | 깨끗 |
+| `out20/print_parts/R_hip_roll_bracket.stp` | 1 | 1 | 0 | 0 | 30.20 | 30.20 | 0.00 | 30.2 | 깨끗 |
+| `out20/print_parts/R_hip_yaw_bracket.stp` | 1 | 1 | 0 | 0 | 22.66 | 22.66 | 0.00 | 22.7 | 깨끗 |
+| `out20/print_parts/R_shank_frame.stp` | 1 | 1 | 0 | 0 | 43.22 | 43.22 | 0.00 | 43.2 | 깨끗 |
+| `out20/print_parts/R_shank_shell.stp` | 1 | 1 | 0 | 0 | 15.23 | 15.23 | 0.00 | 15.2 | 깨끗 |
+| `out20/print_parts/R_thigh_frame.stp` | 1 | 1 | 0 | 0 | 36.89 | 36.89 | 0.00 | 36.9 | 깨끗 |
+| `out20/print_parts/R_thigh_shell.stp` | 1 | 1 | 0 | 0 | 5.47 | 5.47 | 0.00 | 5.5 | 깨끗 |
 | `out20/print_parts/antenna_L.stp` | 1 | 1 | 0 | 0 | 2.86 | 2.86 | 0.00 | 2.9 | 깨끗 |
 | `out20/print_parts/antenna_R.stp` | 1 | 1 | 0 | 0 | 2.86 | 2.86 | 0.00 | 2.9 | 깨끗 |
 | `out20/print_parts/arm_L_finger_rod.stp` | 2 | 2 | 0 | 0 | 1.73 | 1.73 | 0.01 | 1.7 | 깨끗 |
@@ -47,28 +47,28 @@
 | `out20/print_parts/eye_L.stp` | 1 | 1 | 0 | 0 | 2.07 | 2.07 | 0.00 | 2.1 | 깨끗 |
 | `out20/print_parts/eye_R.stp` | 1 | 1 | 0 | 0 | 2.63 | 2.63 | 0.00 | 2.6 | 깨끗 |
 | `out20/print_parts/face_plate.stp` | 1 | 1 | 0 | 0 | 31.68 | 31.68 | 0.00 | 31.7 | 깨끗 |
-| `out20/print_parts/head_back.stp` | 1 | 1 | 0 | 0 | 184.70 | 184.70 | 0.00 | 184.7 | 깨끗 |
-| `out20/print_parts/head_front.stp` | 1 | 1 | 0 | 0 | 94.99 | 94.99 | 0.00 | 95.0 | 깨끗 |
-| `out20/print_parts/lid.stp` | 1 | 1 | 0 | 0 | 56.23 | 56.23 | 0.00 | 56.2 | 깨끗 |
+| `out20/print_parts/head_back.stp` | 1 | 1 | 0 | 0 | 184.66 | 184.66 | 0.00 | 184.7 | 깨끗 |
+| `out20/print_parts/head_front.stp` | 1 | 1 | 0 | 0 | 94.98 | 94.98 | 0.00 | 95.0 | 깨끗 |
+| `out20/print_parts/lid.stp` | 1 | 1 | 0 | 0 | 56.21 | 56.21 | 0.00 | 56.2 | 깨끗 |
 | `out20/print_parts/mouth.stp` | 1 | 1 | 0 | 0 | 0.55 | 0.55 | 0.00 | 0.6 | 깨끗 |
-| `out20/print_parts/neck_yoke.stp` | 1 | 1 | 0 | 0 | 4.16 | 4.16 | 0.00 | 4.2 | 깨끗 |
+| `out20/print_parts/neck_yoke.stp` | 1 | 1 | 0 | 0 | 4.15 | 4.15 | 0.00 | 4.2 | 깨끗 |
 | `out20/print_parts/nod_crank.stp` | 1 | 1 | 0 | 0 | 2.02 | 2.02 | 0.00 | 2.0 | 깨끗 |
 | `out20/print_parts/nod_rod.stp` | 1 | 1 | 0 | 0 | 0.87 | 0.87 | 0.00 | 0.9 | 깨끗 |
 | `out20/print_parts/pelvis_hatch.stp` | 1 | 1 | 0 | 0 | 15.44 | 15.44 | 0.00 | 15.4 | 깨끗 |
 | `out20/print_parts/shorts.stp` | 1 | 1 | 0 | 0 | 30.83 | 30.83 | 0.00 | 30.8 | 깨끗 |
 | `out20/print_parts/torso_cover_back.stp` | 1 | 1 | 0 | 0 | 54.90 | 54.90 | 0.00 | 54.9 | 깨끗 |
 | `out20/print_parts/torso_cover_front.stp` | 1 | 1 | 0 | 0 | 58.16 | 58.16 | 0.00 | 58.2 | 깨끗 |
-| `out20/print_parts/torso_frame.stp` | 1 | 1 | 0 | 0 | 224.82 | 224.82 | 0.00 | 224.8 | 깨끗 |
-| `out21_arm/print_parts/arm_L_elbow_bracket_in.stp` | 1 | 1 | 0 | 0 | 12.12 | 12.12 | 0.00 | 12.12 | 깨끗 |
-| `out21_arm/print_parts/arm_L_elbow_bracket_out.stp` | 1 | 1 | 0 | 0 | 12.29 | 12.29 | 0.00 | 12.29 | 깨끗 |
+| `out20/print_parts/torso_frame.stp` | 1 | 1 | 0 | 0 | 224.75 | 224.75 | 0.00 | 224.8 | 깨끗 |
+| `out21_arm/print_parts/arm_L_elbow_bracket_in.stp` | 1 | 1 | 0 | 0 | 12.10 | 12.10 | 0.00 | 12.1 | 깨끗 |
+| `out21_arm/print_parts/arm_L_elbow_bracket_out.stp` | 1 | 1 | 0 | 0 | 12.26 | 12.26 | 0.00 | 12.26 | 깨끗 |
 | `out21_arm/print_parts/arm_L_hand_frame.stp` | 1 | 1 | 0 | 0 | 28.00 | 28.00 | 0.00 | 28.0 | 깨끗 |
 | `out21_arm/print_parts/arm_L_horn_adapter.stp` | 1 | 1 | 0 | 0 | 2.64 | 2.64 | 0.00 | 2.64 | 깨끗 |
-| `out21_arm/print_parts/arm_L_upper_frame.stp` | 1 | 1 | 0 | 0 | 56.23 | 56.23 | 0.00 | 56.23 | 깨끗 |
-| `out21_arm/print_parts/arm_R_elbow_bracket_in.stp` | 1 | 1 | 0 | 0 | 12.12 | 12.12 | 0.00 | 12.12 | 깨끗 |
-| `out21_arm/print_parts/arm_R_elbow_bracket_out.stp` | 1 | 1 | 0 | 0 | 12.29 | 12.29 | 0.00 | 12.29 | 깨끗 |
+| `out21_arm/print_parts/arm_L_upper_frame.stp` | 1 | 1 | 0 | 0 | 56.05 | 56.05 | 0.00 | 56.05 | 깨끗 |
+| `out21_arm/print_parts/arm_R_elbow_bracket_in.stp` | 1 | 1 | 0 | 0 | 12.10 | 12.10 | 0.00 | 12.1 | 깨끗 |
+| `out21_arm/print_parts/arm_R_elbow_bracket_out.stp` | 1 | 1 | 0 | 0 | 12.26 | 12.26 | 0.00 | 12.26 | 깨끗 |
 | `out21_arm/print_parts/arm_R_hand_frame.stp` | 1 | 1 | 0 | 0 | 28.00 | 28.00 | 0.00 | 28.0 | 깨끗 |
 | `out21_arm/print_parts/arm_R_horn_adapter.stp` | 1 | 1 | 0 | 0 | 2.64 | 2.64 | 0.00 | 2.64 | 깨끗 |
-| `out21_arm/print_parts/arm_R_upper_frame.stp` | 1 | 1 | 0 | 0 | 56.23 | 56.23 | 0.00 | 56.23 | 깨끗 |
+| `out21_arm/print_parts/arm_R_upper_frame.stp` | 1 | 1 | 0 | 0 | 56.05 | 56.05 | 0.00 | 56.05 | 깨끗 |
 
 예외:
 - `out20/print_parts/arm_L_horn_adapter.stp` 겹침 (0.65 cm3): v20 팔 옛 판 — 안 뽑음(PRINT_v2 4_팔 은 out21_arm 판). 판(3.5) 위에 원판(2)을 겹쳐 쌓은 설계라 겹침 0.65

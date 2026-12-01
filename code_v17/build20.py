@@ -12,11 +12,12 @@ Hip roll (layout B, roll axis meets the pitch axis at z 185, leg length and hip 
   * a navy cover (snap barbs under the side plates) hides the roll servo behind the hip
 Servos: XM430 hip roll / hip pitch / knee / ankle roll, XC430 ankle pitch, XL430 hip yaw / arms / head nod
 Fits (no more test prints): pockets >= 0.35 per side (v19 0.425 kept), one-sided seats 0.3, 0.5 mm stepped entry
-relief on pocket walls, CASE_HOLE_D 2.7 (coupon v2), HORN_HOLE_D 2.4 [estimate], press fits +0.1 per side,
+relief on pocket walls, CASE_HOLE_D 3.2 (coupon v2 2.7 -> 3.2, owner 2026-12-01: printed M2.5 case holes came out
+closed on the low-res printer), HORN_HOLE_D 2.4 [estimate], press fits +0.1 per side,
 snap / sliding gaps >= 0.25.
 """
 import os, json, math, re
-os.environ.setdefault("KITORU_CASE_HOLE_D", "2.7")
+os.environ.setdefault("KITORU_CASE_HOLE_D", "3.2")
 os.environ.setdefault("KITORU_HORN_HOLE_D", "2.4")
 import numpy as np
 import build19 as B19
@@ -1292,7 +1293,7 @@ FOOT_HALF = 14.0
 FOOT_FIN_IN = 11.0
 FOOT_CAP_X = -12.0
 FOOT_ROLL, FOOT_PITCH_UP = 22.0, 31.0       # sweep for the block front: joint limits + 2, + side up to 31
-EAR_HOLE_BACK, EAR_HOLE_TOP = 4.5, 4.5     # ear material behind / above the upper case holes (hole r 1.35)
+EAR_HOLE_BACK, EAR_HOLE_TOP = 4.5, 4.5     # ear material behind / above the upper case holes (hole r 1.6)
 BR_TOP_REL = 22.0
 TUNNEL_WALL = 3.0
 DROP_LIG = 0.8

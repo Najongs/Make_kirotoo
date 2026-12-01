@@ -78,7 +78,8 @@ DV_BLOCK_HW = 10.0          # channel block half width (side wall 3.4 at the gro
 DV_FLARE = ((280.0, 1.2), (281.0, 0.8), (282.0, 0.4))   # channel entry flare: 1 mm steps (z0, offset of the groove)
 LID_BACK_GAP = 0.4          # lid plug back edge (x -65) -> frame back wall face / OpenCR channel
 GAP = 0.4                   # coarse print: per side for inserts / sliding parts
-TAP_R, CLR_R, CB_R = 1.1, 1.45, 2.9   # M2.5 tapping screw: printed pilot 2.2 (drill 2.2 after printing), clearance 2.9, head 5.8
+TAP_R, CLR_R, CB_R = 1.1, 1.6, 2.9    # M2.5 tapping screw: printed pilot 2.2 (drill 2.2 after printing), clearance 3.2
+                                      # (2.9 -> 3.2 owner 2026-12-01: low-res printer closed the M2.5 holes), head 5.8
 M2_TAP_R, M2_CLR_R = 0.8, 1.2         # M2 (camera)
 LOG = {}
 BODY_LINKS = ("torso", "head", "ears", "nod_crank", "nod_rod", "ear_rod")
