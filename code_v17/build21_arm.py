@@ -107,8 +107,8 @@ FORCE = {"upper_frame": None, "elbow_bracket_out": None, "elbow_bracket_in": Non
          "horn_adapter": None}      # None: outward (R -y, L +y), set per side in export
 NOTE = {
     "upper_frame": "하늘색. 몸통 쪽 면을 바닥에(R 은 위가 −y). 서보 둘을 케이스 나사 20개로 잡음(옆 16 · 윗뚜껑 2 · 아래판 2)",
-    "elbow_bracket_out": "구조색. 바깥 면을 바닥에(혼 받침이 위). 팔꿈치 혼 M2 × 5 4개 + 손에 M2.5 × 8 4개",
-    "elbow_bracket_in": "구조색. 몸통 쪽 면(카운터보어)을 바닥에, 아이들러 받침이 위. 아이들러 M2 × 5 4개 + 손에 M2.5 × 6 4개",
+    "elbow_bracket_out": "구조색. 바깥 면을 바닥에(혼 받침이 위). 팔꿈치 혼 M2 × 5 4개 + 손에 M2.5 × 10 4개",
+    "elbow_bracket_in": "구조색. 몸통 쪽 면(카운터보어)을 바닥에, 아이들러 받침이 위. 아이들러 M2 × 5 4개 + 손에 M2.5 × 8 4개",
     "hand_frame": "흰색. 손바닥을 바닥에. 고무 패드 접착",
     "horn_adapter": "구조색, 채움 100 %. 몸통 쪽 면(카운터보어)을 바닥에. 어깨 혼에 M2 × 5 4개, 강철 축에 에폭시(틈 0.5)",
 }
