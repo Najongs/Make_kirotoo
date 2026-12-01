@@ -46,10 +46,10 @@ python tools/read_demo.py --port COM3 --demo             # 원본 --demo 와 같
 python tools/scan_ids.py --port /dev/ttyACM0             # Linux
 ```
 
-**Jetson Nano 2GB**
+**Jetson Nano (실물 4GB 개발 키트 B01, JetPack 4.6.4 · L4T R32.7.4, 2026-12-01 확인)**
 
 - JetPack 4.6 은 Ubuntu 18.04 이고 기본 Python 이 3.6 이라 이 코드가 안 돕니다. 둘 중 하나로 3.8 이상을 씁니다.
-  - `uv python install 3.12` 뒤에 `uv venv --python 3.12` [확인 필요: Jetson(aarch64, glibc 2.27)에서 uv 의 Python 이 도는지]
+  - `uv python install 3.12` 뒤에 `uv venv --python 3.12` — **12-01 실물 확인: uv 0.13.10 의 CPython 3.12.16 이 glibc 2.27 에서 돌고, 이 폴더 시험 107 통과 · 1 건너뜀(v19 범위 표가 없는 사본)**. 젯슨 사본은 `~/kitoru/robot`, 시험은 `~/.local/bin/uv run --no-project --python 3.12 --with-requirements requirements.txt --with pytest pytest -q`
   - 또는 `sudo apt install python3.8 python3.8-venv` 뒤에 `python3.8 -m venv .venv`
 - 그다음은 PC 와 같습니다: `pip install -r requirements.txt`, `python tools/scan_ids.py --port /dev/kitoru_opencr`.
 - 포트 이름과 권한은 4절에서 정합니다.
@@ -469,7 +469,7 @@ rm -rf tmp && find . -name __pycache__ -prune -exec rm -rf {} +
 
 - OpenCR 에 올라간 펌웨어가 `usb_to_dxl` 다리인지, 2 · 4 Mbps 를 넘기는지, TTL 셋이 한 버스인지, 서보 전원 경로 · 10 A 퓨즈와 넘어질 때 순간 전류.
 - OpenCR USB VID:PID(`0483:5740` 로 가정).
-- Jetson 에서 uv Python 3.12 가 도는지.
+- ~~Jetson 에서 uv Python 3.12 가 도는지.~~ ✓ 12-01 (돈다, 시험 107 통과)
 - Fast Sync Read 지원 펌웨어 버전.
 - `joints_v20.yaml`:
   - ID · 방향 · 영점은 모두 자리표시입니다(조립 후 확정).

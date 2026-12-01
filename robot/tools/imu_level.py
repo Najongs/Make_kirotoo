@@ -104,7 +104,8 @@ def main(argv=None, **robot_kwargs):
                         f"또는 퍼짐 {spread:.2f}° > {args.max_spread_deg}°). 가만히 잡고 다시 하세요. 저장 안 함\n")
         tilt, r_level = level_rotation(mean)
         roll, pitch = (math.degrees(a) for a in roll_pitch_from_gravity(mean))
-        print(f"tilt {tilt:.2f} deg (roll {roll:+.2f}, pitch {pitch:+.2f} deg)")
+        r2, p2 = round(roll, 2) + 0.0, round(pitch, 2) + 0.0     # -0.00 -> +0.00 (aarch64 Jetson printed -0.00)
+        print(f"tilt {tilt:.2f} deg (roll {r2:+.2f}, pitch {p2:+.2f} deg)")
         if tilt > REFUSE_DEG:
             parser.exit(1, f"Error: 기울기 {tilt:.1f}° > {REFUSE_DEG:.0f}°. 저장을 거부합니다. 몸통이 정말 수평인지, "
                         "imu.r_board_chip 이 맞는지(README 3.1절 실물 첫 확인 ②③) 먼저 보세요\n")
