@@ -44,7 +44,7 @@ class TimingLog:
                 for k, (c, t, m) in self.stats.items()}
 
 
-# Observation age budget (sensor read start -> target write). The get-up policy (kitoru-rl getup_t44_s1; deployed now t95_s1) stands
+# Observation age budget (sensor read start -> target write). The get-up policy (kitoru-rl getup_t44_s1, deployed) stands
 # 99.6 % with observations one 20 ms step old, 83 % at 40 ms, 36-37 % at 60 ms [sim, kitoru-rl 98fbe2c getup.md].
 OBS_AGE_BUDGET_S = 0.020
 
