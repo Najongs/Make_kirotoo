@@ -53,6 +53,13 @@ Fix (2026-11-30, owner: needless gaps catch support; servo side screws too short
 print_tests/tools/gap_scan.py filled (fill_gaps: frame lid hook windows, frame wall bottom corners, head_front bevel
 stair over the catch bars, head_back nod servo pad front edge; seam tab edge + 0.1); hip yaw outer case screws
 counterbored to a 4.6 stack for M2.5 x 8 (yaw_counterbores; the back rail wedge cut back over the upper x -28 head)
+
+Fix (2026-12-01, owner: the screws on hand are 10 mm at most): lid screws M2.5 x 14 -> x 10. The lid boss d 7 -> a D shape
+r LID_BOSS_R (round toward the torso centre, out to the plug band at |y| 60) with a counterbore d 6.2 (pan head 5.0 at
++-0.4) down to LID_SEAT_Z: stack 6.3 -> 2.5, 7.5 in the frame pad (pilot 10 deep). The plug band arms and the yoke rib
+are cut round the boss (lid_boss_clear: their outlines held the counterbore without its centre, so it was not drilled
+there). The x -32 / +y screw (pad and boss) moves to x LID_JACK_SITE_X: its pad overlapped the DC jack body (0.18 mm)
+and the bigger boss needs 0.4 to it
 """
 import os, sys, json, math
 import numpy as np
@@ -81,6 +88,10 @@ GAP = 0.4                   # coarse print: per side for inserts / sliding parts
 TAP_R, CLR_R, CB_R = 1.1, 1.6, 2.9    # M2.5 tapping screw: printed pilot 2.2 (drill 2.2 after printing), clearance 3.2
                                       # (2.9 -> 3.2 owner 2026-12-01: low-res printer closed the M2.5 holes), head 5.8
 M2_TAP_R, M2_CLR_R = 0.8, 1.2         # M2 (camera)
+LID_BOSS_R = 5.5            # lid screw boss: counterbore r 3.1 + wall 2.4
+LID_CB_R = 3.1              # lid screw counterbore d 6.2 (pan head 5.0, +-0.4 print)
+LID_SEAT_Z = 332.5          # lid screw head seat: 2.5 over the frame pad top (z 330): M2.5 x 10 -> 7.5 in the pad
+LID_JACK_SITE_X = -30.0     # the x -32 / +y lid screw: was 1.3 from the DC jack (centre (-39.5, 45), r 5.5) -> 0.98
 LOG = {}
 BODY_LINKS = ("torso", "head", "ears", "nod_crank", "nod_rod", "ear_rod")
 # being printed by the owner (2026-11-27): geometry and STEP stay as v20; fits to them change on the receiving part only
@@ -247,23 +258,73 @@ def drill(ss, axis, u, v, r, cb=None):
     return n
 
 
+def lid_sites():
+    """lid screw sites (x, y): build14 hook x, the x -32 / +y one at LID_JACK_SITE_X (DC jack)"""
+    return [(LID_JACK_SITE_X if s > 0 and c == -32.0 else c, s * 52.3) for s in (1, -1) for c in B14.LID_HOOK_X]
+
+
 def lid_screws(links):
-    """4 lid hooks -> 4 x M2.5 x 12 down through the lid into pads on the inner face of the frame side walls (pad
-    8 x 6.2 x 10 + 45 deg gusset, pilot at |y| 52.3: 2.2 / 1.6 + wall to the pad faces); the lid gets a d 7 boss
-    under its cap down to the pad top and a counterbore in the cap"""
+    """4 lid hooks -> 4 x M2.5 x 10 down through the lid into pads on the inner face of the frame side walls (pad
+    8 x 6.2 x 10 + 45 deg gusset, pilot at |y| 52.3: 2.2 / 1.6 + wall to the pad faces); the lid gets a D boss
+    (r LID_BOSS_R toward the centre, square out to the plug band edge |y| 60) under its cap down to the pad top and
+    a counterbore LID_CB_R from the cap top down to LID_SEAT_Z"""
     T_ = links["torso"]["parts"]
     fr, lid = T_["torso_frame"], T_["lid"]
     rec = []
-    for s in (1, -1):
-        for c in B14.LID_HOOK_X:
-            yc = s * 52.3
-            y0, y1 = sorted((s * 49.0, s * 55.2))
-            fr.append(PROFI("z", 320.0, 330.0, rrect(c - 4, c + 4, y0, y1, 0), [], PRINT, [(c, yc, TAP_R)]))
-            fr.append(B14.poly("x", c - 4, c + 4, [B14.W(y=s * 55.2, z=320), B14.W(y=s * 49.0, z=320),
-                                                   B14.W(y=s * 55.2, z=313.8)], PRINT))
-            lid.append(PROFI("z", 330.0, 336.3, circle_loop(c, yc, 3.5), [], B14.WHITE))
-            nl = drill(lid, "z", c, yc, CLR_R, cb=(CB_R, 336.3, 338.3))
-            rec.append(dict(x=c, y=yc, lid_solids=nl))
+    R = LID_BOSS_R
+    for c, yc in lid_sites():
+        s = 1 if yc > 0 else -1
+        y0, y1 = sorted((s * 49.0, s * 55.2))
+        fr.append(PROFI("z", 320.0, 330.0, rrect(c - 4, c + 4, y0, y1, 0), [], PRINT, [(c, yc, TAP_R)]))
+        fr.append(B14.poly("x", c - 4, c + 4, [B14.W(y=s * 55.2, z=320), B14.W(y=s * 49.0, z=320),
+                                               B14.W(y=s * 55.2, z=313.8)], PRINT))
+        v0, v1 = sorted((yc - s * R, s * 60.0))
+        rv = (R, R, 0, 0) if s > 0 else (0, 0, R, R)        # round corners on the centre side
+        lid.append(PROFI("z", 330.0, 336.3, [(c - R, v0, rv[0]), (c + R, v0, rv[1]), (c + R, v1, rv[2]), (c - R, v1, rv[3])],
+                         [], B14.WHITE))
+        nl = drill(lid, "z", c, yc, CLR_R, cb=(LID_CB_R, LID_SEAT_Z, 338.3))
+        rec.append(dict(x=c, y=yc, lid_solids=nl, boss_r=R, cb_d=2 * LID_CB_R, seat_z=LID_SEAT_Z,
+                        stack=round(LID_SEAT_Z - 330.0, 2), m25x10_in_pad=round(10.0 - (LID_SEAT_Z - 330.0), 2),
+                        pilot_depth=10.0, cb_wall=round(R - LID_CB_R, 2)))
+    return rec
+
+
+def lid_boss_clear(links):
+    """lid plug band arms / yoke rib (z 330 .. 336.3) that reach into a lid screw boss box without holding its centre
+    (so drill skipped them and they filled part of the counterbore) -> cut to the pieces outside the box (0.05 into it
+    on the centre side and beside it); the boss covers the box but its two round corners. Runs after lid_plug_split."""
+    from matplotlib.path import Path
+    from shapes import area as _area
+    lid = links["torso"]["parts"]["lid"]
+    R, big = LID_BOSS_R, 500.0
+    rec = []
+    for c, yc in lid_sites():
+        s = 1 if yc > 0 else -1
+        y_in, y_out = yc - s * R, s * 60.0                 # boss box: x c +- R, y y_in .. y_out
+        ya, yb = sorted((y_in, y_out))
+        box = [(c - R, ya), (c + R, ya), (c + R, yb), (c - R, yb)]
+        rect = lambda u0, u1, v0, v1: [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+        # centre side of the box (0.05 into it) / beyond the band edge (none there) / beside the box (0.05 into it)
+        keep_out = [rect(-big, big, -big, ya + 0.05), rect(-big, big, yb, big)] if s > 0 else \
+                   [rect(-big, big, yb - 0.05, big), rect(-big, big, -big, ya)]
+        keep_out += [rect(-big, c - R + 0.05, ya, yb), rect(c + R - 0.05, big, ya, yb)]
+        out = []
+        for x in lid:
+            a = x[1]
+            if not (x[0] == "rprism" and a[0] == "z" and 330.0 - 1e-6 <= a[1] and a[2] <= 336.3 + 1e-6):
+                out.append(x); continue
+            P = [(p[0], p[1]) for p in a[3]]
+            if _in_outline(x, c, yc) or not B16.sh_clip(P, box) or abs(_area(B16.sh_clip(P, box))) < 0.01:
+                out.append(x); continue
+            assert all(p[2] == 0 for p in a[3]) and not a[4], "lid boss clear: polygon without loops"
+            pieces = [q for q in (B16.sh_clip(P, k) for k in keep_out) if len(q) >= 3 and abs(_area(q)) > 0.01]
+            for q in pieces:
+                hs = [h for h in a[5] if Path(q).contains_point(h[:2])]
+                out.append(PROFI("z", a[1], a[2], [(u, v, 0) for u, v in B16.ccw(q)], [], x[2], hs))
+            assert sum(Path(q).contains_point(h[:2]) for q in pieces for h in a[5]) == len(a[5]), "lid boss clear: hole lost"
+            rec.append(dict(site=(c, yc), z=(a[1], a[2]), pieces=len(pieces),
+                            area_cut_mm2=round(abs(_area(P)) - sum(abs(_area(q)) for q in pieces), 1)))
+        lid[:] = out
     return rec
 
 
@@ -1098,6 +1159,7 @@ def build_model():
     LOG["shorts_notches"] = shorts_notches(links)
     LOG["shorts_hole_corners"] = shorts_hole_corners(links)
     LOG["lid_plug_split"] = lid_plug_split(links)
+    LOG["lid_boss_clear"] = lid_boss_clear(links)
     LOG["camera_cable_slots"] = camera_cable_slots(links)
     LOG["no_support"] = no_support(links)
     LOG["fill_gaps"] = fill_gaps(links)
