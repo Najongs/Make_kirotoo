@@ -218,7 +218,7 @@
   "up": "+z",
   "size_mm": "45x49x112",
   "support_mm2": 16,
-  "volume_cm3": 44.8,
+  "volume_cm3": 43.2,
   "note": "앞면 홈 + 받침(셸 걸쇠용)",
   "colours": [
    [
@@ -250,7 +250,7 @@
   "up": "+x",
   "size_mm": "54x44x86",
   "support_mm2": 12,
-  "volume_cm3": 36.0,
+  "volume_cm3": 33.0,
   "note": "",
   "colours": [
    [
@@ -330,7 +330,7 @@
   "up": "+z",
   "size_mm": "45x49x112",
   "support_mm2": 0,
-  "volume_cm3": 44.8,
+  "volume_cm3": 43.2,
   "note": "앞면 홈 + 받침(셸 걸쇠용)",
   "colours": [
    [
@@ -362,7 +362,7 @@
   "up": "+x",
   "size_mm": "54x44x86",
   "support_mm2": 12,
-  "volume_cm3": 36.0,
+  "volume_cm3": 33.0,
   "note": "",
   "colours": [
    [
@@ -842,7 +842,7 @@
   "up": "+z",
   "size_mm": "49x35x89",
   "support_mm2": 0,
-  "volume_cm3": 32.2,
+  "volume_cm3": 30.2,
   "note": "",
   "colours": [
    [
@@ -858,7 +858,7 @@
   "up": "+z",
   "size_mm": "49x35x89",
   "support_mm2": 0,
-  "volume_cm3": 32.2,
+  "volume_cm3": 30.2,
   "note": "",
   "colours": [
    [
