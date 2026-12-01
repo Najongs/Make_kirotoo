@@ -1284,7 +1284,8 @@ def assembly_durability(links):
 # * ankle bracket: case holes 1 / 2 / 11 / 12 (z_s -28 row) get screws: side plate ears up to 4.5 above that row,
 #   spacers between the ears and the case (V bottom, prints +x without support), pillars under the ears on the plate
 #   band (the cable route between case and plate stays open); the side plates rise to 22 above the ankle axis from
-#   the ears to the pitch horn pads (bending about y was the weak axis).  M2.5 x 16 like the lower row.
+#   the ears to the pitch horn pads (bending about y was the weak axis).  M2.5 x 10, counterbore, like the lower row
+#   (print_fill).
 # * shank / thigh cable tunnels: bar and the walls above / below the tie slot 1.5 / 2.0 -> 3.0 (slot 3.0 x 1.5 kept).
 # * teardrops on every hole whose axis is horizontal in the part's print orientation (flat top where the point would
 #   come nearer than DROP_LIG to another hole or the outline); 45 deg fillets on the new joints.
@@ -1657,7 +1658,8 @@ SFR_BACK_X, SFR_DEEP_X = -20.1, -24.0
 SFR_OPEN = (15.0, -10.25, 6.25)     # back opening half width |dy|, bottom z, side top z
 SFR_COL = (15.0, 22.0)              # back column |dy| band
 SFR_IN = (17.4, 22.0)               # inner walls |dy| band (servo case |dy| <= 17)
-SFR_CB_R = 3.0                      # case screw head counterbore radius (M2.5 pan head 4.5)
+SFR_CB_R = 3.1                      # case screw head counterbore radius (M2.5 pan head up to d 5.0 + 0.4 print; was 3.0);
+                                    # the back pair beside the zip-tie tunnel gets the same clearance (print_fill)
 SFR_ZSW = -4.13                     # side wall bottom (lower side plates' bottom)
 
 
@@ -1769,7 +1771,7 @@ def shank_frame_robust(links):
         fo = [(Y(fe), fz, 0.0), (Y(-wy0), fz, 0.0), (Y(-wy0), wz1, 0.0), (Y(-(wy0 + wy1) / 2), wz1 + (wy1 - wy0) / 2, 0.0),
               (Y(-wy1), wz1, 0.0), (Y(-wy1), fz, 0.0),
               (Y(-fe), fz, 0.0), (Y(-fe), 9.87, 0.0), (Y(fe), 9.87, 0.0)]
-        cb = [_drop(Y(d), -17.3, SFR_CB_R, 1) for d in (6.0, -6.0)]
+        cb = [_drop(Y(d), -17.3, SFR_CB_R, 1, 16) for d in (6.0, -6.0)]       # 16-gon: free d 6.1
         ss.append(PROFI("x", 18.45, fx, B18._fit_radii(fo), shell_holes + cb, rgb))
         wedge = lambda x1: [(fz - (x1 - 18.45), 18.45, 0.0), (fz + 0.05, x1, 0.0), (fz + 0.05, 18.45, 0.0)]
         for ya, yb in ((Y(fe), Y(-wy0)), (Y(-wy1), Y(-fe))):
@@ -1805,12 +1807,31 @@ def shank_frame_robust(links):
 #   outline (notch; the skin above was 0.05-0.4 mm).  Flat caps clipped for >= 0.8 mm walls to the next hole stay.
 # Servo case screws (owner 2026-11-30: "the M2.5 screws into the servo sides seem too short"): XL430 side holes d 2.1,
 # 3.9 deep; M2.5 x 8 tapping -> stack (head seat to case face, fit gap included) 4.2-5.0 for 3.0-3.8 mm of thread.
-# Hip pitch servo side screws in the hip roll U clamp walls stacked 0.4 + 5.85 = 6.25: counterbore d 5.6 from outside
+# Hip pitch servo side screws in the hip roll U clamp walls stacked 0.4 + 5.85 = 6.25: counterbore d 6.0 from outside
 # down to a 4.5 stack (4.1 mm of wall under the head).  Other leg case screws already stack 4.25 (frames, yaw bracket),
-# the ankle roll ones go through the spacers (12.75, M2.5 x 16), the hip pitch top pair 3.3 (-> M2.5 x 6).
+# the ankle roll ones go through the spacers (12.75 -> M2.5 x 10, counterbore, below), the hip pitch top pair 3.3
+# (M2.5 x 6 left 2.7 of thread; a boss for M2.5 x 8 puts the heads into the hip roll servo from hip roll -7 deg):
+# spot face d 6.2 x 0.5 on the head side -> 2.78, M2.5 x 6: 3.22 of thread (HIP_TOP_SPOT).
+# Shank frame, ankle pitch servo back pair (|dy| 6, head on the back plate face): the zip-tie tunnel side faces were
+# 2.7 / 2.8 from the screw axis -> skins of the tunnel cut back to SFR_CB_R + FILL_OV over the head's z band.
+# Ankle roll servo side screws (owner 2026-12-01: only screws up to 10 mm at hand): 0.35 gap + 8.4 spacer + 4 plate =
+# 12.75 -> counterbore d 6.2 (ANK_CB_R; pan head up to d 5.0, holes print up to 0.4 small) from outside down to a 6.6
+# stack (M2.5 x 10: 3.4 thread, 3.0-3.8 at +-0.4).  The bore needs ANK_CB_WALL around it: the spacers' outer part
+# (case + 5.6 .. plate) is replaced by a boss (the old outline + the bore offset by the wall: 45 deg V behind the back
+# hole, flat front ahead of the front bore tip, 45 deg front corners: the shank
+# frame passes the upper boss's front bottom at ankle pitch +25..30; there the boss front stays at the old x -41 and
+# the front bore opens through it over its 2.25 mm in the spacer: wall < ANK_CB_WALL, reported) and
+# the upper ears get a bump (top / front chamfer) in the plate band; the spacers' inner 5.15 mm next to the case
+# (cable route, case cable slots, entry relief strips) and the ear tops the pillars / no_support column stop at stay.
 SCREW_STACK = 4.5           # head seat -> case face after a counterbore
 SCREW_STACK_MAX = 5.0       # M2.5 x 8: thread 8 - stack must stay <= 3.8 (hole 3.9 deep)
-SCREW_CB_R = 2.8            # counterbore d 5.6 (M2.5 pan head 4.5)
+SCREW_CB_R = 3.0            # counterbore d 6.0 (M2.5 pan head up to d 5.0, holes print up to 0.4 small; was 2.8;
+                            # 3.1 left 2.34 of clamp wall at holes 3 / 13)
+HIP_TOP_SPOT = (3.1, 0.5)   # hip pitch servo top pair (holes 7, 10): spot face r / depth on the U plate's head side
+ANK_SCREW_STACK = 6.6       # ankle roll side screws, M2.5 x 10: thread 10 - 6.6 = 3.4 (3.0-3.8 at +-0.4)
+ANK_CB_R = 3.1              # their counterbore d 6.2 (pan head up to d 5.0 + 0.4 print shrink + gap)
+ANK_CB_WALL = 2.4           # wall around the ankle counterbores (bore teardrop -> boss / ear outline)
+ANK_BOSS_UNDER = 1.0        # boss reaches this far below the counterbore floor (toward the case)
 FILL_OV = 0.05              # overlap of a fill into the solids it joins
 
 
@@ -1976,9 +1997,153 @@ def _screw_cb(ss, up, k, sgn, cuv, floor, top, r):
     return n
 
 
+def _shank_screw_relief(links, frames, side):
+    """ankle pitch servo case screws in the shank frame: y prisms (zip-tie tunnel) whose side face comes nearer than
+    SFR_CB_R to a screw axis on the head side lose a skin there (profile without the head's z band)"""
+    sf = links[f"{side}_shank"]["parts"][f"{side}_shank_frame"]
+    fr = frames[f"{side}_ankle_pitch_servo_XC430"]
+    r, log = SFR_CB_R, []
+    for hn in range(1, 15):
+        p, nrm = X.HOLES[hn - 1]; pw, nw = X.to_world(fr, p, nrm)
+        if abs(nw[0]) < 0.9:
+            continue
+        sg = 1 if nw[0] > 0 else -1
+        plate = [x for x in sf if x[0] == "rprism" and x[1][0] == "x" and _inside_loop(x, pw[1], pw[2], 0.1)
+                 and (x[1][1] + x[1][2] - 2 * pw[0]) * sg > 0]
+        if not plate:
+            continue
+        seat = max(x[1][2] for x in plate) if sg > 0 else min(x[1][1] for x in plate)
+        hx0, hx1 = sorted((seat, seat + sg * 12.0))                    # head / driver side of the plate
+        for i in range(len(sf)):
+            x = sf[i]
+            if x[0] != "rprism" or x[1][0] != "y":
+                continue
+            bb = build4.aabb(build4.sampled(x))
+            y0, y1 = x[1][1], x[1][2]
+            d = min(abs(y0 - pw[1]), abs(y1 - pw[1]))
+            if y0 <= pw[1] <= y1 or d >= r or bb[2][1] <= pw[2] - r or bb[2][0] >= pw[2] + r \
+                    or bb[0][1] <= hx0 or bb[0][0] >= hx1:
+                continue
+            wz = math.sqrt(r * r - d * d) + 0.1
+            th = r + FILL_OV - d
+            near_lo = abs(y0 - pw[1]) < abs(y1 - pw[1])
+            ys_ = y0 + th if near_lo else y1 - th
+            a = x[1]
+            core = PROFI("y", ys_, y1, a[3], a[4], x[2], a[5]) if near_lo else PROFI("y", y0, ys_, a[3], a[4], x[2], a[5])
+            P = [tuple(q) for q in np.asarray(build4.sample(a[3]))[:, :2]]
+            parts = [B18._clip(P, 1.0, 0.0, pw[2] - wz), B18._clip(P, -1.0, 0.0, -(pw[2] + wz))]
+            sk0, sk1 = (y0, ys_ + FILL_OV) if near_lo else (ys_ - FILL_OV, y1)
+            sf[i] = core
+            for pp in parts:
+                if len(pp) < 3:
+                    continue
+                zs_ = [q[0] for q in pp]
+                outl, inn = [(u, v, 0.0) for u, v in pp], []
+                for l in a[4]:                          # tie slot: kept inside, or opened through the cut edge
+                    if all(min(zs_) + 0.05 < q[0] < max(zs_) - 0.05 for q in l):
+                        inn.append(l)
+                    elif any(min(zs_) < q[0] < max(zs_) for q in l):
+                        nb = _notch(outl, l)
+                        assert nb is not None, ("tunnel slot", side, hn)
+                        outl = [(float(q[0]), float(q[1]), 0.0) for q in nb]
+                sf.append(PROFI("y", sk0, sk1, outl, inn, x[2]))
+            log.append(dict(side=side, hole=hn, axis_to_face=round(d, 2), skin=round(th, 2), z_band=round(wz, 2), y=(round(y0, 2), round(y1, 2))))
+    return log
+
+
+def _ankle_screw_cb(links, frames, side, i_s):
+    """ankle roll servo side case screws (2 rows x 2 holes x 2 plates): stack measured, spacers' outer part -> boss,
+    upper ears -> bump, counterbore ANK_CB_R from the plate's outer face down to ANK_SCREW_STACK (print_fill)"""
+    from matplotlib.path import Path
+    ab = links[f"{side}_ankle_link"]["parts"][f"{side}_ankle_bracket"]; rgb = ab[0][2]
+    fr = frames[f"{side}_ankle_roll_servo_XM430"]
+    lr = LOG["print_robust"]["bracket"][i_s]
+    hr, ro, q2 = B19.CASE_HOLE_D / 2, ANK_CB_R + ANK_CB_WALL, math.sqrt(2)
+    groups = {}
+    for hn in range(1, 15):
+        p, nrm = X.HOLES[hn - 1]; pw, nw = X.to_world(fr, p, nrm)
+        if abs(nw[1]) > 0.9:
+            groups.setdefault((round(float(pw[2]), 3), 1 if nw[1] > 0 else -1), []).append((hn, pw))
+    yp = lambda x: x[0] == "rprism" and x[1][0] == "y"
+    log, todo = [], []
+    for (hz, sgn), hs in sorted(groups.items()):
+        hs.sort(key=lambda h: h[1][0])
+        (_, pb), (_, pf) = hs[0], hs[-1]
+        xb, xf, yc = float(pb[0]), float(pf[0]), float(pb[1])           # back / front hole x, case face y
+        cov = [x for x in ab if yp(x) and _inside_loop(x, hz, xb, 0.1) and (x[1][1] + x[1][2] - 2 * yc) * sgn > 0]
+        top = max(x[1][2] for x in cov) if sgn > 0 else min(x[1][1] for x in cov)
+        pl = next(x for x in cov if abs(x[1][2] - x[1][1] - 4.0) < 0.01)            # side plate (lower row) / ear (upper)
+        near = pl[1][1] if sgn > 0 else pl[1][2]
+        y_b = yc + sgn * (ANK_SCREW_STACK - ANK_BOSS_UNDER)                     # boss: from here to the plate
+        lo_g, hi_g = sorted((yc, near + sgn * 0.55))
+        old = [i for i, x in enumerate(ab) if yp(x) and lo_g - 1e-6 <= x[1][1] and x[1][2] <= hi_g + 1e-6
+               and all(abs(q[0] - hz) <= ro + 1e-6 for q in x[1][3]) and min(q[1] for q in x[1][3]) <= xf + 6.0 and max(q[1] for q in x[1][3]) >= xb - 15.0]
+        V = np.array([q[:2] for i in old for q in ab[i][1][3]])
+        xv = xb - ro * q2                                                       # V tip behind the back hole
+        xF = xf + ANK_CB_R * q2 + ANK_CB_WALL                                 # flat front ahead of the bore tip
+        upper = abs(hz - lr["hole_z"]) < 0.05
+        # upper row: the shank frame passes just ahead of the old spacer front (x -41) between case and plate at ankle
+        # pitch +27.6..29.6 -> boss front stays there and the front bore opens through it (notch, open toward +x = up in
+        # print) over the bore depth in the spacer; the head seat (floor) and the ear's wall are whole
+        xB = min(xF, float(V[:, 1].max())) if upper else xF
+        c = max(xf + hz + (ANK_CB_R + ANK_CB_WALL) * q2, float((V[:, 0] + V[:, 1]).max()))   # front top: z + x <= c
+        cl = max(xf - hz + (ANK_CB_R + ANK_CB_WALL) * q2, float((V[:, 1] - V[:, 0]).max()))  # front bottom: x - z <= cl
+        xm, h = float(V[:, 1].min()), float(np.abs(V[:, 0] - hz).max())
+        back = ([(hz - h, xm), (hz + h, xm), (hz + h, xv + h)] if xm < xv - 1e-6 else [(hz, xv)])
+        poly = back + [(hz + ro, xv + ro), (hz + ro, c - hz - ro), (c - xB, xB), (xB - cl, xB), (hz - ro, cl + hz - ro), (hz - ro, xv + ro)] \
+            + ([(hz - h, xv + h)] if xm < xv - 1e-6 else [])
+        P = Path(np.array(poly))
+        for i in old:                                   # the old pieces lie inside the boss: keep their case side only
+            S = np.asarray(build4.sample(ab[i][1][3]))[:, :2]
+            assert all(P.contains_point(s_) or _loop_dist(s_[None], poly) < 0.02 for s_ in S), ("boss misses", ab[i][1][:3])
+            ab[i] = _split_axial(ab[i], y_b + FILL_OV)[0] if sgn > 0 else _split_axial(ab[i], y_b - FILL_OV)[1]
+        b0, b1 = sorted((y_b, near + sgn * FILL_OV))
+        loop = [(u, v, 0.0) for u, v in poly]
+        if xB < xF - 1e-6:                              # under the floor whole, above it notched by the front bore
+            fl = yc + sgn * ANK_SCREW_STACK
+            nb = _notch(loop, _drop_cap(hz, xf, ANK_CB_R, 1, None, False, 16))
+            assert nb is not None
+            ab.append(PROFI("y", *sorted((y_b, fl)), loop, [_drop_cap(hz, hx, hr, 1) for hx in (xb, xf)], rgb))
+            ab.append(PROFI("y", *sorted((fl - sgn * FILL_OV, near + sgn * FILL_OV)), [(float(q[0]), float(q[1]), 0.0) for q in nb],
+                            [_drop_cap(hz, xb, hr, 1)], rgb))
+        else:
+            ab.append(PROFI("y", b0, b1, loop, [_drop_cap(hz, hx, hr, 1) for hx in (xb, xf)], rgb))
+        rec = dict(side=side, z=hz, out=sgn, case_y=round(yc, 2), holes=[hn for hn, _ in hs], boss_y=(round(b0, 2), round(b1, 2)),
+                   boss=[(round(u, 2), round(v, 2)) for u, v in poly], replaced=len(old), front_notch=bool(xB < xF - 1e-6))
+        if upper:                                       # upper row: ear bump above the ear top and ahead of its chamfer
+            z_top = lr["ear"][1]
+            assert abs(max(q[0] for q in pl[1][3]) - z_top) < 0.01
+            c_ear = z_top + max(q[1] for q in pl[1][3] if abs(q[0] - z_top) < 1e-6)
+            ce = c_ear - FILL_OV * q2
+            assert c - xF > ce - xF > lr["plate_top"] and ce - z_top + FILL_OV > xv + z_top - FILL_OV - hz
+            bump = [(z_top - FILL_OV, xv + z_top - FILL_OV - hz), (hz + ro, xv + ro), (hz + ro, c - hz - ro), (c - xF, xF),
+                    (ce - xF, xF), (z_top - FILL_OV, ce - z_top + FILL_OV)]
+            ab.append(PROFI("y", pl[1][1], pl[1][2], [(u, v, 0.0) for u, v in bump], [], rgb))
+            rec["ear_bump"] = [(round(u, 2), round(v, 2)) for u, v in bump]
+        for hn, pw in hs:
+            todo.append((dict(hole=hn, stack=round(abs(top - yc), 2)), sgn, (hz, float(pw[0])), yc + sgn * ANK_SCREW_STACK, top))
+        log.append(rec)
+    for r_, sgn, cuv, floor, top in todo:               # after every boss: one counterbore through all of them
+        # the ankle_back ties (z prisms, front face x -60) reach 0.1 into the back bores: front face back to the bore
+        x0 = cuv[1] - ANK_CB_R; ylo, yhi = sorted((floor, top))
+        for i, x in enumerate(ab):
+            if x[0] != "rprism" or x[1][0] != "z":
+                continue
+            bb = build4.aabb(build4.sampled(x))
+            if bb[0][1] > x0 and bb[0][0] < x0 and bb[1][1] > ylo and bb[1][0] < yhi and bb[2][1] > cuv[0] - ANK_CB_R and bb[2][0] < cuv[0] + ANK_CB_R:
+                assert bb[0][1] - x0 < 0.3, ("ankle counterbore meets", x[1][:3])
+                a = x[1]; xmx = max(q[0] for q in a[3])
+                ab[i] = PROFI("z", a[1], a[2], [((x0 - 0.01) if abs(q[0] - xmx) < 1e-6 else q[0], q[1], q[2]) for q in a[3]], a[4], x[2], a[5])
+                r_["tie_front"] = (round(xmx, 2), round(x0 - 0.01, 2))
+        r_["solids"] = _screw_cb(ab, FORCE["ankle_bracket"], 1, sgn, cuv, floor, top, ANK_CB_R)
+        r_.update(side=side, stack_after=ANK_SCREW_STACK, thread=round(10.0 - ANK_SCREW_STACK, 2))
+        log.append(r_)
+    return log
+
+
 def print_fill(links, joints):
     J = {j["name"]: j for j in joints}
-    out = dict(foot=[], ankle=[], slits=[], tunnels=[], screws=[], drops={})
+    out = dict(foot=[], ankle=[], slits=[], tunnels=[], screws=[], drops={}, ankle_screws=[])
     frames = X.servo_frames(links)
     for i_s, side in enumerate(("R", "L")):
         s = -1 if side == "R" else 1
@@ -2113,6 +2278,32 @@ def print_fill(links, joints):
         for r_, k, sgn, cuv, floor, top in todo:          # after measuring: a split wall would read short
             r_["solids"] = _screw_cb(ub, FORCE["hip_roll_bracket"], k, sgn, cuv, floor, top, SCREW_CB_R)
             r_["stack_after"] = SCREW_STACK
+        # ---- hip pitch servo top pair: spot face on the head side (stack 3.28 -> 2.78, M2.5 x 6)
+        spots = {}
+        for hn in (7, 10):
+            p, nrm = X.HOLES[hn - 1]; pw, nw = X.to_world(fr, p, nrm)
+            k = int(np.argmax(np.abs(nw))); sgn = 1 if nw[k] > 0 else -1; axn = "xyz"[k]; iu, iv = UVI[axn]
+            i = next(i for i, x in enumerate(ub) if rx(x) and x[1][0] == axn and _inside_loop(x, pw[iu], pw[iv], 0.1)
+                     and 0.0 < (x[1][1] - pw[k] if sgn > 0 else pw[k] - x[1][2]) < 1.0)
+            spots.setdefault(i, []).append((hn, pw, k, sgn, iu, iv))
+        for i, hs in spots.items():                     # both holes sit in the one plate: one split
+            w = ub[i]; _, pw, k, sgn, iu, iv = hs[0]
+            top = w[1][2] if sgn > 0 else w[1][1]
+            floor = top - sgn * HIP_TOP_SPOT[1]
+            lo_, hi_ = _split_axial(w, floor) if sgn > 0 else _split_axial(w, floor)[::-1]
+            a = hi_[1]                                  # head side piece: the holes -> the spot faces
+            cs = [(q[iu], q[iv]) for _, q, _, _, _, _ in hs]
+            near = lambda h: any(math.hypot(h[0] - cu, h[1] - cv) < 0.05 for cu, cv in cs)
+            assert sum(1 for h in a[5] if near(h)) == len(hs)
+            ub[i] = PROFI(a[0], a[1], a[2], a[3], a[4], w[2], [(h[0], h[1], HIP_TOP_SPOT[0]) if near(h) else h for h in a[5]])
+            ub.append(lo_)
+            for hn, q, k_, _, _, _ in hs:
+                out["screws"].append(dict(servo=f"{side}_hip_pitch", hole=hn, stack=round(abs(top - q[k_]), 2),
+                                          spot=HIP_TOP_SPOT, stack_after=round(abs(floor - q[k_]), 2)))
+        # ---- shank frame: ankle pitch servo back pair beside the zip-tie tunnel
+        out["shank_relief"] = out.get("shank_relief", []) + _shank_screw_relief(links, frames, side)
+        # ---- ankle roll servo side screws: boss / ear bump, then counterbore down to ANK_SCREW_STACK
+        out["ankle_screws"] += _ankle_screw_cb(links, frames, side, i_s)
     # ---- round holes the teardrop pass left
     for ln, L in links.items():
         for pn, ss in L["parts"].items():
