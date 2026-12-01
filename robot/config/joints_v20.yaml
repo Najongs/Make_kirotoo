@@ -36,7 +36,7 @@ safety:
   # 중앙 1.07 → 0.41 N·m. safety_step() 을 제어 주기마다(20 ms) 부르고 감지 → PWM 쓰기를 60 ms 안에(여유 2배 넘음).
   # PWM 0.3배는 전압 상한이라 움직이는 중에는 역기전력만큼 토크 0.3배보다 더 작다 → 시뮬의 토크 상한 0.3배보다 보수적 [추정].
   normal_goal_pwm: 885
-  low_voltage_stop_v: 10.8 # 셀당 3.6 V
+  low_voltage_stop_v: 10.8 # 셀당 3.6 V. 서보 힘 허용 폭 = 정격 0.8배 이상(kitoru-rl 43aeab6) ≈ 9.6 V [추정, e-manual 직선] → 10.8 V 는 약 0.96배. 실물 전압별 정지토크로 다시
   low_voltage_warn_v: 11.1 # [추정] 경고만
   voltage_debounce: 3      # 연속 3번 낮을 때만 정지 (걷는 중 순간 처짐 거르기)
   max_step_deg: 7          # 명령 한 번에 직전 명령에서 움직일 수 있는 최대 각. XL430 무부하 5.97 rad/s × 20 ms ≈ 6.8°(정지토크 ÷ kp = 6.3° 보다 커서 일어나기 힘을 안 깎음)
