@@ -19,7 +19,7 @@ from multiprocessing import Pool
 
 BASES = {"v21_rl": (os.path.join(R.SIM, "model", "kitoru_v21_rl.xml"), "closed_loop_fit_kitoru_v21.json"),
          "v22_rl": (os.path.join(R.SIM, "model", "kitoru_v22_rl.xml"), "closed_loop_fit_kitoru_v22.json")}
-HALVES = (0.040, 0.035, 0.034, 0.033, 0.030)
+HALVES = (0.040, 0.039, 0.038, 0.037, 0.036, 0.035, 0.034, 0.033, 0.030)
 LEGS = ("_hip_roll_link", "_thigh", "_shank", "_ankle_link", "_foot")
 
 
