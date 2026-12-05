@@ -2401,9 +2401,9 @@ POCKET_WALL = 2.4           # least wall between a moved 6805 bore and a pelvis 
 
 def hip_narrow(links, joints):
     """legs in by HIP_IN_MM: every solid of <S>_hip_yaw_link .. <S>_foot, the link origins, the joint points, and the
-    torso's yaw servo + 6805 bearing (the pelvis bores follow through build16.BEAR_Y, the shelf idler holes through
-    build17.SHELF_YAW_Y, the yaw servo screws in build21_body.yaw_inset_pads). The foot sole already went out by
-    FOOT_OUT_MM in widen_ranges, so the feet end up where they were."""
+    torso's yaw servo + 6805 bearing; the pelvis bores (torso_frame) and the shelf idler holes are moved below, the yaw
+    servo side pad + screws follow in build21_body.yaw_side_screws (YAW_FACE). The foot sole already went out by
+    FOOT_OUT_MM in widen_ranges, so the feet end up where they were; sole_rim_notch / sole_heel_trim fix the sole."""
     if not HIP_IN_MM:
         return dict(hip_half=HIP_HALF_MM, moved=0)
     rim = [sole_rim_notch(links, S) for S in "RL"] + [sole_heel_trim(links, S) for S in "RL"]

@@ -5,7 +5,7 @@
   "up": "+z",
   "size_mm": "121x143x109",
   "support_mm2": 0,
-  "volume_cm3": 224.8,
+  "volume_cm3": 235.1,
   "note": "골반판을 바닥에. 골반·측벽·뒷벽·레일이 한 부품. 골반판 윗면 포켓, 측벽 창",
   "colours": [
    [
@@ -266,7 +266,7 @@
   "up": "+z",
   "size_mm": "134x70x41",
   "support_mm2": 0,
-  "volume_cm3": 67.7,
+  "volume_cm3": 67.3,
   "note": "발판을 바닥에. 발 브래킷이 한 몸. 발판 윗면 포켓",
   "colours": [
    [
@@ -378,7 +378,7 @@
   "up": "+z",
   "size_mm": "134x70x41",
   "support_mm2": 0,
-  "volume_cm3": 67.7,
+  "volume_cm3": 67.3,
   "note": "발판을 바닥에. 발 브래킷이 한 몸. 발판 윗면 포켓",
   "colours": [
    [
