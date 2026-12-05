@@ -10,6 +10,8 @@ sc = json.load(open(os.path.join(HERE, "..", "model", "shape_contact_hipwidth.js
 G = {(g["base"], g["case"], round(g["half_mm"])): g for g in r["gait"]}
 ST = {(s["base"], round(s["half_mm"])): s["tau"] for s in r["static"]}
 SW = {(round(x["half"]), x["sweep"]): x["first_hit"] for x in sc["sweeps"]}
+# 시작 자세에서 이미 겹친 쌍은 훑기에서 빠진다(baseline > 0): 그 값은 쓰지 않는다
+OVL = {(round(x["half"]), x["sweep"]) for x in sc["sweeps"] if x["baseline"] > 0}
 GZ = {round(x["half"]): x["gap_mm"] for x in sc["gap_zero"]}
 HS = sorted({k[2] for k in G}, reverse=True)
 MARGIN = 1.5
@@ -50,8 +52,8 @@ def range_table():
     print("\n| 형상 처음 닿는 각(°) | " + " | ".join(f"반폭 {h}" for h in hs) + " |")
     print("|---" * (len(hs) + 1) + "|")
     for key, ko in ROWS:
-        vals = [SW.get((h, key)) for h in hs]
-        print(f"| {ko} | " + " | ".join("—" if v is None else f"{v:.2f}" for v in vals) + " |")
+        cells = ["— (시작 자세가 이미 닿음)" if (h, key) in OVL else "—" if SW.get((h, key)) is None else f"{SW[(h, key)]:.2f}" for h in hs]
+        print(f"| {ko} | " + " | ".join(cells) + " |")
     print("| 영점 자세 두 다리 사이(형상 격자, ±1 mm) | " + " | ".join(f"{GZ[h]:.1f}" if h in GZ else "—" for h in hs) + " |")
 
 
