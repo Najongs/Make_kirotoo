@@ -106,6 +106,13 @@ LEG_V22 = {
              "foot_column": ((-34.0, -14.0, -16.0), (-27.0, 14.0, 12.0))},
 }
 
+# v23 (hip half width 40 -> 36, feet kept: the sole goes 4 mm further out from the ankle roll axis, build20.HIP_HALF_MM /
+# FOOT_OUT_MM 14; the inner rim strip is cut away over x 6 .. 34, build20.sole_rim_notch): the inner rim box moves 4 mm
+# out (R: -y in the foot frame) and stops at x 6
+V23 = int(re.match(r"kitoru_v(\d+)", TAG).group(1)) >= 23
+if V23:
+    LEG_V22["foot"]["foot_rim"] = ((-20.0, 16.5, -34.0), (6.0, 21.0, -20.0))
+
 tree = ET.parse(SRC, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
 root = tree.getroot()
 meshdir = os.path.join(os.path.dirname(SRC), root.find("compiler").get("meshdir"))
