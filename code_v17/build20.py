@@ -166,8 +166,15 @@ LEG_EXTRA_MM = LEG_EXTRA_MIN if _le == "min" else float(_le)       # hip pitch a
 assert LEG_EXTRA_MM >= LEG_EXTRA_MIN - 1e-6, f"LEG_EXTRA_MM {LEG_EXTRA_MM} < minimum {LEG_EXTRA_MIN}"
 THIGH_EXTRA_MM = float(os.environ.get("THIGH_EXTRA_MM", "20"))     # thigh longer (hip pitch -> knee); kit 2026-11-26: +20
 SHANK_EXTRA_MM = float(os.environ.get("SHANK_EXTRA_MM", "20"))     # shank longer (knee -> ankle); kit 2026-11-26: +20
-FOOT_OUT_MM = float(os.environ.get("FOOT_OUT_MM", "10"))         # foot sole moved outward (inward hip roll room);
+# hip half width (owner 2026-12-06, re-print "light bundle", sim/redesign/run_hipwidth.py + sim/tests/shape_contact_hipwidth.py):
+# the passes below are written for +-40; build_model builds at +-40 and then moves each leg (hip yaw link and below,
+# with the yaw servo / 6805 bearing in the torso) in by 40 - HIP_HALF_MM (hip_narrow). The feet stay where they are:
+# the sole goes out by FOOT_OUT_MM = 10 + (40 - HIP_HALF_MM), so the two feet keep their spacing (sole centres +-50).
+HIP_HALF_MM = float(os.environ.get("HIP_HALF_MM", "36"))      # owner 2026-12-06: 36 (yaw range +-16.5 accepted)
+HIP_IN_MM = 40.0 - HIP_HALF_MM
+FOOT_OUT_MM = float(os.environ.get("FOOT_OUT_MM", str(10.0 + HIP_IN_MM)))   # foot sole moved outward (inward hip roll room);
 # 10: walking check e 0 / 10 / 15 / 20 mm -> usable 0.108 / 0.108 / 0.108 / none m/s, margin 9.7 / 10.2 / 5.9 mm
+# (that check moved the feet apart with the hips at +-40; here the feet stay and only the ankle roll lever grows)
 SHANK_SHELL_IN = float(os.environ.get("SHANK_SHELL_IN", "27"))   # shank shell kept within this of the leg centre on the inner side (was 30.5: inner wall)
 LIFT_MM = (LEG_EXTRA_MM if LAYOUT == "A" else 0.0) + THIGH_EXTRA_MM + SHANK_EXTRA_MM    # feet below z 0 by this
 LOWER = ("thigh", "shank", "ankle_link", "foot")
@@ -2379,7 +2386,177 @@ def build_model():
     LOG["no_support"] = no_support(links)
     LOG["shank_frame_robust"] = shank_frame_robust(links)
     LOG["print_fill"] = print_fill(links, joints)
+    LOG["hip_narrow"] = hip_narrow(links, joints)
     return links, joints, fasteners
+
+
+TORSO_YAW = ("yaw_servo_{S}_XL430", "yaw_bearing_{S}_6805")     # torso parts on the hip yaw axis
+# hip yaw inward-back limit at HIP_HALF_MM 36 (owner 2026-12-06 accepted the cut from +-20): the two ankle brackets meet
+# at 16.47 deg with the other leg at 0 (sim/tests/shape_contact_hipwidth.py on this build, sim/model/shape_contact_v23.json)
+# -> first contact - 1.5 = 14.97, rounded in to 14.9. Both legs inward together meet at 7.91 each (joints_v20.yaml
+# hip_yaw_pair). Outward stays 20 (shape 52.4).
+YAW_IN_LIMIT = {36.0: 14.9}.get(HIP_HALF_MM)    # other widths: re-run the sweep and add the value here
+POCKET_WALL = 2.4           # least wall between a moved 6805 bore and a pelvis pocket (structure 2.4-3, CLAUDE.md)
+
+
+def hip_narrow(links, joints):
+    """legs in by HIP_IN_MM: every solid of <S>_hip_yaw_link .. <S>_foot, the link origins, the joint points, and the
+    torso's yaw servo + 6805 bearing (the pelvis bores follow through build16.BEAR_Y, the shelf idler holes through
+    build17.SHELF_YAW_Y, the yaw servo screws in build21_body.yaw_inset_pads). The foot sole already went out by
+    FOOT_OUT_MM in widen_ranges, so the feet end up where they were."""
+    if not HIP_IN_MM:
+        return dict(hip_half=HIP_HALF_MM, moved=0)
+    rim = [sole_rim_notch(links, S) for S in "RL"] + [sole_heel_trim(links, S) for S in "RL"]
+    n = 0
+    for S, sg in (("R", -1), ("L", 1)):
+        d = (0.0, -sg * HIP_IN_MM, 0.0)                  # toward y 0
+        for k in ("hip_yaw_link", "hip_roll_link") + LOWER:
+            L = links[f"{S}_{k}"]
+            L["origin"] = (L["origin"][0], L["origin"][1] + d[1], L["origin"][2])
+            for pn, ss in L["parts"].items():
+                L["parts"][pn] = [build4.to_local(x, tuple(-c for c in d)) for x in ss]; n += len(ss)
+        for t in TORSO_YAW:
+            pn = t.format(S=S)
+            T = links["torso"]["parts"]
+            T[pn] = [build4.to_local(x, tuple(-c for c in d)) for x in T[pn]]; n += len(T[pn])
+        for j in joints:
+            if j["name"].startswith(S + "_") and j["child"][2:] in ("hip_yaw_link", "hip_roll_link") + LOWER:
+                p = list(j["point_mm"]); p[1] = p[1] + d[1]; j["point_mm"] = tuple(p)
+            if j["name"] == f"{S}_hip_yaw" and YAW_IN_LIMIT is not None:      # inward-back (R -, L +)
+                if S == "R":
+                    j["lower_deg"] = -YAW_IN_LIMIT
+                else:
+                    j["upper_deg"] = YAW_IN_LIMIT
+    # pelvis 6805 bores (torso_frame) and the yaw idler clearance holes (electronics_shelf): (0, +-40) -> (0, +-HIP_HALF)
+    T = links["torso"]["parts"]
+    moved_holes, dropped = [], []
+    for pn in ("torso_frame", "electronics_shelf"):
+        for i, x in enumerate(T[pn]):
+            if x[0] != "rprism" or x[1][0] != "z":
+                continue
+            ax, a0, a1, outer, inn, holes = x[1]
+            hs = []
+            for hu, hv, hr in holes:
+                if abs(hu) < 1e-6 and abs(abs(hv) - 40.0) < 1e-6:
+                    hv = math.copysign(HIP_HALF_MM, hv); moved_holes.append((pn, i, hr))
+                hs.append((hu, hv, hr))
+            if hs != list(holes):
+                # pockets of the ribbed pelvis layer kept >= POCKET_WALL from the moved bores (they kept r 25 round +-40)
+                keep = []
+                for l in inn:
+                    near = min(math.hypot(u, abs(v) - HIP_HALF_MM) for u, v, _ in l)
+                    rb = max(h[2] for h in hs if abs(h[0]) < 1e-6 and abs(abs(h[1]) - HIP_HALF_MM) < 1e-6)
+                    if near < rb + POCKET_WALL and len(l) <= 12 and max(abs(v) for _, v, _ in l) > 15.0:
+                        dropped.append((pn, i, [round(min(u for u, _, _ in l), 1), round(max(u for u, _, _ in l), 1),
+                                                round(min(v for _, v, _ in l), 1), round(max(v for _, v, _ in l), 1)]))
+                        continue
+                    keep.append(l)
+                T[pn][i] = ("rprism", (ax, a0, a1, outer, keep, hs), x[2])
+    # wall between a bore and the battery slot (build16.SLOT |y| 14.5)
+    slot_wall = round(HIP_HALF_MM - 18.6 - 14.5, 2)
+    return dict(hip_half=HIP_HALF_MM, hip_in=HIP_IN_MM, foot_out=FOOT_OUT_MM, moved=n, holes=moved_holes,
+                pockets_filled=dropped, bore_to_slot_wall=slot_wall, rim_notch=rim)
+
+
+RIM_NOTCH_X = (6.0, 34.0)   # sole rim (4 mm ring round the sole top) cut away over this x band on the inner side:
+# with the sole FOOT_OUT_MM 10 + 4 out, the shank shell's inner front corner came down on the inner rim strip at ankle
+# pitch -71.3 (contact x 13 .. 26 at -80, sim/tests/shape_contact_hipwidth.py); without that strip the next contact
+# is at -88 (REDESIGN_TORQUE_STUDY.md 7). Plate, horn column and horn screw site untouched.
+
+
+def _xcuts(loop, x, inner_side):
+    """points where the vertical line x crosses the polygon loop [(u, v, r)]; returns (edge index, (x, y)) of the
+    crossing nearest the leg's inner side (inner_side(y) larger = more inward)"""
+    best = None
+    for i in range(len(loop)):
+        (u0, v0, _), (u1, v1, _) = loop[i], loop[(i + 1) % len(loop)]
+        if (u0 - x) * (u1 - x) < 0:
+            y = v0 + (v1 - v0) * (x - u0) / (u1 - u0)
+            if best is None or inner_side(y) > inner_side(best[1][1]):
+                best = (i, (x, y))
+    return best
+
+
+def _split_loop(loop, a, b):
+    """loop with the two crossing points a, b = (edge index, (x, y)) inserted; returns the longer of the two arcs
+    from a to b (vertex lists, radii kept on old corners, 0 on the new points)"""
+    pts = []
+    for i, q in enumerate(loop):
+        pts.append(q)
+        for k, (e, (x, y)) in (("a", a), ("b", b)):
+            if e == i:
+                pts.append((x, y, 0.0, k))
+    # order within one edge (both cuts on the same edge): sort by distance from the edge start
+    ia = next(i for i, q in enumerate(pts) if len(q) == 4 and q[3] == "a")
+    ib = next(i for i, q in enumerate(pts) if len(q) == 4 and q[3] == "b")
+    n = len(pts)
+    arc1 = [pts[(ia + k) % n] for k in range((ib - ia) % n + 1)]
+    arc2 = [pts[(ib + k) % n] for k in range((ia - ib) % n + 1)][::-1]
+    L = lambda arc: sum(math.hypot(p[0] - q[0], p[1] - q[1]) for p, q in zip(arc, arc[1:]))
+    arc = arc1 if L(arc1) >= L(arc2) else arc2
+    return [(q[0], q[1], q[2] if len(q) == 3 else 0.0) for q in arc]
+
+
+def sole_rim_notch(links, S):
+    """the sole rim ring -> a C with the inner strip over RIM_NOTCH_X removed (build frame, before hip_narrow)"""
+    s = -1 if S == "R" else 1
+    ss = links[f"{S}_foot"]["parts"][f"{S}_foot_sole"]
+    inner_side = lambda y: -s * y          # R legs at -y: inward = larger y; L: smaller y
+    ring = lambda x: x[0] == "rprism" and x[1][0] == "z" and len(x[1][4]) == 1 and abs(x[1][2] - x[1][1] - 4.0) < 0.05
+    ztop = max(x[1][2] for x in ss if ring(x))         # the rim is the topmost ring (the plate layer below has a pocket)
+    out, done = [], 0
+    for x in ss:
+        a = x[1] if x[0] == "rprism" else None
+        if not (ring(x) and abs(a[2] - ztop) < 1e-6):
+            out.append(x); continue
+        xa, xb = RIM_NOTCH_X
+        oa, ob = _xcuts(a[3], xa, inner_side), _xcuts(a[3], xb, inner_side)
+        ia, ib = _xcuts(a[4][0], xa, inner_side), _xcuts(a[4][0], xb, inner_side)
+        po = _split_loop(a[3], ob, oa)                      # outer: b .. a the long way round
+        pi = _split_loop(a[4][0], ia, ib)                   # inner: a .. b the long way round
+        loop = po + pi
+        out.append(PROFI("z", a[1], a[2], loop, [], x[2], a[5])); done += 1
+        rec = dict(z=(a[1], a[2]), outer_cut=(oa[1], ob[1]), inner_cut=(ia[1], ib[1]), n=len(loop))
+    assert done == 1, (S, done)
+    ss[:] = out
+    return dict(side=S, **{k: [tuple(round(c, 2) for c in p) for p in v] if isinstance(v, tuple) and k != "z" else v for k, v in rec.items()})
+
+
+HEEL_LEDGE = 2.5    # mm the heel slab may reach past the plate's inner heel edge (printcheck.CANTILEVER 3)
+
+
+def sole_heel_trim(links, S):
+    """the ankle bracket's heel slab (z ring bottom .. + 6, x -58 .. -27.4) stays with the ankle when the sole goes
+    HIP_IN_MM further out, so its inner corner reaches up to 6.4 mm past the plate's slanted inner heel edge: a ledge
+    printcheck counts as support (36 mm2). Cut the slab along that edge + HEEL_LEDGE (at half 40 it stood 2.4 past)."""
+    s = -1 if S == "R" else 1
+    ss = links[f"{S}_foot"]["parts"][f"{S}_foot_sole"]
+    inner_side = lambda y: -s * y
+    zr = [x for x in ss if x[0] == "rprism" and x[1][0] == "z" and len(x[1][4]) == 1]
+    plate = min(zr, key=lambda x: x[1][1])                 # the pocketed plate layer
+    ring_bot = max(x[1][1] for x in ss if x[0] == "rprism" and x[1][0] == "z" and abs(x[1][2] - x[1][1] - 4.0) < 0.05)
+    slab = [i for i, x in enumerate(ss) if x[0] == "rprism" and x[1][0] == "z" and abs(x[1][1] - ring_bot) < 1e-6
+            and abs(x[1][2] - x[1][1] - 6.0) < 0.05 and len(x[1][3]) == 4]
+    assert len(slab) == 1, (S, slab)
+    x = ss[slab[0]]; a = x[1]
+    us = [u for u, _, _ in a[3]]
+    x0, x1 = min(us), max(us)
+    (_, (_, ya)), (_, (_, yb)) = _xcuts(plate[1][3], x0, inner_side), _xcuts(plate[1][3], x0 + 10.0, inner_side)
+    line = lambda u: ya + (yb - ya) * (u - x0) / 10.0 - s * HEEL_LEDGE     # edge + ledge, toward the leg's inside
+    f = lambda u, v: inner_side(line(u)) - inner_side(v)                    # >= 0 keeps
+    loop, P = [], a[3]
+    for i in range(len(P)):
+        (u0, v0, r0), (u1, v1, _) = P[i], P[(i + 1) % len(P)]
+        f0, f1 = f(u0, v0), f(u1, v1)
+        if f0 >= 0:
+            loop.append((u0, v0, r0 if f0 > 1e-9 else 0.0))
+        if f0 * f1 < 0:
+            t = f0 / (f0 - f1)
+            loop.append((u0 + t * (u1 - u0), v0 + t * (v1 - v0), 0.0))
+    if len(loop) == len(P) and all(f(u, v) >= 0 for u, v, _ in P):
+        return dict(side=S, heel_trim=0)
+    ss[slab[0]] = PROFI("z", a[1], a[2], loop, [], x[2], a[5])
+    return dict(side=S, heel_trim=[(round(u, 2), round(v, 2)) for u, v, _ in loop], edge_at_x0=round(ya, 2))
 
 
 # export_parts print directions: the defaults of export_parts.FORCE + the leg frames as in the 2026-11-26 kit (the

@@ -8,8 +8,9 @@ FOOT_OUT_MM 10 → 10 + Δ). 발목 롤 혼 기둥 · 받침 블록 · 기둥 �
 닿음 판정은 shape_contact_v22.py 와 같다(격자점 1 mm, 양쪽 방향, 영점에서 겹친 쌍 뺌, 0.5° 걸음 + 이분 4번).
 반폭 40 은 walk/ranges/results/v22/single.json 을 되풀이해야 한다(옮기는 방법 확인).
 
-Run:  cd code_v17 && ../sim/.venv/bin/python ../sim/tests/shape_contact_hipwidth.py      (모델 1.5 분 + 훑기)
-Out:  stdout + sim/model/shape_contact_hipwidth.json
+Run:  cd code_v17 && HIP_HALF_MM=40 ../sim/.venv/bin/python ../sim/tests/shape_contact_hipwidth.py      (모델 1.5 분 + 훑기)
+      새 형상(반폭 36 빌드, 옮기지 않음): HALVES=36 SC_OUT=shape_contact_v23.json ../sim/.venv/bin/python ../sim/tests/shape_contact_hipwidth.py
+Out:  stdout + sim/model/shape_contact_hipwidth.json (SC_OUT)
 """
 import os, sys, json, copy
 import numpy as np
@@ -22,6 +23,7 @@ os.chdir(CODE)
 import geom4, build4
 from geom4 import rot, apply
 import build21_arm as BM
+import build20 as B20
 
 STEP = 1.0
 HALVES = [float(x) for x in os.environ.get("HALVES", "40,36,35,34,33").split(",")]
@@ -30,15 +32,18 @@ NEED = ["torso", "R_arm", "R_forearm"] + [f"{s}_{k}" for s in "RL" for k in LEGP
 L0, J0, _ = BM.build_model()
 
 
+BUILD_HALF = B20.HIP_HALF_MM      # 빌드한 반폭(build20 HIP_HALF_MM, 환경 변수로 고름). 훑기는 여기서 h 로 옮긴다
+
+
 def sole_moves(s, sg):
     """발판 쪽 솔리드인가(바닥 판 · 패드 · 테두리): 판 아래까지 내려가거나 다리 중심 ±17.5 밖으로 나간다"""
     (x0, x1), (y0, y1), (z0, z1) = build4.aabb(build4.sampled(s))
     ylo, yhi = sorted((sg * y0, sg * y1))          # |y| 쪽으로 바꿈(L 은 그대로, R 은 뒤집음)
-    return z0 < -69.0 or ylo < 40.0 - 18.0 or yhi > 40.0 + 18.0
+    return z0 < -69.0 or ylo < BUILD_HALF - 18.0 or yhi > BUILD_HALF + 18.0
 
 
 def shifted(h):
-    d = 40.0 - h
+    d = BUILD_HALF - h
     L = copy.deepcopy({k: L0[k] for k in NEED}); J = copy.deepcopy(J0)
     n_sole = 0
     for s, sg in (("R", -1), ("L", 1)):
@@ -168,7 +173,9 @@ def tasks(h):
          (h, "R_ankle_roll -", {}, [("R_ankle_roll", -1)], ["R_shank", "R_ankle_link"], ["R_foot"]),
          (h, "R_ankle_roll +", {}, [("R_ankle_roll", 1)], ["R_shank", "R_ankle_link"], ["R_foot"]),
          (h, "R_ankle_pitch -", {}, [("R_ankle_pitch", -1)], ["R_shank"], ["R_foot"]),
-         (h, "R_ankle_pitch +", {}, [("R_ankle_pitch", 1)], ["R_shank"], ["R_foot"])]
+         (h, "R_ankle_pitch +", {}, [("R_ankle_pitch", 1)], ["R_shank"], ["R_foot"]),
+         (h, "both hip_yaw inward-back", {}, [("R_hip_yaw", -1), ("L_hip_yaw", 1)], LEGR, LEGL),
+         (h, "R_knee + (hip pitch 0)", {}, [("R_knee", 1)], ["torso", "R_hip_roll_link", "R_thigh"], ["R_shank", "R_ankle_link", "R_foot"])]
     for rr in (20, -20):
         for sg in (-1, 1):
             T.append((h, f"R_ankle_pitch {'+' if sg > 0 else '-'} roll {rr}", {"R_ankle_roll": rr}, [("R_ankle_pitch", sg)], ["R_shank"], ["R_foot"]))
@@ -190,9 +197,9 @@ if __name__ == "__main__":
     for h, g, n in gaps:
         print(f"h{h:.0f} zero-pose leg gap (shape grid points, +-1 mm) {g[0]:.1f} mm at R {g[1]} / L {g[2]}  sole solids moved back out {n}")
     # merged with an earlier run of other HALVES (same file)
-    dst = os.path.join(HERE, "..", "model", "shape_contact_hipwidth.json")
+    dst = os.path.join(HERE, "..", "model", os.environ.get("SC_OUT", "shape_contact_hipwidth.json"))
     old = json.load(open(dst)) if os.path.exists(dst) else dict(sweeps=[], gap_zero=[])
     gz = [dict(half=h, gap_mm=g[0], at_R=g[1], at_L=g[2], sole_solids=n) for h, g, n in gaps]
-    json.dump(dict(step_mm=STEP, build="build21_arm", method="leg shifted inward by 40 - half, foot sole solids back out",
+    json.dump(dict(step_mm=STEP, build="build21_arm", build_half=BUILD_HALF, method="leg shifted inward by 40 - half, foot sole solids back out",
                    sweeps=[r for r in old["sweeps"] if r["half"] not in HALVES] + res,
                    gap_zero=[r for r in old["gap_zero"] if r["half"] not in HALVES] + gz), open(dst, "w"), indent=1)

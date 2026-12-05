@@ -468,7 +468,7 @@ def yaw_side_screws(links):
         for hn in (3, 4, 13, 14):
             p, n = X.HOLES[hn - 1]
             pw, nw = X.to_world(f, p, n)
-            if abs(abs(pw[1]) - 54.25) < 0.6 and pw[1] * nw[1] > 0:     # on the outer face (toward |y| 60)
+            if abs(abs(pw[1]) - YAW_FACE) < 0.6 and pw[1] * nw[1] > 0:     # on the outer face (toward |y| 60)
                 pts.append((hn, pw))
         if not pts:
             continue
@@ -479,6 +479,18 @@ def yaw_side_screws(links):
         fr.append(PROFI("y", y0, y1, rrect(min(zs) - 4.0, max(zs) + 6.5, min(xs) - 8.4, max(xs) + 6.4, 0), [], PRINT,
                         [(p[2], p[0], B19.CASE_HOLE_D / 2) for _, p in pts]))
         rec.append(dict(servo=sv, holes=[hn for hn, _ in pts], world=[[round(float(c), 2) for c in p] for _, p in pts]))
+        if YAW_FACE < 54.0:
+            # inset pad between the servo face (+ 0.75 gap, as the wall was) and the wall, 0.05 into the wall; it stands
+            # on the pelvis plate (z 235) so it prints without support; all 4 outer side screws through it
+            allp = [X.to_world(f, p, n)[0] for p, n in X.HOLES]
+            allp = [pw for pw, (p, n) in zip(allp, X.HOLES) if abs(abs(pw[1]) - YAW_FACE) < 0.6 and pw[1] * X.to_world(f, p, n)[1][1] > 0]
+            assert len(allp) == 4, allp
+            p0, p1 = sorted((s * (YAW_FACE + 0.75), s * 55.05))
+            z0, z1, x0, x1 = YAW_PAD
+            assert z0 <= min(p[2] for p in allp) - 4 and z1 >= max(p[2] for p in allp) + 4
+            assert x0 <= min(p[0] for p in allp) - 4 and x1 >= max(p[0] for p in allp) + 4
+            fr.append(PROFI("y", p0, p1, rrect(z0, z1, x0, x1, 0), [], PRINT, [(p[2], p[0], B19.CASE_HOLE_D / 2) for p in allp]))
+            rec[-1]["inset_pad_y"] = (round(p0, 2), round(p1, 2))
     return rec
 
 
@@ -486,6 +498,13 @@ def yaw_side_screws(links):
 # "the M2.5 screws into the servo sides seem too short": XL430 case holes 2.1 x about 3.9 deep (references/XL-430_new.stp);
 # kit screws M2.5 x 8 tapping. stack = screw head seat -> case face; bite = 8 - stack must be 3.0 .. 3.8
 YAW_STACK = 4.6             # hip yaw outer case screws: stack 5.75 (wall 5 + gap 0.75, bite 2.25) -> 4.6 (bite 3.4)
+# hip half width (build20.HIP_HALF_MM, owner 2026-12-06: 36): the yaw servo outer face comes in from |y| 54.25 to
+# half + 14.25; a pad fills face + 0.75 .. the side wall (55) and the screws become M2.5 x 10 with stack 6.6 (bite 3.4,
+# head seat inside the wall as before: the counterbore split below stays the same)
+YAW_FACE = B20.HIP_HALF_MM + 14.25
+if YAW_FACE < 54.0:
+    YAW_STACK = 6.6
+YAW_PAD = (235.0, 266.0, -34.0, 10.0)        # inset pad outline (z0, z1, x0, x1): on the pelvis plate, servo side face
 YAW_WIN1 = (245.0, 296.0, -41.0, -31.0, 3.0)    # side wall window 1 (z0, z1, x0, x1, r), build15.WALL_WINDOWS
 YAW_WIN2_Z0 = 243.6         # side wall window 2 bottom 245 -> 243.6 (under the yaw pad, z 243 ..): clear of the counterbore
 
@@ -529,7 +548,7 @@ def yaw_counterbores(links):
             continue
         for hn, (p, n) in enumerate(X.HOLES, 1):
             pw, nw = X.to_world(f, p, n)
-            if abs(abs(pw[1]) - 54.25) < 0.6 and pw[1] * nw[1] > 0:
+            if abs(abs(pw[1]) - YAW_FACE) < 0.6 and pw[1] * nw[1] > 0:
                 sites.append(dict(servo=sv, hole=hn, s=1 if pw[1] > 0 else -1, z=round(float(pw[2]), 4),
                                   x=round(float(pw[0]), 4), face=round(abs(float(pw[1])), 4)))
     assert len(sites) == 8, sites

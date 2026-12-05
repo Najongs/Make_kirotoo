@@ -1,0 +1,177 @@
+{
+ "step_mm": 1.0,
+ "build": "build21_arm",
+ "build_half": 36.0,
+ "method": "leg shifted inward by 40 - half, foot sole solids back out",
+ "sweeps": [
+  {
+   "half": 36.0,
+   "sweep": "R_hip_yaw -",
+   "free": 16.44,
+   "first_hit": 16.47,
+   "pair": "R_ankle_link:R_ankle_bracket <-> L_ankle_link:L_ankle_bracket",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_hip_yaw +",
+   "free": 52.41,
+   "first_hit": 52.44,
+   "pair": "R_foot:R_foot_sole <-> L_foot:L_foot_sole",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_hip_roll + (inward, L at 0)",
+   "free": 4.25,
+   "first_hit": 4.28,
+   "pair": "L_ankle_link:L_ankle_bracket <-> R_ankle_link:R_ankle_bracket",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "both hip_roll inward",
+   "free": 2.09,
+   "first_hit": 2.12,
+   "pair": "R_ankle_link:R_ankle_bracket <-> L_ankle_link:L_ankle_bracket",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_hip_roll - (out, arms 0)",
+   "free": 9.22,
+   "first_hit": 9.25,
+   "pair": "R_forearm:arm_R_hand_frame <-> R_thigh:R_thigh_frame",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_hip_pitch -",
+   "free": 117.53,
+   "first_hit": 117.56,
+   "pair": "torso:shorts <-> R_thigh:R_thigh_shell",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_hip_pitch +",
+   "free": 114.5,
+   "first_hit": 114.53,
+   "pair": "torso:shorts <-> R_thigh:R_thigh_frame",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_ankle_roll -",
+   "free": 31.94,
+   "first_hit": 31.97,
+   "pair": "R_ankle_link:R_ankle_bracket <-> R_foot:R_foot_sole",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_ankle_roll +",
+   "free": 27.94,
+   "first_hit": 27.97,
+   "pair": "R_ankle_link:R_ankle_bracket <-> R_foot:R_foot_sole",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_ankle_pitch -",
+   "free": 83.19,
+   "first_hit": 83.22,
+   "pair": "R_foot:R_foot_sole <-> R_shank:R_shank_shell",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_ankle_pitch +",
+   "free": 29.59,
+   "first_hit": 29.62,
+   "pair": "R_shank:R_shank_frame <-> R_foot:R_foot_sole",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "both hip_yaw inward-back",
+   "free": 7.88,
+   "first_hit": 7.91,
+   "pair": "R_ankle_link:R_ankle_bracket <-> L_ankle_link:L_ankle_bracket",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_knee + (hip pitch 0)",
+   "free": 117.56,
+   "first_hit": 117.59,
+   "pair": "R_thigh:R_thigh_frame <-> R_shank:R_shank_frame",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_ankle_pitch - roll 20",
+   "free": 52.0,
+   "first_hit": 52.03,
+   "pair": "R_foot:R_foot_sole <-> R_shank:R_shank_frame",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_ankle_pitch + roll 20",
+   "free": 26.34,
+   "first_hit": 26.38,
+   "pair": "R_foot:R_foot_sole <-> R_shank:R_shank_frame",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_ankle_pitch - roll -20",
+   "free": 52.0,
+   "first_hit": 52.03,
+   "pair": "R_foot:R_foot_sole <-> R_shank:R_shank_frame",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_ankle_pitch + roll -20",
+   "free": 26.34,
+   "first_hit": 26.38,
+   "pair": "R_foot:R_foot_sole <-> R_shank:R_shank_frame",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_hip_roll + at R_hip_yaw -15",
+   "free": 0.34,
+   "first_hit": 0.38,
+   "pair": "R_ankle_link:R_ankle_bracket <-> L_ankle_link:L_ankle_bracket",
+   "baseline": 0
+  },
+  {
+   "half": 36.0,
+   "sweep": "R_hip_roll + at R_hip_yaw 15",
+   "free": 3.62,
+   "first_hit": 3.66,
+   "pair": "L_ankle_link:L_ankle_bracket <-> R_shank:R_shank_shell",
+   "baseline": 0
+  }
+ ],
+ "gap_zero": [
+  {
+   "half": 36.0,
+   "gap_mm": 18.6,
+   "at_R": [
+    -68.0,
+    -9.1,
+    -46.1
+   ],
+   "at_L": [
+    -68.0,
+    9.5,
+    -46.1
+   ],
+   "sole_solids": 16
+  }
+ ]
+}

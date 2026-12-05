@@ -140,9 +140,34 @@ pair_limits:
   - name: hip_yaw_pair
     a: R_hip_yaw
     b: L_hip_yaw
-    coef: [1.0, -1.0]          # [확인 필요] 부호 · 값 — v20 짝 관절 지도(JOINT_RANGES.md 2절)에서
-    range_rad: [-0.6981, 0.6981] # ±40° 자리표시
-    enabled: false
+    coef: [1.0, -1.0]          # q_R - q_L: 두 다리를 같이 안쪽 뒤로(R −, L +) 돌리면 발목 브래킷끼리 닿음
+    # v23 반폭 36 (2026-12-06): 두 다리 같이 7.91° 씩(합 15.8°)에서 처음 닿음 → 합 −(15.8 − 1.5) = −14.3° 까지
+    # (sim/model/shape_contact_v23.json). 바깥쪽(R +, L −)은 발끝끼리 52° 라 사실상 한계 없음(합 43° — 한 다리 20 씩보다 넓게). 한 다리만 안쪽은 16.47 − 1.5 = 14.97 인데 이 짝 규칙(합 14.3)이 0.6° 더 좁게 자름
+    range_rad: [-0.24958, 0.75000]
+    enabled: true
+  - name: hip_roll_pair
+    a: R_hip_roll
+    b: L_hip_roll
+    coef: [1.0, -1.0]          # q_R - q_L: 두 다리를 같이 안쪽으로(R +, L −) 모으면 발목 브래킷끼리 닿음
+    # v23 반폭 36: 같이 2.12° 씩(합 4.24°)에서 처음 닿음 → 합 4.24 − 1.5 = 2.74° 까지(반폭 40 은 합 6.12°라 한 다리 한계 2° 로 충분했음).
+    # 한 다리만 안쪽은 4.28° 에서 닿아 한 관절 한계 2° 그대로. 바깥쪽은 한계 없음
+    range_rad: [-0.95000, 0.04782]
+    enabled: true
+  # 고관절 요를 안쪽 뒤로 돌린 채 롤을 안쪽으로: 요 0 에서 4.28°, 요 −15 에서 0.38° 에 닿음(shape_contact_v23.json) →
+  # 두 점 사이를 직선으로 보고 롤 − 0.26·요 <= 4.28 − 1.5 = 2.78° [추정 — 두 점 직선, 실물에서 다시]. 반폭 40 도 요 −15 에서
+  # 2.31° 라 롤 2° 와 여유 0.3° 뿐이었음
+  - name: R_hip_yaw_roll
+    a: R_hip_yaw
+    b: R_hip_roll
+    coef: [-0.26, 1.0]
+    range_rad: [-1.0, 0.04852]
+    enabled: true
+  - name: L_hip_yaw_roll
+    a: L_hip_yaw
+    b: L_hip_roll
+    coef: [0.26, -1.0]         # 왼쪽은 부호가 거울(요 + 가 안쪽 뒤, 롤 − 가 안쪽)
+    range_rad: [-1.0, 0.04852]
+    enabled: true
 
 joints:
   R_hip_yaw:
@@ -153,8 +178,8 @@ joints:
     direction: 1  # [조립 후 확정] 자리표시
     zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
     calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
-    soft_limit_rad: [-0.34907, 0.34907]  # -20.0 ~ 20.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
-    work_limit_rad: [-0.34907, 0.34907]  # -20.0 ~ 20.0 deg = 학습 환경이 정책 목표를 자른 범위(kitoru-rl deploy/getup_t44_s1/DEPLOY.md 3절)
+    soft_limit_rad: [-0.26005, 0.34907]  # -14.9 ~ 20.0 deg: v23 반폭 36 안쪽 뒤는 형상 처음 닿는 각 16.47 − 1.5(소유자 12-06 받아들임), 바깥 20 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.26005, 0.34907]  # -14.9 ~ 20.0 deg = v23 형상(kitoru_v23_rl.xml). v22 학습 환경은 ±20(kitoru-rl deploy/getup_t44_s1/DEPLOY.md 3절)
   R_hip_roll:
     id: 2  # [조립 후 확정] 자리표시
     model: XL430-W250
@@ -193,7 +218,7 @@ joints:
     direction: 1  # [조립 후 확정] 자리표시
     zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
     calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
-    soft_limit_rad: [-1.33343, 0.52360]  # -76.4 ~ 30.0 deg = 형상에서 처음 닿는 각(out20/LEG_PRINT_KIT_R.md 「조립 뒤 범위 확인」) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    soft_limit_rad: [-1.42593, 0.52360]  # -81.7 ~ 30.0 deg: v23 발판 테두리 안쪽 띠를 깎아 처음 닿는 각 −76.4 → −83.2, − 1.5(shape_contact_v23.json). + 쪽 30 은 그대로(처음 닿는 각 29.6, 반폭 40 과 같음) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
     work_limit_rad: [-1.30900, 0.52360]  # -75.0 ~ 30.0 deg = 학습 환경이 정책 목표를 자른 범위(kitoru-rl deploy/getup_t44_s1/DEPLOY.md 3절)
   R_ankle_roll:
     id: 6  # [조립 후 확정] 자리표시
@@ -213,8 +238,8 @@ joints:
     direction: 1  # [조립 후 확정] 자리표시
     zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
     calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
-    soft_limit_rad: [-0.34907, 0.34907]  # -20.0 ~ 20.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
-    work_limit_rad: [-0.34907, 0.34907]  # -20.0 ~ 20.0 deg = 학습 환경이 정책 목표를 자른 범위(kitoru-rl deploy/getup_t44_s1/DEPLOY.md 3절)
+    soft_limit_rad: [-0.34907, 0.26005]  # -20.0 ~ 14.9 deg: v23 반폭 36 안쪽 뒤는 형상 처음 닿는 각 16.47 − 1.5(소유자 12-06 받아들임), 바깥 20 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.34907, 0.26005]  # -20.0 ~ 14.9 deg = v23 형상(kitoru_v23_rl.xml). v22 학습 환경은 ±20(kitoru-rl deploy/getup_t44_s1/DEPLOY.md 3절)
   L_hip_roll:
     id: 8  # [조립 후 확정] 자리표시
     model: XL430-W250
@@ -253,7 +278,7 @@ joints:
     direction: 1  # [조립 후 확정] 자리표시
     zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
     calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
-    soft_limit_rad: [-1.33343, 0.52360]  # -76.4 ~ 30.0 deg = 형상에서 처음 닿는 각(out20/LEG_PRINT_KIT_R.md 「조립 뒤 범위 확인」) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    soft_limit_rad: [-1.42593, 0.52360]  # -81.7 ~ 30.0 deg: v23 발판 테두리 안쪽 띠를 깎아 처음 닿는 각 −76.4 → −83.2, − 1.5(shape_contact_v23.json). + 쪽 30 은 그대로(처음 닿는 각 29.6, 반폭 40 과 같음) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
     work_limit_rad: [-1.30900, 0.52360]  # -75.0 ~ 30.0 deg = 학습 환경이 정책 목표를 자른 범위(kitoru-rl deploy/getup_t44_s1/DEPLOY.md 3절)
   L_ankle_roll:
     id: 12  # [조립 후 확정] 자리표시
