@@ -1,6 +1,6 @@
 """shape_contact_hipwidth.py 와 같은 훑기에서 발판 테두리 띠(z -68.1 .. -64.1, 4 mm)를 빼고 발목 피치 · 롤만 다시 잼 —
 발목 피치 − 를 줄이는 것이 테두리인지 보는 한 번짜리 검사(띠 전체를 빼므로 그 자리만 깎은 형상의 위 한계).
-Run:  cd code_v17 && ../sim/.venv/bin/python ../sim/tests/shape_contact_hipwidth_norim.py   (stdout 만, 2026-12-06 결과는 REDESIGN_TORQUE_STUDY.md 7절)
+Run:  cd code_v17 && HIP_HALF_MM=40 ../sim/.venv/bin/python ../sim/tests/shape_contact_hipwidth_norim.py   (stdout 만, 2026-12-06 결과는 REDESIGN_TORQUE_STUDY.md 7절)
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

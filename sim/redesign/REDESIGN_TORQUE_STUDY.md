@@ -20,6 +20,7 @@
    - 이것을 몸통 바닥 가운데로 내려도 모든 관절이 ±1 % 안입니다.
    - 참고로 계획 중인 6000 mAh 팩(250 g)을 등 배낭에 달면 무릎 +17 %, 엉덩이 피치 +13 %, 구리 손실 비례값 +29 % 입니다. 같은 팩을 몸통 바닥 가운데에 넣으면 0 ~ +2 % 입니다.
 5. **되먹임 제어기 닫힌 고리 시뮬:** 기준 v21_rl 은 0.05 · 0.2 m/s 모두 2걸음 안에 넘어집니다. G 묶음은 0.05 m/s 에서 14걸음을 넘어지지 않고 갔습니다. 각 한 판이고 이득은 맞추지 않았습니다 [시뮬 실측].
+6. **12-06 새 형상(반폭 36)으로 다시 잼(8절):** 같은 발 자리에서 고관절 롤 −7 ~ −10 %, 발목 롤 −8 ~ −9 % 입니다. 7절의 발목 롤 +10 ~ +18 % 는 계획 압력 중심을 옛 발 원점에 둔 값입니다 [계산].
 
 ![설계 변형별 걷기 관절 토크와 정적 엉덩이 롤 토크](redesign_torque.png)
 
@@ -379,6 +380,8 @@ MjSpec 으로 만들었고, CAD 는 건드리지 않았습니다.
 - 고관절 롤 짐은 걸을 때 −7 %, 한 발로 서 있을 때 −10 % 입니다.
 - 발목 롤은 계획한 압력 중심을 어디 두느냐에 따라 부호가 바뀝니다. 이 계획기는 압력 중심을 발 원점에 둡니다. v23 에서는 발 원점이 발목 축이라 −8 ~ −9 % 입니다. 7절의 앞선 추정은 발 원점을 옛 자리(발목 축에서 4 mm 바깥)에 둬서 +10 ~ +18 % 였습니다. 실제 짐은 학습된 걸음이 어디를 딛느냐에 따라 이 사이에 있습니다 [추정].
 - 걸을 때 두 다리 사이 가장 좁은 틈(강화학습 충돌 상자 기준)은 24.9 → 16.9 mm 입니다.
+- 다리 ↔ 몸통: 고관절 요 · 롤 링크와 허벅지를 몸통(반바지 · 골반판 · 해치)에 대고 훑었습니다. 요는 − · + 끝까지 닿지 않았습니다. 롤은 + 80.3° · − 73.8° 에서 닿고, 요 −14.9 · +20 에서도 69.5° 이상입니다 [계산]. 영점 자세 틈은 요 링크 ↔ 해치 9.3 → 6.4 mm, 요 서보 ↔ 배터리 13.3 → 9.3 mm 입니다.
+- 훑기는 뒤꿈치 받침판을 자르기 전 형상에서 했습니다. 자르기는 살을 빼기만 하므로 범위는 같거나 넓습니다.
 
 ## 다시 돌리는 법
 
@@ -387,7 +390,7 @@ MjSpec 으로 만들었고, CAD 는 건드리지 않았습니다.
 - `../.venv/bin/python cl_smoke.py` → `results_cl.json`. 약 1분 걸립니다.
 - `../.venv/bin/python make_report.py` → 표(표준 출력)와 `redesign_torque.png`
 - `../.venv/bin/python run_hipwidth.py` → `results_hipwidth.json`(7절 토크). 약 3분 걸립니다.
-- `cd ../../code_v17 && ../sim/.venv/bin/python ../sim/tests/shape_contact_hipwidth.py` → `sim/model/shape_contact_hipwidth.json`(7절 범위). `HALVES=39,38` 처럼 반폭을 고를 수 있고, 같은 파일에 합칩니다. 모델 1.5분 + 훑기 약 10분 걸립니다.
+- `cd ../../code_v17 && HIP_HALF_MM=40 ../sim/.venv/bin/python ../sim/tests/shape_contact_hipwidth.py` → `sim/model/shape_contact_hipwidth.json`(7절 범위, 반폭 40 빌드에서 옮김 — 12-06 부터 build20 기본 반폭이 36). `HALVES=39,38` 처럼 반폭을 고를 수 있고, 같은 파일에 합칩니다. 모델 1.5분 + 훑기 약 10분 걸립니다.
 - `../.venv/bin/python make_hipwidth_report.py` → 7절 표(표준 출력)와 `hipwidth.png`
 - `../.venv/bin/python run_v23.py` → `results_v23.json`(8절 토크), `../.venv/bin/python make_v23_report.py` → 8절 표와 `v23_compare.png`
 - `cd ../../code_v17 && HALVES=36 SC_OUT=shape_contact_v23.json ../sim/.venv/bin/python ../sim/tests/shape_contact_hipwidth.py` → 8절 범위(기준은 `HIP_HALF_MM=40 HALVES=40 SC_OUT=shape_contact_v22base.json`)

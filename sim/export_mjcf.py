@@ -4,7 +4,9 @@ Run:  cd sim && uv run python export_mjcf.py
       v21 (elbow arm, head nod -20 .. +28, all 17 servos XL430-W250-T):
       cd sim && KITORU_VER=21 KITORU_MASS=../out21_arm/mass_build21_arm_light.json .venv/bin/python export_mjcf.py
       v22 (v21 kit after the durability passes, every link re-voxelised, joint ranges from the shape limits):
-      cd sim && KITORU_VER=22 KITORU_MASS=model/mass_kitoru_v22_light.json .venv/bin/python export_mjcf.py
+      cd sim && HIP_HALF_MM=40 KITORU_VER=22 KITORU_MASS=model/mass_kitoru_v22_light.json .venv/bin/python export_mjcf.py
+      v23 (hip half 36, build20 default since 2026-12-06):
+      cd sim && KITORU_VER=22 KITORU_TAG=kitoru_v23 KITORU_MASS=model/mass_kitoru_v23_light.json .venv/bin/python export_mjcf.py
 Out:  model/kitoru_v17.xml (free-floating torso), model/kitoru_v17_fixed.xml (torso welded, for later),
       model/meshes/*.obj, model/closed_loop_fit.json, model/export_log.txt
 

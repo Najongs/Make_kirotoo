@@ -10,7 +10,7 @@ other link from the v20 mass file):
     (the 'light' result without this override is logged as well)
 
 Run:  cd code_v17 && ../sim/.venv/bin/python ../sim/tools/mass_v22.py [out.json]
-      (default out: sim/model/mass_kitoru_v22_light.json)
+      (default out: sim/model/mass_kitoru_v22_light.json; v22 = HIP_HALF_MM=40, the build20 default is 36 since 2026-12-06)
 """
 import os, sys, json, time
 import numpy as np
