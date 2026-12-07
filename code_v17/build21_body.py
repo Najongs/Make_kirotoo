@@ -60,6 +60,12 @@ r LID_BOSS_R (round toward the torso centre, out to the plug band at |y| 60) wit
 are cut round the boss (lid_boss_clear: their outlines held the counterbore without its centre, so it was not drilled
 there). The x -32 / +y screw (pad and boss) moves to x LID_JACK_SITE_X: its pad overlapped the DC jack body (0.18 mm)
 and the bigger boss needs 0.4 to it
+
+Fix (2026-12-07, owner: the neck yoke bearing uprights break soon; one strand at the shaft height was about 4 x 5 mm across
+the layers): uprights r 12 -> YOKE_R 16 round top with straight sides to the bed (seat wall 3.9 -> 7.9), base plate x
+-12 .. 12 -> -16 .. 14.5 (lid exhaust slot from x 15), 45 deg buttresses on the outer faces beside the seat (yoke).
+Upright thickness (y) 5 kept, pending the main's decision: the yoke screw heads (x +-8, y +-6, pan d 5) end at |y| 8.5,
+so an inward bearing stop ledge (inner face >= 9.0) would be < 1 mm (move the screws or thicken outward instead)
 """
 import os, sys, json, math
 import numpy as np
@@ -399,31 +405,63 @@ def inserts(links):
     return dict(camera_screws=len(cams))
 
 
+YOKE_R = 16.0               # neck yoke upright: round top r about the shaft (head floor underside = a plane 16.5 from the
+                            # nod axis at every nod angle -> 0.5 left); sides straight down to the bed at x +-YOKE_R
+YOKE_FOOT_X = 14.5          # ... but the +x foot only to x 14.5: the first lid exhaust slot starts at x 15 (build16 new_lid)
+YOKE_SEAT_CLR = 0.5         # outer buttresses stop this far from the 688 seat circle (r 8.1): the bearing goes in from outside
+YOKE_BUTTRESS = {-1: -23.0, 1: 19.3}   # 45 deg buttress foot y on the -y / +y outer face: head cheeks at |y| >= 24 (-y),
+                                       # nod rod at y >= 19.8 (+y), 0.5 and more left
+
+
 def yoke(links):
-    """uprights 20 -> 24 wide with a round top (r 12 about the shaft: wall round the 688 seat 2 -> 4, top stays
-    inside the r 16.5 head floor circle); pegs -> 4 x M2.5 x 10 down through the yoke base into the lid"""
+    """uprights: round top r YOKE_R about the shaft (wall round the 688 seat 4 -> 7.9) with straight sides down to the
+    bed (a tombstone, x -YOKE_R .. YOKE_FOOT_X at the bed: lid exhaust slot); the r 16 circle stays 0.5 under the head
+    floor plane (16.5 from the nod axis at every nod angle), the bottom corners are below the axis (the floor never
+    reaches them in -20 .. +28). Base plate x +-12 -> -YOKE_R .. YOKE_FOOT_X under the wider feet (thickness kept:
+    M2.5 x 10 goes 8.3 into the lid). 45 deg buttresses on the outer faces beside the seat (|x| >= 8.1 + YOKE_SEAT_CLR, bearing still pushed in from outside): -y down to y YOKE_BUTTRESS[-1],
+    +y (x > 0 only; the rod anchor block sits on the -x half) to y YOKE_BUTTRESS[1]. The rod anchor arm (x -19.25 ..
+    -9.9) now overlaps the +y upright over x -16 .. -9.9 (was -12 .. -9.9). pegs -> 4 x M2.5 x 10 down through the yoke
+    base into the lid"""
     T_ = links["torso"]["parts"]
     yk, lid = T_["neck_yoke"], T_["lid"]
-    zt = B14.ZT9
-    up = B16.hull([(max(u, 338.3), v) for u, v in B16.circ(zt, 0.0, 12.0)] + [(338.3, -12.0), (338.3, 12.0)])
-    out = []
+    zt, zb = B14.ZT9, 338.3
+    up = B16.hull([(max(u, zb), v) for u, v in B16.circ(zt, 0.0, YOKE_R)] + [(zb, -YOKE_R), (zb, YOKE_FOOT_X)])
+    out, ups = [], []
     for x in yk:
         if x[0] == "cyl":
             continue
-        if x[0] == "rprism" and x[1][0] == "z" and abs(x[1][1] - 338.3) < 1e-6:     # base under the 688 seats:
+        if x[0] == "rprism" and x[1][0] == "z" and abs(x[1][1] - zb) < 1e-6:          # base under the 688 seats:
             a = x[1]                                                                 # top 341.3 -> 340.0 (the
-            x = ("rprism", (a[0], a[1], 340.0, a[3], a[4], a[5]), x[2])              # bearings reach down to 340.5)
+            yb = max(abs(p[1]) for p in a[3])                                        # bearings reach down to 340.5)
+            x = ("rprism", (a[0], a[1], 340.0, [(-YOKE_R, -yb, 0), (YOKE_FOOT_X, -yb, 0), (YOKE_FOOT_X, yb, 0), (-YOKE_R, yb, 0)],
+                            a[4], a[5]), x[2])
         if x[0] == "rprism" and x[1][0] == "y" and x[1][5] and abs(x[1][5][0][0] - zt) < 1e-6:
             a = x[1]
             x = ("rprism", (a[0], a[1], a[2], [(u, v, 0) for u, v in up], a[4], a[5]), x[2])
+            ups.append(x)
         out.append(x)
+    assert len(ups) == 2, len(ups)
+    rgb = ups[0][2]
+    xs = 8.1 + YOKE_SEAT_CLR
+    bt = []
+    for x in ups:
+        g = 1 if x[1][1] > 0 else -1
+        yf = x[1][2] if g > 0 else x[1][1]                    # outer face
+        h = abs(YOKE_BUTTRESS[g] - yf)
+        tri = [(yf, zb, 0.0), (yf + g * h, zb, 0.0), (yf, zb + h, 0.0)]
+        for x0, x1 in ((xs, YOKE_FOOT_X), (-YOKE_R, -xs)):
+            if g > 0 and x1 < 0:
+                continue
+            out.append(PROFI("x", x0, x1, tri, [], rgb))
+            bt.append(dict(y_face=yf, foot_y=YOKE_BUTTRESS[g], top_z=round(zb + h, 2), x=(round(x0, 2), round(x1, 2))))
     yk[:] = out
     for px, py in B14.YOKE_PEGS:
         drill(yk, "z", px, py, CLR_R)
         for i, x in enumerate(lid):
             if x[0] == "rprism" and x[1][0] == "z":
                 lid[i] = _set_holes(x, lambda hs: [(h[0], h[1], TAP_R) if abs(h[0] - px) < 1e-6 and abs(h[1] - py) < 1e-6 else h for h in hs])
-    return len(B14.YOKE_PEGS)
+    return dict(screws=len(B14.YOKE_PEGS), ring_r=YOKE_R, seat_wall=round(YOKE_R - 8.1, 2),
+                strand_mm2_at_axis=round((YOKE_R - 8.1) * (ups[0][1][2] - ups[0][1][1]), 1), buttresses=bt)
 
 
 def nod_crank_xl(links):

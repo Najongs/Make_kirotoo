@@ -104,9 +104,9 @@
   "part": "neck_yoke",
   "link": "torso",
   "up": "+z",
-  "size_mm": "31x35x22",
+  "size_mm": "35x43x26",
   "support_mm2": 0,
-  "volume_cm3": 4.2,
+  "volume_cm3": 7.1,
   "note": "남색. 688 베어링 2개 손으로 밀어 넣고 고정제, M2.5 x 10 네 개로 뚜껑에",
   "colours": [
    [
@@ -250,7 +250,7 @@
   "up": "+x",
   "size_mm": "54x44x86",
   "support_mm2": 12,
-  "volume_cm3": 33.0,
+  "volume_cm3": 33.4,
   "note": "",
   "colours": [
    [
@@ -362,7 +362,7 @@
   "up": "+x",
   "size_mm": "54x44x86",
   "support_mm2": 12,
-  "volume_cm3": 33.0,
+  "volume_cm3": 33.4,
   "note": "",
   "colours": [
    [

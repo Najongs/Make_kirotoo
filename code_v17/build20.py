@@ -1002,6 +1002,10 @@ def ankle_back_reinforce(links, frames):
         ab.append(PROFI("x", x_cap, x_disc, full, [], rgb, holes + [(ys, zc, CAP_R + POCKET_MIN)]))
         ab.append(PROFI("x", a0, x_cap + 0.05, full, [], rgb, holes))
         ab.append(PROFI("x", a0 - 1.5, a0 + 0.05, rrect(ys - 16.0, ys + 16.0, zbot, ztop, 2.0), [], rgb))
+        # outer back corner down to the bed too (owner 2026-12-07: the 1.5 mm gap under it, 11 x 23 mm, got supports):
+        # from 13.95 (over the r 2 corners of the extension) to the outer face, square, meets the outer plate's bed band
+        yo0, yo1 = sorted((ys + s * 13.95, ys + s * 27.0))
+        ab.append(PROFI("x", a0 - 1.5, a0 + 0.05, rrect(yo0, yo1, zbot, ztop, 0.0), [], rgb))
         # ties (z prisms, full plate height): outer between the back plate and the outer side plate (spacer zone)
         y_case_o, y_case_i = ys + s * (14.25 + POCKET_MIN), ys - s * (14.25 + POCKET_MIN)
         y_plate_o, y_plate_i = ys + s * 23.0, ys - s * 23.0       # servo-side faces of the side plates

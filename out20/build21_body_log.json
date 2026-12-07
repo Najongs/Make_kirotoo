@@ -430,7 +430,41 @@
  "inserts": {
   "camera_screws": 4
  },
- "yoke_screws": 4,
+ "yoke_screws": {
+  "screws": 4,
+  "ring_r": 16.0,
+  "seat_wall": 7.9,
+  "strand_mm2_at_axis": 39.5,
+  "buttresses": [
+   {
+    "y_face": 15,
+    "foot_y": 19.3,
+    "top_z": 342.6,
+    "x": [
+     8.6,
+     14.5
+    ]
+   },
+   {
+    "y_face": -15,
+    "foot_y": -23.0,
+    "top_z": 346.3,
+    "x": [
+     8.6,
+     14.5
+    ]
+   },
+   {
+    "y_face": -15,
+    "foot_y": -23.0,
+    "top_z": 346.3,
+    "x": [
+     -16.0,
+     -8.6
+    ]
+   }
+  ]
+ },
  "nod_crank": {
   "horn_face_y": 15.3,
   "thick": 4.4,
@@ -1105,9 +1139,9 @@
   "neck_yoke": {
    "up": "+z",
    "teardrops": 3,
-   "flat_top": 2,
+   "flat_top": 0,
    "kept_round": 0,
-   "min_wall": 2.0
+   "min_wall": 2.1
   },
   "head_back": {
    "up": "+x",
