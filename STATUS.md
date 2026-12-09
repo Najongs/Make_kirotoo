@@ -5,7 +5,7 @@
 - 단기 목표: (비서 12-06) DGX_2 v23 다시 학습 결과로 [계산] 값을 시뮬 실측으로 — ① ✓ 시드 0 · 1 학습(kitoru-rl 4394cb6) ② ✓ v22 대 v23 표 · 그림 `sim/redesign/V22_V23_COMPARE.md`(fc9ae17) ③ ✓ 판단: 배포본을 v23 정책으로(걷기 `br_v23_walk_wz6c_s0/model_15789` · 일어나기 `br_v23_getup_scrH_s0/model_2997`, 바꾸기는 조립 뒤) ④ ✓ 비서에 「목표 이룸」 12-09 — **다음 단기는 비서에게서 받음**
 
 ## 자료 위치
-- 출력: `out20/PRINT_v3/`(55개, 설계 v23 · 고관절 반폭 36 mm). 나사 · 구멍 지금 값은 그 README 맨 위 절과 `out20/BUY_LIST_v20.md` 2절. 옛 키트 `out20/LEG_PRINT_KIT_R.md` · `BODY_HEAD_PRINT_KIT.md`(날짜별 절이 쌓임, 아래 절 값은 낡음)
+- 출력: `out20/PRINT_v3/`(55개, 설계 v23 · 고관절 반폭 36 mm), 조립도 `out20/assembly_drawing/kiro_v3_assembly.pdf` · 3D `out20/kiro_v3_assembly.stp`. 나사 · 구멍 지금 값은 그 README 맨 위 절과 `out20/BUY_LIST_v20.md` 2절. 옛 키트 `out20/LEG_PRINT_KIT_R.md` · `BODY_HEAD_PRINT_KIT.md`(날짜별 절이 쌓임, 아래 절 값은 낡음)
 - 설계 `code_v17/build20.py`(다리) · `build21_body.py`(몸통 · 머리), 팔 `out21_arm/`. 시뮬 `sim/`(mujoco 4.0.1, `sim/.venv`), v23 모델 `sim/model/kitoru_v23.xml`
 - 서보 제어 `robot/`(README 6절 = 실물 첫 순서, 시험 107 통과), 관절 표 `robot/config/joints_v20.yaml`(17개)
 - 품질 검토 · 논문화 · 확장 `docs/QUALITY_PAPER_20261209.md` · 옛 현황판 전문 `docs/STATUS_LOG.md` · 인계 `HANDOVER.md`
@@ -21,6 +21,7 @@
 8. 이름 「키로」: 이 레포 사람 글 README · robot/README · PRINT_v3 바꿈 ✓ 12-09. 남음: 옛 보고서 제목(`PRINT_v2` · `GETUP_STUDY` · `SPEED_STUDY` · `ROBUST_REPORT`), kitoru-rl 레포 · 볼트 허브 두 개(비서 12-07 할 일 18)
 9. (비서 12-07) kitoru-rl 현황판 고칠 때: 배포본 이름 낡음 · `measure_getup.py` 의 `tensordict`(옛 할 일 17)
 10. ~~(소유자 12-09) 전체 품질 검토 · 논문화 · 연구 확장~~ ✓ 2026-12-09 `docs/QUALITY_PAPER_20261209.md` — 고친 것 12가지, 논문 주장 초안 · 견줄 연구 9편(본문 확인 4), 확장 물음 3
+11. ~~(소유자 12-09) v3 에 맞게 도면 · 조립도 다시~~ ✓ 2026-12-09 `out20/assembly_drawing/kiro_v3_assembly.pdf`(A3 네 장) · 3D `out20/kiro_v3_assembly.stp`
 
 ## 열린 결정 (12-09, 소유자 — 추천은 `docs/QUALITY_PAPER_20261209.md` 4절)
 1. 큰 목표의 키: 「약 63 cm」로 고칠지(추천) / 55 cm 를 다음 판 목표로 남길지
