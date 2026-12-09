@@ -1,9 +1,9 @@
-# 키토루 (Make_kirotoo)
+# 키로 (Make_kirotoo)
 
-KIRO 마스코트 모양의 2족보행 로봇(키 633 mm, v20 에서 다리를 늘린 뒤 설계 값)을 3D 프린팅으로 만들고, 걷기를 강화학습으로 가르치는 프로젝트입니다.
+KIRO 마스코트 모양의 2족보행 로봇(설계 v23, 시뮬 모델 3.53 kg · 키 633 mm — `sim/model/kitoru_v23.xml` 에서 잼)을 3D 프린팅으로 만들고, 걷기를 강화학습으로 가르치는 프로젝트입니다.
 
-- **지금 단계 (2026-11-27):** 실제로 출력해 조립하는 판 v20 다리를 출력하는 중입니다. 이 판은 모든 관절을 XL430-W250-T 로 씁니다.
-- **아직 실물로 돌려 본 적은 없습니다.** 아래 영상은 모두 MuJoCo 시뮬레이터 결과입니다.
+- **지금 단계 (2026-12-09):** 설계 v23(고관절 반폭 36 mm)으로 정해 출력 묶음 [`out20/PRINT_v3/`](out20/PRINT_v3/)(55개)를 다시 뽑는 중입니다(소유자 12-09). 모든 관절이 XL430-W250-T 17개입니다.
+- **아직 실물로 걸어 본 적은 없습니다.** 아래 영상은 모두 MuJoCo 시뮬레이터 결과입니다.
 - 지금 상태와 할 일은 [`STATUS.md`](STATUS.md) 에 있습니다.
 
 ![v20 전체 모습](out20/biped_v20_preview.png)
@@ -39,7 +39,7 @@ KIRO 마스코트 모양의 2족보행 로봇(키 633 mm, v20 에서 다리를 �
 - 모두 XL430 으로는 초속 약 0.04 m 로 짧게 걷고 쉬는 식이 됩니다(시뮬 + 열 추정, [`sim/walk/allxl/ALLXL_v20A.md`](sim/walk/allxl/ALLXL_v20A.md)). 실물 발열 시험 뒤 다시 정합니다.
 - 달리기(두 발이 모두 뜨는 걸음)는 X430 계열 서보로는 안 됩니다. 무릎 서보가 충분히 빠르지 않습니다([`sim/walk/speed/SPEED_STUDY.md`](sim/walk/speed/SPEED_STUDY.md)).
 
-## 조립도 (A3 네 장, 2026-11-28 · `PRINT_v2` 52개 판)
+## 조립도 (A3 네 장, 2026-11-28 · `PRINT_v2` 52개 판 — 나사 글은 옛것, 나사 · 드릴은 `PRINT_v3/README.md` 를 따릅니다)
 
 부품 이름 · `PRINT_v2` STL 이름 · 서보 ID · 나사(종류 × 개수) · 조립 단계 · 조립 주의가 그림 안에 적혀 있습니다. 인쇄용은 네 장을 묶은 [PDF](out20/assembly_drawing/kitoru_v21_assembly.pdf) 입니다(만드는 코드 `code_v17/assembly_drawing21.py`).
 
@@ -48,13 +48,13 @@ KIRO 마스코트 모양의 2족보행 로봇(키 633 mm, v20 에서 다리를 �
 3. [머리](out20/assembly_drawing/kitoru_v21_assembly_p3_head.png) — 분해도 · 단계 9–14
 4. [팔꿈치 팔 · 전체](out20/assembly_drawing/kitoru_v21_assembly_p4_arm_total.png) — 팔 분해도 · 완성 정면 · 옆 · 서보 17개 표 · 나사 · 구매품 합계
 
-![키토루 v21 조립도 1 다리](out20/assembly_drawing/kitoru_v21_assembly_p1_leg.png)
+![키로 v21 조립도 1 다리](out20/assembly_drawing/kitoru_v21_assembly_p1_leg.png)
 
 - 옛 판: [v20 한 장 조립도](out20/assembly_drawing/kitoru_v20_assembly.png)(2026-11-27, 2차 보강 · 팔꿈치 팔 전 — 지금 출력 묶음과 다름)
 
 ## 출력하기 (다리)
 
-- **출력은 [`out20/PRINT_v2/`](out20/PRINT_v2/) 하나만** — 다리 오른쪽 8 · 왼쪽 8 · 몸통 · 머리 26 · 팔 10, 모두 52개(2026-11-28 내구 보강 2차 판). 폴더마다 모아 보기 그림, 파일마다 놓는 법은 그 폴더 `README.md`. 출력 방향이 이미 반영돼 있습니다.
+- **출력은 [`out20/PRINT_v3/`](out20/PRINT_v3/) 하나만**(55개, 2026-12-06 · 12-07 판). v2 를 이미 뽑았으면 바뀐 7개만 다시 뽑습니다. 아래 v2 설명은 옛 판입니다 — [`out20/PRINT_v2/`](out20/PRINT_v2/): 다리 오른쪽 8 · 왼쪽 8 · 몸통 · 머리 26 · 팔 10, 모두 52개(2026-11-28 내구 보강 2차 판). 폴더마다 모아 보기 그림, 파일마다 놓는 법은 그 폴더 `README.md`. 출력 방향이 이미 반영돼 있습니다.
 - STL 원본: [`out20/print_parts_stl/`](out20/print_parts_stl/)(다리 · 몸통 · 머리), [`out21_arm/print_parts_stl/`](out21_arm/print_parts_stl/)(팔)
 - 출력 설정 · 방향 · 서포트 · 조립 순서: [`out20/LEG_PRINT_KIT_R.md`](out20/LEG_PRINT_KIT_R.md)
 - 사야 할 것: [`out20/BUY_LIST_v20.md`](out20/BUY_LIST_v20.md)
@@ -79,5 +79,5 @@ KIRO 마스코트 모양의 2족보행 로봇(키 633 mm, v20 에서 다리를 �
 ## 관절과 서보
 
 - 다리 한쪽 6축: 고관절 요 → 고관절 롤 → 고관절 피치 → 무릎 → 발목 피치 → 발목 롤
-- 팔 한쪽 1축(어깨), 머리 끄덕임 1축. 지금 관절 표([`robot/config/joints_v20.yaml`](robot/config/joints_v20.yaml))는 15개이고, 전부 XL430-W250-T 입니다.
-- 팔꿈치 팔을 채택하면 팔에 1축씩 더해 17개가 됩니다. 걷기 · 발열 조사의 「17개」가 이 구성입니다.
+- 팔 한쪽 1축(어깨), 머리 끄덕임 1축. 지금 관절 표([`robot/config/joints_v20.yaml`](robot/config/joints_v20.yaml))는 17개(다리 12 · 머리 1 · 팔 흔들기 2 · 팔꿈치 2)이고, 전부 XL430-W250-T 입니다.
+- 팔꿈치 팔은 채택돼 들어가 있습니다. 걷기 · 발열 조사의 「17개」가 이 구성입니다.
