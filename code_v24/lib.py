@@ -159,6 +159,30 @@ class ServoFrame:
         f = Face(Wire.make_polygon(pts, close=True))
         return Part(extrude(f, amount=L, dir=n).wrapped)
 
+    # ---- 나사 기록: (종류, 머리 밑면 가운데 점, 박는 방향 단위벡터, 상대) — 위 구멍 함수와 같은 자리
+    def side_screws(self, sx, mate, gap=CLR, t=PLATE_GAP, rows=(-28, -4)):
+        n = self.xs * sx
+        return [("M2.5x8", _tup(self.w(sx * (14.25 + gap + t), y, z)), _tup(n * -1), mate) for y in rows for z in (-6, 6)]
+
+    def end_screws(self, mate, t=PLATE_GAP, gap=CLR):
+        return [("M2.5x8", _tup(self.w(x, -35.25 - gap - t, z)), _tup(self.ys), mate) for x in (-8, 8) for z in (-6, 6)]
+
+    def horn_screws(self, side, mate, skip=None):
+        """horn_holes 와 같은 고르기(skip 쪽 하나를 뺌). 머리 밑면은 혼 면에서 M2_FLOOR 바깥."""
+        out = []
+        n = self.zs * side
+        sk = vec(skip).normalized() if skip is not None else None
+        for a in (0, 90, 180, 270):
+            r = self.xs * math.cos(math.radians(a)) + self.ys * math.sin(math.radians(a))
+            if sk is not None and r.dot(sk) > 0.9:
+                continue
+            out.append(("M2x5", _tup(self.o + r * 8.0 + n * (FORK_IN + M2_FLOOR)), _tup(n * -1), mate))
+        return out
+
+
+def _tup(v):
+    return tuple(round(c, 4) + 0.0 for c in (v.X, v.Y, v.Z))
+
 
 def rrect(x0, x1, y0, y1, r):
     """둥근 네모 Face (z=0)."""
