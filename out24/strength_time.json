@@ -1,0 +1,1070 @@
+{
+ "total": {
+  "v3": {
+   "files": 52,
+   "parts": 52,
+   "hours": 78.3,
+   "g": 1704,
+   "g_sup": 75
+  },
+  "v24": {
+   "files": 18,
+   "parts": 27,
+   "hours": 65.1,
+   "g": 1531,
+   "g_sup": 0
+  }
+ },
+ "v3": [
+  {
+   "part": "R_ankle_bracket",
+   "count": 1,
+   "g_print": 33.1,
+   "g_sup": 0.2,
+   "hours": 1.72,
+   "thin": []
+  },
+  {
+   "part": "R_foot_sole",
+   "count": 1,
+   "g_print": 83.3,
+   "g_sup": 0.0,
+   "hours": 3.34,
+   "thin": [
+    [
+     23.0,
+     [
+      5.0,
+      5.0,
+      4.0
+     ],
+     [
+      58.0,
+      -25.0,
+      8.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "R_hip_roll_bracket",
+   "count": 1,
+   "g_print": 28.9,
+   "g_sup": 6.9,
+   "hours": 1.83,
+   "thin": []
+  },
+  {
+   "part": "R_hip_yaw_bracket",
+   "count": 1,
+   "g_print": 24.0,
+   "g_sup": 8.2,
+   "hours": 1.58,
+   "thin": []
+  },
+  {
+   "part": "R_shank_frame",
+   "count": 1,
+   "g_print": 43.0,
+   "g_sup": 0.0,
+   "hours": 2.23,
+   "thin": []
+  },
+  {
+   "part": "R_shank_shell",
+   "count": 1,
+   "g_print": 18.8,
+   "g_sup": 0.0,
+   "hours": 1.15,
+   "thin": []
+  },
+  {
+   "part": "R_thigh_frame",
+   "count": 1,
+   "g_print": 40.0,
+   "g_sup": 0.0,
+   "hours": 2.15,
+   "thin": []
+  },
+  {
+   "part": "R_thigh_shell",
+   "count": 1,
+   "g_print": 6.8,
+   "g_sup": 0.0,
+   "hours": 0.37,
+   "thin": []
+  },
+  {
+   "part": "L_ankle_bracket",
+   "count": 1,
+   "g_print": 33.1,
+   "g_sup": 0.2,
+   "hours": 1.72,
+   "thin": []
+  },
+  {
+   "part": "L_foot_sole",
+   "count": 1,
+   "g_print": 83.3,
+   "g_sup": 0.0,
+   "hours": 3.34,
+   "thin": [
+    [
+     28.0,
+     [
+      5.0,
+      5.0,
+      4.0
+     ],
+     [
+      58.0,
+      26.0,
+      8.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "L_hip_roll_bracket",
+   "count": 1,
+   "g_print": 28.9,
+   "g_sup": 6.9,
+   "hours": 1.83,
+   "thin": []
+  },
+  {
+   "part": "L_hip_yaw_bracket",
+   "count": 1,
+   "g_print": 24.0,
+   "g_sup": 8.2,
+   "hours": 1.58,
+   "thin": []
+  },
+  {
+   "part": "L_shank_frame",
+   "count": 1,
+   "g_print": 43.0,
+   "g_sup": 0.0,
+   "hours": 2.23,
+   "thin": []
+  },
+  {
+   "part": "L_shank_shell",
+   "count": 1,
+   "g_print": 18.8,
+   "g_sup": 0.0,
+   "hours": 1.15,
+   "thin": []
+  },
+  {
+   "part": "L_thigh_frame",
+   "count": 1,
+   "g_print": 40.1,
+   "g_sup": 0.0,
+   "hours": 2.15,
+   "thin": []
+  },
+  {
+   "part": "L_thigh_shell",
+   "count": 1,
+   "g_print": 6.8,
+   "g_sup": 0.0,
+   "hours": 0.37,
+   "thin": []
+  },
+  {
+   "part": "antenna_L",
+   "count": 1,
+   "g_print": 2.1,
+   "g_sup": 0.0,
+   "hours": 0.12,
+   "thin": []
+  },
+  {
+   "part": "antenna_R",
+   "count": 1,
+   "g_print": 2.1,
+   "g_sup": 0.0,
+   "hours": 0.12,
+   "thin": []
+  },
+  {
+   "part": "camera_clip",
+   "count": 1,
+   "g_print": 0.6,
+   "g_sup": 0.0,
+   "hours": 0.03,
+   "thin": []
+  },
+  {
+   "part": "crest",
+   "count": 1,
+   "g_print": 21.9,
+   "g_sup": 0.0,
+   "hours": 0.92,
+   "thin": []
+  },
+  {
+   "part": "ear_L",
+   "count": 1,
+   "g_print": 19.9,
+   "g_sup": 0.0,
+   "hours": 0.87,
+   "thin": [
+    [
+     32.0,
+     [
+      5.0,
+      5.0,
+      4.0
+     ],
+     [
+      -6.0,
+      6.0,
+      3.0
+     ]
+    ],
+    [
+     32.0,
+     [
+      5.0,
+      5.0,
+      3.5
+     ],
+     [
+      -6.0,
+      -6.0,
+      3.0
+     ]
+    ],
+    [
+     32.0,
+     [
+      5.0,
+      5.0,
+      3.5
+     ],
+     [
+      6.0,
+      6.0,
+      3.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "ear_R",
+   "count": 1,
+   "g_print": 19.9,
+   "g_sup": 0.0,
+   "hours": 0.87,
+   "thin": [
+    [
+     32.0,
+     [
+      5.0,
+      5.0,
+      4.0
+     ],
+     [
+      -6.0,
+      6.0,
+      3.0
+     ]
+    ],
+    [
+     32.0,
+     [
+      5.0,
+      5.0,
+      3.5
+     ],
+     [
+      -6.0,
+      -6.0,
+      3.0
+     ]
+    ],
+    [
+     32.0,
+     [
+      5.0,
+      5.0,
+      3.5
+     ],
+     [
+      6.0,
+      6.0,
+      3.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "ear_disc_L",
+   "count": 1,
+   "g_print": 3.0,
+   "g_sup": 0.0,
+   "hours": 0.13,
+   "thin": []
+  },
+  {
+   "part": "ear_disc_R",
+   "count": 1,
+   "g_print": 3.0,
+   "g_sup": 0.0,
+   "hours": 0.13,
+   "thin": []
+  },
+  {
+   "part": "ear_rocker",
+   "count": 1,
+   "g_print": 0.4,
+   "g_sup": 0.0,
+   "hours": 0.03,
+   "thin": []
+  },
+  {
+   "part": "ear_rod",
+   "count": 1,
+   "g_print": 1.9,
+   "g_sup": 0.0,
+   "hours": 0.09,
+   "thin": []
+  },
+  {
+   "part": "electronics_shelf",
+   "count": 1,
+   "g_print": 32.1,
+   "g_sup": 0.0,
+   "hours": 1.22,
+   "thin": []
+  },
+  {
+   "part": "eye_L",
+   "count": 1,
+   "g_print": 1.9,
+   "g_sup": 0.0,
+   "hours": 0.09,
+   "thin": [
+    [
+     154.0,
+     [
+      22.0,
+      42.0,
+      1.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "eye_R",
+   "count": 1,
+   "g_print": 2.5,
+   "g_sup": 0.0,
+   "hours": 0.13,
+   "thin": [
+    [
+     154.0,
+     [
+      22.0,
+      42.0,
+      1.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "face_plate",
+   "count": 1,
+   "g_print": 39.3,
+   "g_sup": 0.0,
+   "hours": 1.53,
+   "thin": []
+  },
+  {
+   "part": "head_back",
+   "count": 1,
+   "g_print": 210.6,
+   "g_sup": 0.9,
+   "hours": 8.41,
+   "thin": [
+    [
+     610.0,
+     [
+      198.0,
+      168.0,
+      1.0
+     ],
+     [
+      0.0,
+      13.0,
+      9.0
+     ]
+    ],
+    [
+     42.0,
+     [
+      1.0,
+      9.0,
+      9.0
+     ],
+     [
+      -94.0,
+      8.0,
+      70.0
+     ]
+    ],
+    [
+     42.0,
+     [
+      1.0,
+      9.0,
+      9.0
+     ],
+     [
+      -99.0,
+      8.0,
+      70.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "head_front",
+   "count": 1,
+   "g_print": 105.0,
+   "g_sup": 0.0,
+   "hours": 4.24,
+   "thin": [
+    [
+     118.0,
+     [
+      70.0,
+      79.0,
+      1.0
+     ],
+     [
+      -75.0,
+      -54.0,
+      33.0
+     ]
+    ],
+    [
+     118.0,
+     [
+      70.0,
+      79.0,
+      1.0
+     ],
+     [
+      -75.0,
+      55.0,
+      33.0
+     ]
+    ],
+    [
+     118.0,
+     [
+      70.0,
+      79.0,
+      1.0
+     ],
+     [
+      76.0,
+      -54.0,
+      33.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "lid",
+   "count": 1,
+   "g_print": 48.6,
+   "g_sup": 0.0,
+   "hours": 1.86,
+   "thin": [
+    [
+     346.0,
+     [
+      142.5,
+      129.5,
+      1.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "mouth",
+   "count": 1,
+   "g_print": 0.6,
+   "g_sup": 0.0,
+   "hours": 0.04,
+   "thin": [
+    [
+     135.0,
+     [
+      40.0,
+      12.5,
+      3.0
+     ],
+     [
+      1.0,
+      1.0,
+      0.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "neck_yoke",
+   "count": 1,
+   "g_print": 7.3,
+   "g_sup": 0.0,
+   "hours": 0.42,
+   "thin": []
+  },
+  {
+   "part": "nod_crank",
+   "count": 1,
+   "g_print": 2.4,
+   "g_sup": 0.0,
+   "hours": 0.11,
+   "thin": []
+  },
+  {
+   "part": "nod_rod",
+   "count": 1,
+   "g_print": 1.1,
+   "g_sup": 0.0,
+   "hours": 0.06,
+   "thin": []
+  },
+  {
+   "part": "pelvis_hatch",
+   "count": 1,
+   "g_print": 15.9,
+   "g_sup": 0.0,
+   "hours": 0.63,
+   "thin": [
+    [
+     30.0,
+     [
+      6.0,
+      6.0,
+      1.0
+     ],
+     [
+      -50.0,
+      7.0,
+      0.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "shorts",
+   "count": 1,
+   "g_print": 36.9,
+   "g_sup": 0.0,
+   "hours": 1.55,
+   "thin": [
+    [
+     18410.0,
+     [
+      163.0,
+      150.0,
+      31.0
+     ],
+     [
+      0.0,
+      0.0,
+      18.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "torso_cover_back",
+   "count": 1,
+   "g_print": 64.6,
+   "g_sup": 1.1,
+   "hours": 3.0,
+   "thin": [
+    [
+     176.0,
+     [
+      70.0,
+      128.0,
+      1.0
+     ],
+     [
+      -7.0,
+      0.0,
+      98.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "torso_cover_front",
+   "count": 1,
+   "g_print": 66.3,
+   "g_sup": 1.1,
+   "hours": 3.06,
+   "thin": [
+    [
+     176.0,
+     [
+      70.0,
+      128.0,
+      1.0
+     ],
+     [
+      8.0,
+      0.0,
+      98.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "torso_frame",
+   "count": 1,
+   "g_print": 192.4,
+   "g_sup": 1.1,
+   "hours": 7.83,
+   "thin": []
+  },
+  {
+   "part": "arm_L_elbow_bracket_in",
+   "count": 1,
+   "g_print": 13.4,
+   "g_sup": 0.0,
+   "hours": 0.53,
+   "thin": []
+  },
+  {
+   "part": "arm_L_elbow_bracket_out",
+   "count": 1,
+   "g_print": 13.6,
+   "g_sup": 0.0,
+   "hours": 0.54,
+   "thin": []
+  },
+  {
+   "part": "arm_L_hand_frame",
+   "count": 1,
+   "g_print": 31.7,
+   "g_sup": 5.0,
+   "hours": 1.71,
+   "thin": []
+  },
+  {
+   "part": "arm_L_horn_adapter",
+   "count": 1,
+   "g_print": 3.3,
+   "g_sup": 0.0,
+   "hours": 0.16,
+   "thin": []
+  },
+  {
+   "part": "arm_L_upper_frame",
+   "count": 1,
+   "g_print": 61.1,
+   "g_sup": 15.1,
+   "hours": 3.09,
+   "thin": []
+  },
+  {
+   "part": "arm_R_elbow_bracket_in",
+   "count": 1,
+   "g_print": 13.4,
+   "g_sup": 0.0,
+   "hours": 0.53,
+   "thin": []
+  },
+  {
+   "part": "arm_R_elbow_bracket_out",
+   "count": 1,
+   "g_print": 13.6,
+   "g_sup": 0.0,
+   "hours": 0.54,
+   "thin": []
+  },
+  {
+   "part": "arm_R_hand_frame",
+   "count": 1,
+   "g_print": 31.7,
+   "g_sup": 5.0,
+   "hours": 1.71,
+   "thin": []
+  },
+  {
+   "part": "arm_R_horn_adapter",
+   "count": 1,
+   "g_print": 3.3,
+   "g_sup": 0.0,
+   "hours": 0.16,
+   "thin": []
+  },
+  {
+   "part": "arm_R_upper_frame",
+   "count": 1,
+   "g_print": 61.1,
+   "g_sup": 15.1,
+   "hours": 3.09,
+   "thin": []
+  }
+ ],
+ "v24": [
+  {
+   "part": "foot_L",
+   "count": 1,
+   "g_print": 63.8,
+   "g_sup": 0.0,
+   "hours": 2.57,
+   "thin": []
+  },
+  {
+   "part": "foot_R",
+   "count": 1,
+   "g_print": 63.9,
+   "g_sup": 0.0,
+   "hours": 2.57,
+   "thin": []
+  },
+  {
+   "part": "leg_ankle",
+   "count": 2,
+   "g_print": 27.1,
+   "g_sup": 0.0,
+   "hours": 1.47,
+   "thin": []
+  },
+  {
+   "part": "leg_link",
+   "count": 4,
+   "g_print": 39.3,
+   "g_sup": 0.0,
+   "hours": 2.09,
+   "thin": []
+  },
+  {
+   "part": "leg_roll",
+   "count": 2,
+   "g_print": 31.2,
+   "g_sup": 0.0,
+   "hours": 1.35,
+   "thin": []
+  },
+  {
+   "part": "leg_yaw",
+   "count": 2,
+   "g_print": 21.5,
+   "g_sup": 0.0,
+   "hours": 1.18,
+   "thin": []
+  },
+  {
+   "part": "back_panel",
+   "count": 1,
+   "g_print": 17.7,
+   "g_sup": 0.0,
+   "hours": 0.82,
+   "thin": []
+  },
+  {
+   "part": "chest",
+   "count": 1,
+   "g_print": 129.6,
+   "g_sup": 0.0,
+   "hours": 5.24,
+   "thin": [
+    [
+     94.0,
+     [
+      2.5,
+      5.0,
+      60.5
+     ],
+     [
+      -78.0,
+      43.0,
+      41.0
+     ]
+    ],
+    [
+     94.0,
+     [
+      2.5,
+      5.0,
+      60.5
+     ],
+     [
+      -78.0,
+      -42.0,
+      41.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "deck",
+   "count": 1,
+   "g_print": 69.2,
+   "g_sup": 0.0,
+   "hours": 2.76,
+   "thin": []
+  },
+  {
+   "part": "hatch",
+   "count": 1,
+   "g_print": 6.6,
+   "g_sup": 0.0,
+   "hours": 0.39,
+   "thin": []
+  },
+  {
+   "part": "pelvis",
+   "count": 1,
+   "g_print": 233.3,
+   "g_sup": 0.0,
+   "hours": 8.97,
+   "thin": [
+    [
+     25.0,
+     [
+      9.0,
+      29.0,
+      1.0
+     ],
+     [
+      -2.0,
+      36.0,
+      12.0
+     ]
+    ],
+    [
+     25.0,
+     [
+      9.0,
+      29.0,
+      1.0
+     ],
+     [
+      -2.0,
+      -36.0,
+      12.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "tray",
+   "count": 1,
+   "g_print": 45.6,
+   "g_sup": 0.0,
+   "hours": 1.75,
+   "thin": []
+  },
+  {
+   "part": "ear",
+   "count": 2,
+   "g_print": 19.8,
+   "g_sup": 0.0,
+   "hours": 0.87,
+   "thin": []
+  },
+  {
+   "part": "face_back",
+   "count": 1,
+   "g_print": 22.9,
+   "g_sup": 0.0,
+   "hours": 0.91,
+   "thin": [
+    [
+     26.0,
+     [
+      12.0,
+      12.0,
+      1.0
+     ],
+     [
+      38.0,
+      -11.0,
+      2.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "face",
+   "count": 1,
+   "g_print": 46.5,
+   "g_sup": 0.0,
+   "hours": 1.75,
+   "thin": []
+  },
+  {
+   "part": "head_shell",
+   "count": 1,
+   "g_print": 308.6,
+   "g_sup": 0.0,
+   "hours": 12.27,
+   "thin": [
+    [
+     395.0,
+     [
+      171.0,
+      171.0,
+      1.0
+     ],
+     [
+      -2.0,
+      -2.0,
+      133.0
+     ]
+    ]
+   ]
+  },
+  {
+   "part": "arm_fore",
+   "count": 2,
+   "g_print": 41.3,
+   "g_sup": 0.0,
+   "hours": 1.7,
+   "thin": []
+  },
+  {
+   "part": "arm_upper",
+   "count": 2,
+   "g_print": 42.3,
+   "g_sup": 0.0,
+   "hours": 1.78,
+   "thin": []
+  }
+ ],
+ "layer_sections": [
+  {
+   "part": "R_ankle_bracket",
+   "h": 85.5,
+   "z": 74.0,
+   "area": 164.0,
+   "Z": 809.0,
+   "MPa": 1.73
+  },
+  {
+   "part": "R_hip_roll_bracket",
+   "h": 89.1,
+   "z": 78.0,
+   "area": 139.0,
+   "Z": 1057.0,
+   "MPa": 1.32
+  },
+  {
+   "part": "R_hip_yaw_bracket",
+   "h": 68.0,
+   "z": 56.0,
+   "area": 372.0,
+   "Z": 1212.0,
+   "MPa": 1.15
+  },
+  {
+   "part": "R_shank_frame",
+   "h": 112.0,
+   "z": 100.0,
+   "area": 149.0,
+   "Z": 1060.0,
+   "MPa": 1.32
+  },
+  {
+   "part": "R_thigh_frame",
+   "h": 118.0,
+   "z": 90.0,
+   "area": 215.0,
+   "Z": 935.0,
+   "MPa": 1.5
+  },
+  {
+   "part": "arm_R_hand_frame",
+   "h": 60.0,
+   "z": 34.0,
+   "area": 286.0,
+   "Z": 3175.0,
+   "MPa": 0.44
+  },
+  {
+   "part": "arm_R_upper_frame",
+   "h": 43.4,
+   "z": 14.0,
+   "area": 911.0,
+   "Z": 11726.0,
+   "MPa": 0.12
+  },
+  {
+   "part": "leg_ankle_x2",
+   "h": 82.0,
+   "z": 34.0,
+   "area": 239.0,
+   "Z": 916.0,
+   "MPa": 1.53
+  },
+  {
+   "part": "leg_link_x4",
+   "h": 113.0,
+   "z": 100.0,
+   "area": 172.0,
+   "Z": 996.0,
+   "MPa": 1.41
+  },
+  {
+   "part": "leg_roll_x2",
+   "h": 34.0,
+   "z": 16.0,
+   "area": 723.0,
+   "Z": 8967.0,
+   "MPa": 0.16
+  },
+  {
+   "part": "leg_yaw_x2",
+   "h": 67.5,
+   "z": 46.0,
+   "area": 116.0,
+   "Z": 1192.0,
+   "MPa": 1.17
+  },
+  {
+   "part": "arm_fore_x2",
+   "h": 28.0,
+   "z": 14.0,
+   "area": 1719.0,
+   "Z": 21281.0,
+   "MPa": 0.07
+  },
+  {
+   "part": "arm_upper_x2",
+   "h": 35.6,
+   "z": 18.0,
+   "area": 632.0,
+   "Z": 8105.0,
+   "MPa": 0.17
+  }
+ ]
+}

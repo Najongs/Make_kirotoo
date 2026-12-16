@@ -187,12 +187,13 @@
               <geom name="R_shank_low" type="box" pos="0 0 -0.08415" size="0.0188 0.017 0.02215" class="rl_RS" />
               <body name="R_ankle_link" pos="0 0 -0.095">
                 <joint name="R_ankle_pitch" pos="0 0 0" axis="0 1 0" range="-1.308997 0.523599" damping="0.2345" armature="0.0241" />
-                <inertial mass="0.09790805" pos="-0.04313751 -0.0001906629 0.0109013" fullinertia="3.488443e-05 5.902386e-05 5.532688e-05 8.052668e-07 8.704727e-06 -2.034993e-07" />
+                <inertial mass="0.09935023" pos="-0.04284923 -0.0001878952 0.01099286" fullinertia="3.562543e-05 5.977532e-05 5.670524e-05 7.998852e-07 8.528142e-06 -2.052086e-07" />
                 <geom class="visual" mesh="vis_R_ankle_link_c333d52" material="c333d52" />
                 <geom class="visual" mesh="vis_R_ankle_link_c737580" material="c737580" />
                 <geom class="visual" mesh="vis_R_ankle_link_c1f1f21" material="c1f1f21" />
                 <geom name="R_ankle_low" type="box" pos="-0.0275 0 0" size="0.0405 0.0245 0.014" class="rl_RF" />
-                <geom name="R_ankle_back" type="box" pos="-0.051 0 0.0273" size="0.017 0.0188 0.0133" class="rl_RF" />
+                <geom name="R_ankle_mid" type="box" pos="-0.039 0 0.0165" size="0.029 0.0245 0.0025" class="rl_RF" />
+                <geom name="R_ankle_back" type="box" pos="-0.051 0 0.0298" size="0.017 0.0188 0.0108" class="rl_RF" />
                 <body name="R_foot" pos="0 0 0">
                   <joint name="R_ankle_roll" pos="0 0 0" axis="1 0 0" range="-0.349066 0.349066" damping="0.2345" armature="0.0241" />
                   <inertial mass="0.07479335" pos="-0.01584183 -0.01198045 -0.02230559" fullinertia="3.260027e-05 0.0001194004 0.0001381724 6.407121e-06 1.143678e-05 -4.023865e-06" />
@@ -247,12 +248,13 @@
               <geom name="L_shank_low" type="box" pos="0 0 -0.08415" size="0.0188 0.017 0.02215" class="rl_LS" />
               <body name="L_ankle_link" pos="0 0 -0.095">
                 <joint name="L_ankle_pitch" pos="0 0 0" axis="0 1 0" range="-1.308997 0.523599" damping="0.2345" armature="0.0241" />
-                <inertial mass="0.09790805" pos="-0.04313751 0.0001906629 0.0109013" fullinertia="3.488443e-05 5.902386e-05 5.532688e-05 -8.052668e-07 8.704727e-06 2.034993e-07" />
+                <inertial mass="0.09935023" pos="-0.04284923 0.0001878952 0.01099286" fullinertia="3.562543e-05 5.977532e-05 5.670524e-05 -7.998852e-07 8.528142e-06 2.052086e-07" />
                 <geom class="visual" mesh="vis_L_ankle_link_c333d52" material="c333d52" />
                 <geom class="visual" mesh="vis_L_ankle_link_c737580" material="c737580" />
                 <geom class="visual" mesh="vis_L_ankle_link_c1f1f21" material="c1f1f21" />
                 <geom name="L_ankle_low" type="box" pos="-0.0275 0 0" size="0.0405 0.0245 0.014" class="rl_LF" />
-                <geom name="L_ankle_back" type="box" pos="-0.051 0 0.0273" size="0.017 0.0188 0.0133" class="rl_LF" />
+                <geom name="L_ankle_mid" type="box" pos="-0.039 0 0.0165" size="0.029 0.0245 0.0025" class="rl_LF" />
+                <geom name="L_ankle_back" type="box" pos="-0.051 0 0.0298" size="0.017 0.0188 0.0108" class="rl_LF" />
                 <body name="L_foot" pos="0 0 0">
                   <joint name="L_ankle_roll" pos="0 0 0" axis="1 0 0" range="-0.349066 0.349066" damping="0.2345" armature="0.0241" />
                   <inertial mass="0.07475258" pos="-0.01585428 0.01188753 -0.02230781" fullinertia="3.252786e-05 0.0001192924 0.00013802 -6.367476e-06 1.141948e-05 4.014801e-06" />

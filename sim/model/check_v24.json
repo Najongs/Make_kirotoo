@@ -141,7 +141,7 @@
    "tilt_deg": 2.7,
    "max_torque": 0.676,
    "ncon": 30,
-   "speed": 0.0789
+   "speed": 0.079
   }
  },
  "kitoru_v24_rl.xml": {

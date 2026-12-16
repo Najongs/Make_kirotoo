@@ -282,7 +282,7 @@
               <geom class="col_leg" name="col_servo_R_ankle_pitch" mesh="col_servo_R_ankle_pitch"/>
               <body name="R_ankle_link" pos="0 0 -0.095">
                 <joint name="R_ankle_pitch" pos="0 0 0" axis="0 1 0" range="-1.308997 0.523599" damping="0.2345" armature="0.0241"/>
-                <inertial mass="0.09790805" pos="-0.04313751 -0.0001906629 0.0109013" fullinertia="3.488443e-05 5.902386e-05 5.532688e-05 8.052668e-07 8.704727e-06 -2.034993e-07"/>
+                <inertial mass="0.09935023" pos="-0.04284923 -0.0001878952 0.01099286" fullinertia="3.562543e-05 5.977532e-05 5.670524e-05 7.998852e-07 8.528142e-06 -2.052086e-07"/>
                 <geom class="visual" mesh="vis_R_ankle_link_c333d52" material="c333d52"/>
                 <geom class="visual" mesh="vis_R_ankle_link_c737580" material="c737580"/>
                 <geom class="visual" mesh="vis_R_ankle_link_c1f1f21" material="c1f1f21"/>
@@ -352,7 +352,7 @@
               <geom class="col_leg" name="col_servo_L_ankle_pitch" mesh="col_servo_L_ankle_pitch"/>
               <body name="L_ankle_link" pos="0 0 -0.095">
                 <joint name="L_ankle_pitch" pos="0 0 0" axis="0 1 0" range="-1.308997 0.523599" damping="0.2345" armature="0.0241"/>
-                <inertial mass="0.09790805" pos="-0.04313751 0.0001906629 0.0109013" fullinertia="3.488443e-05 5.902386e-05 5.532688e-05 -8.052668e-07 8.704727e-06 2.034993e-07"/>
+                <inertial mass="0.09935023" pos="-0.04284923 0.0001878952 0.01099286" fullinertia="3.562543e-05 5.977532e-05 5.670524e-05 -7.998852e-07 8.528142e-06 2.052086e-07"/>
                 <geom class="visual" mesh="vis_L_ankle_link_c333d52" material="c333d52"/>
                 <geom class="visual" mesh="vis_L_ankle_link_c737580" material="c737580"/>
                 <geom class="visual" mesh="vis_L_ankle_link_c1f1f21" material="c1f1f21"/>

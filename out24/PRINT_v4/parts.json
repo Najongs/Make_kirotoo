@@ -1,0 +1,306 @@
+[
+ {
+  "group": "1_다리",
+  "part": "leg_yaw",
+  "count": 2,
+  "size": [
+   37.5,
+   33.0,
+   67.5
+  ],
+  "z0": 0.0,
+  "cm3": 22.62,
+  "step_cm3": 22.63,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 378.0
+ },
+ {
+  "group": "1_다리",
+  "part": "leg_roll",
+  "count": 2,
+  "size": [
+   100.5,
+   49.0,
+   34.0
+  ],
+  "z0": 0.0,
+  "cm3": 33.71,
+  "step_cm3": 33.71,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 1065.0
+ },
+ {
+  "group": "1_다리",
+  "part": "leg_link",
+  "count": 4,
+  "size": [
+   55.0,
+   37.5,
+   113.0
+  ],
+  "z0": 0.0,
+  "cm3": 45.9,
+  "step_cm3": 45.9,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 279.0
+ },
+ {
+  "group": "1_다리",
+  "part": "leg_ankle",
+  "count": 2,
+  "size": [
+   54.6,
+   49.0,
+   82.0
+  ],
+  "z0": 0.0,
+  "cm3": 27.55,
+  "step_cm3": 27.55,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 409.0
+ },
+ {
+  "group": "1_다리",
+  "part": "foot_R",
+  "count": 1,
+  "size": [
+   135.5,
+   70.2,
+   33.5
+  ],
+  "z0": -0.0,
+  "cm3": 51.6,
+  "step_cm3": 51.6,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 8611.0
+ },
+ {
+  "group": "1_다리",
+  "part": "foot_L",
+  "count": 1,
+  "size": [
+   135.5,
+   70.2,
+   33.5
+  ],
+  "z0": -0.0,
+  "cm3": 51.6,
+  "step_cm3": 51.6,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 8611.0
+ },
+ {
+  "group": "2_몸통",
+  "part": "pelvis",
+  "count": 1,
+  "size": [
+   163.0,
+   150.0,
+   46.5
+  ],
+  "z0": 0.0,
+  "cm3": 208.01,
+  "step_cm3": 208.03,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 14970.0
+ },
+ {
+  "group": "2_몸통",
+  "part": "hatch",
+  "count": 1,
+  "size": [
+   99.7,
+   5.4,
+   26.0
+  ],
+  "z0": -0.0,
+  "cm3": 5.57,
+  "step_cm3": 5.57,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 216.0
+ },
+ {
+  "group": "2_몸통",
+  "part": "tray",
+  "count": 1,
+  "size": [
+   134.4,
+   125.3,
+   9.0
+  ],
+  "z0": 0.0,
+  "cm3": 43.19,
+  "step_cm3": 43.18,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 10304.0
+ },
+ {
+  "group": "2_몸통",
+  "part": "chest",
+  "count": 1,
+  "size": [
+   163.0,
+   150.0,
+   72.0
+  ],
+  "z0": 0.0,
+  "cm3": 116.73,
+  "step_cm3": 116.76,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 2277.0
+ },
+ {
+  "group": "2_몸통",
+  "part": "back_panel",
+  "count": 1,
+  "size": [
+   83.2,
+   62.6,
+   29.6
+  ],
+  "z0": 0.0,
+  "cm3": 19.17,
+  "step_cm3": 19.17,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 4777.0
+ },
+ {
+  "group": "2_몸통",
+  "part": "deck",
+  "count": 1,
+  "size": [
+   164.0,
+   155.0,
+   31.2
+  ],
+  "z0": 0.0,
+  "cm3": 69.93,
+  "step_cm3": 69.93,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 12988.0
+ },
+ {
+  "group": "3_머리",
+  "part": "head_shell",
+  "count": 1,
+  "size": [
+   207.7,
+   207.7,
+   134.0
+  ],
+  "z0": 0.0,
+  "cm3": 270.76,
+  "step_cm3": 271.16,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 22095.0
+ },
+ {
+  "group": "3_머리",
+  "part": "face",
+  "count": 1,
+  "size": [
+   161.0,
+   131.0,
+   3.0
+  ],
+  "z0": 0.0,
+  "cm3": 52.29,
+  "step_cm3": 52.31,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 17431.0
+ },
+ {
+  "group": "3_머리",
+  "part": "face_back",
+  "count": 1,
+  "size": [
+   106.0,
+   72.0,
+   10.4
+  ],
+  "z0": 0.0,
+  "cm3": 20.91,
+  "step_cm3": 20.91,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 7294.0
+ },
+ {
+  "group": "3_머리",
+  "part": "ear",
+  "count": 2,
+  "size": [
+   93.2,
+   60.0,
+   22.5
+  ],
+  "z0": 0.0,
+  "cm3": 18.57,
+  "step_cm3": 18.58,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 2996.0
+ },
+ {
+  "group": "4_팔",
+  "part": "arm_upper",
+  "count": 2,
+  "size": [
+   130.0,
+   37.5,
+   35.6
+  ],
+  "z0": -0.0,
+  "cm3": 44.19,
+  "step_cm3": 44.19,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 2895.0
+ },
+ {
+  "group": "4_팔",
+  "part": "arm_fore",
+  "count": 2,
+  "size": [
+   124.0,
+   49.0,
+   28.0
+  ],
+  "z0": 0.0,
+  "cm3": 51.26,
+  "step_cm3": 51.26,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 1821.0
+ },
+ {
+  "group": "5_베어링_대신_부시",
+  "part": "bushing_6805",
+  "count": 2,
+  "size": [
+   36.8,
+   36.8,
+   7.0
+  ],
+  "z0": 0.0,
+  "cm3": 3.95,
+  "step_cm3": 3.95,
+  "tight": true,
+  "bodies": 1,
+  "contact_mm2": 564.0
+ }
+]
