@@ -1,0 +1,402 @@
+{
+ "무릎, 고관절 0": {
+  "v23": {
+   "deg": 116.5,
+   "hit": [
+    [
+     "vis_R_thigh_c333d52",
+     "vis_R_shank_c333d52"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 117.5,
+   "hit": [
+    [
+     "vis_R_hip_roll_link_c333d52",
+     "vis_R_ankle_link_c333d52"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "무릎, 고관절 −110": {
+  "v23": {
+   "deg": 111.75,
+   "hit": [
+    [
+     "vis_R_hip_roll_link_c333d52",
+     "vis_R_ankle_link_c383840"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 112.0,
+   "hit": [
+    [
+     "vis_R_hip_roll_link_c333d52",
+     "vis_R_ankle_link_c333d52"
+    ],
+    [
+     "vis_R_hip_roll_link_c333d52",
+     "vis_R_ankle_link_c1f1f21"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "무릎, 고관절 −60": {
+  "v23": {
+   "deg": 109.0,
+   "hit": [
+    [
+     "vis_R_hip_roll_link_c383840",
+     "vis_R_ankle_link_c383840"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 108.5,
+   "hit": [
+    [
+     "vis_R_hip_roll_link_c1f1f21",
+     "vis_R_ankle_link_c333d52"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "무릎, 고관절 +30": {
+  "v23": {
+   "deg": 109.5,
+   "hit": [
+    [
+     "vis_torso_c0d3061",
+     "vis_R_foot_c0d3061"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 115.75,
+   "hit": [
+    [
+     "vis_R_hip_roll_link_c333d52",
+     "vis_R_ankle_link_c333d52"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "무릎, 고관절 +60": {
+  "v23": {
+   "deg": 73.75,
+   "hit": [
+    [
+     "vis_torso_c0d3061",
+     "vis_R_ankle_link_c333d52"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 78.5,
+   "hit": [
+    [
+     "vis_torso_c0d3061",
+     "vis_R_foot_c0d3061"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "어깨 −, 팔꿈치 −90": {
+  "v23": {
+   "deg": -103.0,
+   "hit": [
+    [
+     "vis_R_forearm_cf7f7f7",
+     "vis_head_c00adf0"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": -106.5,
+   "hit": [
+    [
+     "vis_head_c00adf0",
+     "vis_R_forearm_cf7f7f7"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "어깨 +, 팔꿈치 −90": {
+  "v23": {
+   "deg": 133.0,
+   "hit": [
+    [
+     "vis_R_arm_c00adf0",
+     "vis_head_c00adf0"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 135.25,
+   "hit": [
+    [
+     "vis_head_c00adf0",
+     "vis_R_arm_c00adf0"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "어깨 −, 팔꿈치 +90": {
+  "v23": {
+   "deg": -139.0,
+   "hit": [
+    [
+     "vis_R_arm_c00adf0",
+     "vis_head_c00adf0"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": -139.25,
+   "hit": [
+    [
+     "vis_head_c00adf0",
+     "vis_R_arm_c00adf0"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "어깨 +, 팔꿈치 +90": {
+  "v23": {
+   "deg": 101.25,
+   "hit": [
+    [
+     "vis_R_forearm_cf7f7f7",
+     "vis_head_c00adf0"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 103.0,
+   "hit": [
+    [
+     "vis_head_c00adf0",
+     "vis_R_forearm_cf7f7f7"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "고관절 롤 바깥": {
+  "v23": {
+   "deg": -8.75,
+   "hit": [
+    [
+     "vis_R_thigh_c333d52",
+     "vis_R_forearm_cf7f7f7"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": -13.75,
+   "hit": [
+    [
+     "vis_R_thigh_cf7f7f7",
+     "vis_R_forearm_cf7f7f7"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "고관절 롤 안": {
+  "v23": {
+   "deg": 4.0,
+   "hit": [
+    [
+     "vis_R_ankle_link_c333d52",
+     "vis_L_ankle_link_c333d52"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 5.0,
+   "hit": [
+    [
+     "vis_R_ankle_link_c333d52",
+     "vis_L_ankle_link_c333d52"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "팔꿈치 +": {
+  "v23": {
+   "deg": 143.0,
+   "hit": [
+    [
+     "vis_R_arm_c00adf0",
+     "vis_R_forearm_cf7f7f7"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 136.75,
+   "hit": [
+    [
+     "vis_R_arm_c00adf0",
+     "vis_R_forearm_cf7f7f7"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "어깨 −": {
+  "v23": {
+   "deg": -139.0,
+   "hit": [
+    [
+     "vis_R_arm_c00adf0",
+     "vis_head_c00adf0"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": -139.25,
+   "hit": [
+    [
+     "vis_head_c00adf0",
+     "vis_R_arm_c00adf0"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "어깨 +": {
+  "v23": {
+   "deg": 133.0,
+   "hit": [
+    [
+     "vis_R_arm_c00adf0",
+     "vis_head_c00adf0"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 135.25,
+   "hit": [
+    [
+     "vis_head_c00adf0",
+     "vis_R_arm_c00adf0"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "요 −": {
+  "v23": {
+   "deg": -16.25,
+   "hit": [
+    [
+     "vis_R_ankle_link_c333d52",
+     "vis_L_ankle_link_c333d52"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": -33.5,
+   "hit": [
+    [
+     "vis_R_ankle_link_c333d52",
+     "vis_L_ankle_link_c333d52"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "요 +": {
+  "v23": {
+   "deg": 52.25,
+   "hit": [
+    [
+     "vis_R_foot_c0d3061",
+     "vis_L_foot_c0d3061"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 52.5,
+   "hit": [
+    [
+     "vis_R_foot_c0d3061",
+     "vis_L_foot_c0d3061"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "끄덕임 −": {
+  "v23": {
+   "deg": -0.25,
+   "hit": [
+    [
+     "vis_torso_cf28c26",
+     "vis_nod_crank_cc7ccd4"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": -27.25,
+   "hit": [
+    [
+     "vis_torso_cf7f7f7",
+     "vis_head_c00adf0"
+    ]
+   ],
+   "already": []
+  }
+ },
+ "끄덕임 +": {
+  "v23": {
+   "deg": 0.25,
+   "hit": [
+    [
+     "vis_torso_cf28c26",
+     "vis_nod_crank_cc7ccd4"
+    ]
+   ],
+   "already": []
+  },
+  "v24": {
+   "deg": 35.75,
+   "hit": [
+    [
+     "vis_torso_cf7f7f7",
+     "vis_head_c00adf0"
+    ]
+   ],
+   "already": []
+  }
+ }
+}
