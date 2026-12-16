@@ -1,40 +1,36 @@
-# 인수인계 — Make_kirotoo (2026-12-09 22:3x KST)
+# 인수인계 — Make_kirotoo (2026-12-16 KST)
 
 ## 1. 하던 일
-소유자 12-09 「이번에 새로 나온 V3에 맞게 도면 및 설계 조립도 다시 만들어줘」 → 끝(ceb684a).
-- A3 조립도 네 장 `out20/assembly_drawing/kiro_v3_assembly.pdf`(+ 장별 PNG). 코드 `code_v17/assembly_drawing_v3.py`(v21 스크립트를 복사해 v3 값으로).
-- 3D 설계 조립 `out20/kiro_v3_assembly.stp`(모든 관절 0°, 서보 17개 공식 XL430 STEP). 코드 `code_v17/assembly_step_v3.py`.
-- 바뀐 값: 요 서보 M2.5×10 ×4 한쪽, 나사 합계 M2.5×8 118 · ×10 42, 범위 표(요 안쪽 14.9° · 발목 피치 −83.2°, 소프트 −81.7° · 발목 롤 −28°), 구멍 Ø3.2, 55개(부시 3 포함), 키 633 mm, 이름 키로. 다리 축 좌표는 `build20.HIP_HALF_MM`(36)에서 읽음.
-- 부품별 그림(STL 옆 PNG · 모아보기)은 12-06 · 12-07 에 이미 v3 로 그려져 있었습니다(시각 확인).
+소유자 12-16 「전체 모델링 개선 디자인 수정 버전으로 조립과 출력에 좀 더 원할하게 하면서 단순화」 → v24 · PRINT_v4 끝.
+- 견준 표 `out24/COMPARE_v3_v24.md`, 뽑을 파일 `out24/PRINT_v4/`, 조립도 `out24/assembly_drawing/`.
 
 ## 2. 다음 한 걸음
-- 비서에게서 다음 단기 목표를 받습니다.
-- 소유자가 치수 넣은 부품 도면을 원하면 그때 만듭니다(지금은 없음 — 보고에 적음).
-- 소유자가 v3 발판을 끼웠다고 하면 `robot/config/joints_v20.yaml` 발목 피치 소프트 두 줄을 −81.7° 로(그 줄 주석).
+- 소유자가 v3 를 마저 조립할지 v4 로 새로 뽑을지 정합니다(현황판 열린 결정 4).
+- v4 로 가면 kitoru-rl(DGX_2)에서 `sim/model/kitoru_v24_rl.xml` 로 다시 학습하고, `robot/config/joints_v20.yaml` 을 v24 값으로 새로 만듭니다.
 
 ## 3. 도는 것
 없음.
 
 ## 4. 감시와 기다림
-없음. 조립도는 인쇄 문서라 사이트 그림(`project_media_put`)으로 올리지 않았습니다(A3 7 pt 글씨가 1600 픽셀 기준을 못 맞춤).
+없음. 관제실 등록이 없어 보고는 비서 세션으로 보냈습니다.
 
 ## 5. 소유자 말
-- 12-09 「V3에 맞게 도면 및 설계 조립도 다시」 → 현황판 할 일 11 ✓.
+- 12-16 「변경되어도 되니까 하라고 해」 → 부품 나눔과 모양을 바꿨습니다.
 
 ## 6. 열린 것
-- 현황판 「열린 결정」 셋(키 55 대 63 cm · 논문 방향 · 첫 실물 측정) 그대로.
+- 현황판 「열린 결정」 넷.
 
 ## 7. 건드리면 안 되는 것
-- 조립도는 `assembly_drawing_v3.py` 로. `kitoru_v21_*` 는 v2 판(옛것)으로 남겨 둠.
-- `build20.py __main__`(model.json · build20_log.json 덮음)과 전체 `export_parts.py build20`(몸통 · 머리 공차 되돌림)은 돌리지 않습니다.
-- `robot/config/joints_v20.yaml` 은 소유자 조립 확인 전에는 바꾸지 않습니다.
+- `out20/PRINT_v3/` 와 v23 파일(소유자 출력 중), `robot/config/joints_v20.yaml`.
+- `build20.py __main__` 과 전체 `export_parts.py build20` 은 돌리지 않습니다.
 
 ## 8. 글에 없는 것
-- 다시 그릴 때 `ASM_CACHE=<임시 폴더>` 를 주면 모델(빌드 약 90 초)과 렌더를 재사용합니다. 모델 피클은 빌드 코드 커밋이 바뀌면 다시 빌드됩니다.
-- 그리기 로그는 버퍼에 쌓여 끝날 때 한 번에 나옵니다(PNG 는 장마다 먼저 저장됨).
+- `code_v24/` 는 `/raid/kiro-ai/kiro_v24/venv/bin/python` 으로 `code_v24` 안에서 돌립니다(build123d · manifold3d · python-fcl · mujoco). 서보 STEP 은 원 체크아웃의 `references/` 를 읽으니 새 작업 폴더에서는 링크가 필요합니다.
+- 형상을 고친 뒤 차례: `check.py` → `order.py` → `support.py` → `export_print.py --asm` → `strength_time.py` → `steps_render.py` → `assembly_drawing_v24.py` → `compare_figs.py` → `print_readme.py`, 시뮬은 `sim/export_mjcf_v24.py` · `export_mjcf_v24_rl.py` · `check_v24.py`.
+- 서 있기 검사는 위치 게인 20 에서입니다. 6.4 로는 v23 도 v24 도 약 1.2초에 넘어집니다.
 
 ## 9. 읽을 곳
 1. `STATUS.md`
-2. `out20/PRINT_v3/README.md` 맨 위 절
-3. `README.md` 「조립도」 절
-4. `docs/QUALITY_PAPER_20261209.md`(열린 결정 추천)
+2. `out24/COMPARE_v3_v24.md`
+3. `out24/PRINT_v4/README.md`
+4. `out24/DESIGN_v24.md`
