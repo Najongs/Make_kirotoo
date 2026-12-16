@@ -1,0 +1,913 @@
+[
+ {
+  "part": "R_ankle_bracket",
+  "need": 26.5,
+  "support": true,
+  "worst": [
+   [
+    63.5,
+    16.2
+   ],
+   [
+    0.5,
+    2.8
+   ],
+   [
+    11.0,
+    2.5
+   ],
+   [
+    11.0,
+    2.5
+   ]
+  ],
+  "size": [
+   54.0,
+   43.8,
+   85.5
+  ],
+  "cm3": 33.38,
+  "tight": true
+ },
+ {
+  "part": "R_foot_sole",
+  "need": 24.0,
+  "support": true,
+  "worst": [
+   [
+    6.0,
+    24.0
+   ]
+  ],
+  "size": [
+   134.0,
+   70.0,
+   41.0
+  ],
+  "cm3": 67.3,
+  "tight": true
+ },
+ {
+  "part": "R_hip_roll_bracket",
+  "need": 1018.5,
+  "support": true,
+  "worst": [
+   [
+    36.5,
+    1018.5
+   ]
+  ],
+  "size": [
+   48.6,
+   35.0,
+   89.1
+  ],
+  "cm3": 30.15,
+  "tight": true
+ },
+ {
+  "part": "R_hip_yaw_bracket",
+  "need": 1000.5,
+  "support": true,
+  "worst": [
+   [
+    44.0,
+    1000.5
+   ]
+  ],
+  "size": [
+   38.0,
+   37.0,
+   68.0
+  ],
+  "cm3": 22.65,
+  "tight": true
+ },
+ {
+  "part": "R_shank_frame",
+  "need": 1.0,
+  "support": false,
+  "worst": [
+   [
+    26.0,
+    1.0
+   ]
+  ],
+  "size": [
+   45.1,
+   49.4,
+   112.0
+  ],
+  "cm3": 43.19,
+  "tight": true
+ },
+ {
+  "part": "R_shank_shell",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   43.5,
+   57.5,
+   80.0
+  ],
+  "cm3": 15.23,
+  "tight": true
+ },
+ {
+  "part": "R_thigh_frame",
+  "need": 14.0,
+  "support": true,
+  "worst": [
+   [
+    1.0,
+    12.0
+   ],
+   [
+    79.0,
+    1.0
+   ],
+   [
+    88.0,
+    1.0
+   ]
+  ],
+  "size": [
+   44.1,
+   49.4,
+   118.0
+  ],
+  "cm3": 36.89,
+  "tight": true
+ },
+ {
+  "part": "R_thigh_shell",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   43.5,
+   54.6,
+   21.5
+  ],
+  "cm3": 5.47,
+  "tight": true
+ },
+ {
+  "part": "L_ankle_bracket",
+  "need": 25.8,
+  "support": true,
+  "worst": [
+   [
+    63.5,
+    16.2
+   ],
+   [
+    11.0,
+    2.5
+   ],
+   [
+    11.0,
+    2.5
+   ],
+   [
+    0.5,
+    2.0
+   ]
+  ],
+  "size": [
+   54.0,
+   43.8,
+   85.5
+  ],
+  "cm3": 33.38,
+  "tight": true
+ },
+ {
+  "part": "L_foot_sole",
+  "need": 24.0,
+  "support": true,
+  "worst": [
+   [
+    6.0,
+    24.0
+   ]
+  ],
+  "size": [
+   134.0,
+   70.0,
+   41.0
+  ],
+  "cm3": 67.3,
+  "tight": true
+ },
+ {
+  "part": "L_hip_roll_bracket",
+  "need": 1018.5,
+  "support": true,
+  "worst": [
+   [
+    36.5,
+    1018.5
+   ]
+  ],
+  "size": [
+   48.6,
+   35.0,
+   89.1
+  ],
+  "cm3": 30.15,
+  "tight": true
+ },
+ {
+  "part": "L_hip_yaw_bracket",
+  "need": 1000.5,
+  "support": true,
+  "worst": [
+   [
+    44.0,
+    1000.5
+   ]
+  ],
+  "size": [
+   38.0,
+   37.0,
+   68.0
+  ],
+  "cm3": 22.65,
+  "tight": true
+ },
+ {
+  "part": "L_shank_frame",
+  "need": 12.0,
+  "support": false,
+  "worst": [
+   [
+    90.0,
+    12.0
+   ]
+  ],
+  "size": [
+   45.1,
+   49.4,
+   112.0
+  ],
+  "cm3": 43.19,
+  "tight": true
+ },
+ {
+  "part": "L_shank_shell",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   43.5,
+   57.5,
+   80.0
+  ],
+  "cm3": 15.23,
+  "tight": true
+ },
+ {
+  "part": "L_thigh_frame",
+  "need": 2.0,
+  "support": false,
+  "worst": [
+   [
+    79.0,
+    1.0
+   ],
+   [
+    88.0,
+    1.0
+   ]
+  ],
+  "size": [
+   44.1,
+   49.4,
+   118.0
+  ],
+  "cm3": 36.89,
+  "tight": true
+ },
+ {
+  "part": "L_thigh_shell",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   43.5,
+   54.6,
+   21.5
+  ],
+  "cm3": 5.47,
+  "tight": true
+ },
+ {
+  "part": "antenna_L",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   8.0,
+   60.0,
+   7.2
+  ],
+  "cm3": 2.84,
+  "tight": true
+ },
+ {
+  "part": "antenna_R",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   8.0,
+   60.0,
+   7.2
+  ],
+  "cm3": 2.84,
+  "tight": true
+ },
+ {
+  "part": "camera_clip",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   25.4,
+   16.9,
+   2.6
+  ],
+  "cm3": 0.49,
+  "tight": true
+ },
+ {
+  "part": "crest",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   91.0,
+   54.0,
+   18.0
+  ],
+  "cm3": 17.69,
+  "tight": true
+ },
+ {
+  "part": "ear_L",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   60.0,
+   60.0,
+   22.0
+  ],
+  "cm3": 19.05,
+  "tight": true
+ },
+ {
+  "part": "ear_R",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   60.0,
+   60.0,
+   22.0
+  ],
+  "cm3": 19.05,
+  "tight": true
+ },
+ {
+  "part": "ear_disc_L",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   44.0,
+   44.0,
+   2.7
+  ],
+  "cm3": 2.5,
+  "tight": true
+ },
+ {
+  "part": "ear_disc_R",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   44.0,
+   44.0,
+   2.7
+  ],
+  "cm3": 2.5,
+  "tight": true
+ },
+ {
+  "part": "ear_rocker",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   13.2,
+   18.1,
+   2.5
+  ],
+  "cm3": 0.33,
+  "tight": true
+ },
+ {
+  "part": "ear_rod",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   66.0,
+   41.2,
+   3.0
+  ],
+  "cm3": 1.49,
+  "tight": true
+ },
+ {
+  "part": "electronics_shelf",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   110.0,
+   109.0,
+   4.0
+  ],
+  "cm3": 30.73,
+  "tight": true
+ },
+ {
+  "part": "eye_L",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   22.0,
+   42.0,
+   3.2
+  ],
+  "cm3": 2.07,
+  "tight": true
+ },
+ {
+  "part": "eye_R",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   22.0,
+   42.0,
+   7.2
+  ],
+  "cm3": 2.63,
+  "tight": true
+ },
+ {
+  "part": "face_plate",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   148.8,
+   118.8,
+   12.0
+  ],
+  "cm3": 31.68,
+  "tight": true
+ },
+ {
+  "part": "head_back",
+  "need": 67.0,
+  "support": true,
+  "worst": [
+   [
+    75.0,
+    60.0
+   ],
+   [
+    60.5,
+    3.5
+   ],
+   [
+    60.5,
+    3.5
+   ]
+  ],
+  "size": [
+   200.0,
+   196.0,
+   92.3
+  ],
+  "cm3": 184.66,
+  "tight": true
+ },
+ {
+  "part": "head_front",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   200.0,
+   170.0,
+   57.0
+  ],
+  "cm3": 94.97,
+  "tight": true
+ },
+ {
+  "part": "lid",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   143.0,
+   130.0,
+   8.3
+  ],
+  "cm3": 56.38,
+  "tight": true
+ },
+ {
+  "part": "mouth",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   39.9,
+   12.8,
+   3.2
+  ],
+  "cm3": 0.55,
+  "tight": true
+ },
+ {
+  "part": "neck_yoke",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   35.2,
+   42.7,
+   26.2
+  ],
+  "cm3": 7.07,
+  "tight": true
+ },
+ {
+  "part": "nod_crank",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   25.0,
+   37.5,
+   4.4
+  ],
+  "cm3": 2.02,
+  "tight": true
+ },
+ {
+  "part": "nod_rod",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   45.5,
+   7.0,
+   3.0
+  ],
+  "cm3": 0.87,
+  "tight": true
+ },
+ {
+  "part": "pelvis_hatch",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   110.0,
+   36.0,
+   6.5
+  ],
+  "cm3": 15.44,
+  "tight": true
+ },
+ {
+  "part": "shorts",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   163.0,
+   150.0,
+   32.0
+  ],
+  "cm3": 30.83,
+  "tight": true
+ },
+ {
+  "part": "torso_cover_back",
+  "need": 73.0,
+  "support": true,
+  "worst": [
+   [
+    78.5,
+    36.5
+   ],
+   [
+    78.5,
+    36.5
+   ]
+  ],
+  "size": [
+   81.2,
+   150.0,
+   98.7
+  ],
+  "cm3": 54.91,
+  "tight": true
+ },
+ {
+  "part": "torso_cover_front",
+  "need": 72.0,
+  "support": true,
+  "worst": [
+   [
+    78.5,
+    36.0
+   ],
+   [
+    78.5,
+    36.0
+   ]
+  ],
+  "size": [
+   81.2,
+   150.0,
+   98.7
+  ],
+  "cm3": 58.15,
+  "tight": true
+ },
+ {
+  "part": "torso_frame",
+  "need": 292.5,
+  "support": true,
+  "worst": [
+   [
+    43.0,
+    59.5
+   ],
+   [
+    43.0,
+    59.5
+   ],
+   [
+    10.0,
+    40.0
+   ],
+   [
+    10.0,
+    40.0
+   ]
+  ],
+  "size": [
+   121.4,
+   143.0,
+   109.0
+  ],
+  "cm3": 235.09,
+  "tight": true
+ },
+ {
+  "part": "arm_L_elbow_bracket_in",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   100.0,
+   37.0,
+   5.7
+  ],
+  "cm3": 12.05,
+  "tight": true
+ },
+ {
+  "part": "arm_L_elbow_bracket_out",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   100.0,
+   37.0,
+   5.7
+  ],
+  "cm3": 12.26,
+  "tight": true
+ },
+ {
+  "part": "arm_L_hand_frame",
+  "need": 1252.0,
+  "support": true,
+  "worst": [
+   [
+    21.5,
+    622.0
+   ],
+   [
+    21.5,
+    622.0
+   ],
+   [
+    24.0,
+    4.0
+   ],
+   [
+    24.0,
+    4.0
+   ]
+  ],
+  "size": [
+   37.0,
+   49.4,
+   60.0
+  ],
+  "cm3": 27.99,
+  "tight": true
+ },
+ {
+  "part": "arm_L_horn_adapter",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   25.0,
+   25.0,
+   7.5
+  ],
+  "cm3": 2.64,
+  "tight": true
+ },
+ {
+  "part": "arm_L_upper_frame",
+  "need": 2048.0,
+  "support": true,
+  "worst": [
+   [
+    41.0,
+    1162.5
+   ],
+   [
+    38.0,
+    885.5
+   ]
+  ],
+  "size": [
+   140.3,
+   37.0,
+   43.4
+  ],
+  "cm3": 56.03,
+  "tight": true
+ },
+ {
+  "part": "arm_R_elbow_bracket_in",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   100.0,
+   37.0,
+   5.7
+  ],
+  "cm3": 12.05,
+  "tight": true
+ },
+ {
+  "part": "arm_R_elbow_bracket_out",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   100.0,
+   37.0,
+   5.7
+  ],
+  "cm3": 12.26,
+  "tight": true
+ },
+ {
+  "part": "arm_R_hand_frame",
+  "need": 1254.0,
+  "support": true,
+  "worst": [
+   [
+    21.5,
+    623.0
+   ],
+   [
+    21.5,
+    623.0
+   ],
+   [
+    24.0,
+    4.0
+   ],
+   [
+    24.0,
+    4.0
+   ]
+  ],
+  "size": [
+   37.0,
+   49.4,
+   60.0
+  ],
+  "cm3": 27.99,
+  "tight": true
+ },
+ {
+  "part": "arm_R_horn_adapter",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   25.0,
+   25.0,
+   7.5
+  ],
+  "cm3": 2.64,
+  "tight": true
+ },
+ {
+  "part": "arm_R_upper_frame",
+  "need": 2048.0,
+  "support": true,
+  "worst": [
+   [
+    41.0,
+    1162.5
+   ],
+   [
+    38.0,
+    885.5
+   ]
+  ],
+  "size": [
+   140.3,
+   37.0,
+   43.4
+  ],
+  "cm3": 56.03,
+  "tight": true
+ },
+ {
+  "part": "bushing_6805_hip_yaw",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   36.6,
+   36.6,
+   7.0
+  ],
+  "cm3": 3.98,
+  "tight": true
+ },
+ {
+  "part": "bushing_684_ear",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   8.6,
+   8.6,
+   4.0
+  ],
+  "cm3": 0.17,
+  "tight": true
+ },
+ {
+  "part": "bushing_688_neck",
+  "need": 0.0,
+  "support": false,
+  "worst": [],
+  "size": [
+   15.6,
+   15.6,
+   5.0
+  ],
+  "cm3": 0.68,
+  "tight": true
+ }
+]
