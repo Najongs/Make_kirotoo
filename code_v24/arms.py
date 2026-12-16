@@ -1,5 +1,4 @@
-"""키로 v24 팔 부품 — build123d. 왼팔 세계 좌표(+y 쪽). 오른팔: arm_upper 는 z 축 둘레 180°, arm_fore 는 y 로 −204 옮김.
-arm_upper 는 x 대칭, arm_fore 는 팔 로컬 y' = y − 102 대칭. 치수는 out24/DESIGN_v24.md 3 · 4.2 절."""
+"""키로 v24 팔 부품 — build123d. 왼팔 세계 좌표(+y 쪽). 오른팔: 두 부품 모두 z 축 둘레 180°(x 대칭). 치수는 out24/DESIGN_v24.md 3 · 4.2 절."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import CLR, PLATE_GAP, FORK_IN, FORK_OUT, ServoFrame, box, cut, cyl, fuse, prism
@@ -13,6 +12,7 @@ Y_U1 = YC + FORK_IN - CLR                                  # 120.6: 아래팔 �
 EL_TOP0, EL_TOP1 = Z_EL + 35.25 + CLR, 236.0               # 팔꿈치 서보 위 가로판 231.65 .. 236
 SIDE_TOP = 313.0                                           # 어깨 축(306) 위까지 옆판이 감싸 혼 판이 꺾이지 않게
 HAND_Z0, HAND_Z1 = 86.0, Z_EL - 45.0                       # 손 z 86 .. 151
+HAND_IN = 17.0                                             # 손 안쪽 면 y' −17 (포크 바깥 24.5)
 
 PRINT_UP = {"arm_upper": (0, 1, 0), "arm_fore": (1, 0, 0)}
 
@@ -58,13 +58,16 @@ def arm_fore():
     k = 14.0 * (math.sqrt(2) - 1)
     ol = [(-14.0, HAND_Z1 - 1.0), (14.0, HAND_Z1 - 1.0), (14.0, Z_EL + k)] + _arc(0, Z_EL, 14.0, 45, 135) + [(-14.0, Z_EL + k)]
     forks = [prism(ol, "y", YC + s * FORK_IN, YC + s * FORK_OUT) for s in (1, -1)]
-    hand = prism(_rrect(YC - FORK_OUT, YC + FORK_OUT, HAND_Z0, HAND_Z1, 10.0), "x", -14.0, 14.0)
+    # 손은 안쪽(허벅지 쪽)을 7.5 비운다: 다리를 바깥으로 벌릴 때 허벅지 어깨와 닿는 각을 늘림. 윗막대는 안쪽 포크까지 45° 로 이음
+    hand = fuse(prism(_rrect(YC - HAND_IN, YC + FORK_OUT, HAND_Z0, HAND_Z1, 10.0), "x", -14.0, 14.0),
+                prism([(YC - FORK_OUT, HAND_Z1), (YC, HAND_Z1), (YC, HAND_Z1 - 8.0), (YC - HAND_IN + 1.0, HAND_Z1 - 15.5),
+                       (YC - HAND_IN, HAND_Z1 - 15.5), (YC - FORK_OUT, HAND_Z1 - 8.0)], "x", -14.0, 14.0))
     # 포크 ↔ 손 윗막대 안쪽 45° 살 3 mm
     ribs = [prism([(YC + s * FORK_IN, HAND_Z1 - 0.5), (YC + s * FORK_IN, HAND_Z1 + 3.0), (YC + s * (FORK_IN - 3.0), HAND_Z1),
                    (YC + s * (FORK_IN - 3.0), HAND_Z1 - 0.5)], "x", -14.0, 14.0) for s in (1, -1)]
     p = fuse(hand, *forks, *ribs)
     up = (1, 0, 0)
-    holes = [prism(_rrect(YC - 18.5, YC + 18.5, HAND_Z0 + 6.0, HAND_Z1 - 8.0, 6.0), "x", -20, 20)]    # 손 창(x 관통)
+    holes = [prism(_rrect(YC - HAND_IN + 6.0, YC + 18.5, HAND_Z0 + 6.0, HAND_Z1 - 8.0, 6.0), "x", -20, 20)]    # 손 창(x 관통)
     for side in (1, -1):
         holes += EL.horn_holes(side, skip="+z", up=up)
         holes.append(EL.groove(side, "+z", 15.0))

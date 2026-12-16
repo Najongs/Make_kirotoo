@@ -28,11 +28,11 @@ JOINTS = _joints()
 LINKS = ["torso"] + [j[1] for j in JOINTS.values()]
 CHILD = {j[1]: n for n, j in JOINTS.items()}
 
-COLOR = dict(leg_yaw=(.16, .20, .30), leg_roll=(.95, .55, .15), leg_link=(.97, .97, .97), leg_ankle=(.95, .55, .15), foot_R=(.10, .28, .50),
-             foot_L=(.10, .28, .50), pelvis=(.10, .28, .50), hatch=(.10, .28, .50), tray=(.55, .56, .60), chest=(.91, .29, .10),
-             back_panel=(.91, .29, .10), deck=(.91, .29, .10), bushing_6805=(.55, .56, .60), head_shell=(0, .68, .94), face=(.97, .97, .97),
-             face_back=(.05, .10, .22), ear=(.91, .29, .10), arm_upper=(.91, .29, .10), arm_fore=(.97, .97, .97),
-             servo=(.22, .22, .25), horn=(.75, .77, .80), elec=(.15, .55, .30), steel=(.70, .72, .75), rubber=(.10, .10, .10))
+COLOR = dict(leg_yaw=(.20, .24, .32), leg_roll=(.20, .24, .32), leg_link=(.97, .97, .97), leg_ankle=(.20, .24, .32), foot_R=(.05, .19, .38), foot_L=(.05, .19, .38), pelvis=(.05, .19, .38), hatch=(.05, .19, .38),
+             tray=(.55, .56, .60), chest=(.97, .97, .97), back_panel=(.97, .97, .97), deck=(.97, .97, .97), bushing_6805=(.55, .56, .60), head_shell=(0, .68, .94), face=(.97, .97, .97),
+             face_back=(.05, .19, .38), ear=(.05, .19, .38), arm_upper=(0, .68, .94), arm_fore=(.97, .97, .97), servo=(.12, .12, .13), horn=(.45, .46, .50), elec=(.15, .55, .30),
+             steel=(.70, .72, .75), rubber=(.10, .10, .10))          # v23 색 배치(흰 셔츠 · 남색 반바지 · 하늘색 머리 · 위팔 · 정강이)
+SHANK_COLOR = (0, .68, .94)
 
 
 def servo_frames():
@@ -63,7 +63,7 @@ def placements():
               ("leg_link", f"{S}_thigh", T((0, y, Z["knee"]))), ("leg_link", f"{S}_shank", T((0, y, Z["ankle"]))),
               ("leg_ankle", f"{S}_ankle_link", T((0, y, 0))), (f"foot_{S}", f"{S}_foot", T((0, y, 0)))]
         P += [("arm_upper", f"{S}_arm", np.eye(4) if s > 0 else R()),
-              ("arm_fore", f"{S}_forearm", np.eye(4) if s > 0 else T((0, -2 * ARM, 0))),
+              ("arm_fore", f"{S}_forearm", np.eye(4) if s > 0 else R()),
               ("ear", "head", np.eye(4) if s > 0 else R())]
     P += [(n, "torso", np.eye(4)) for n in ("pelvis", "hatch", "tray", "chest", "back_panel", "deck")]
     P += [(n, "head", np.eye(4)) for n in ("head_shell", "face", "face_back")]
@@ -103,7 +103,7 @@ def _src_key():
     h = hashlib.sha1()
     for f in ("lib.py", "legs.py", "arms.py", "torso.py", "head.py", "hardware.py"):
         h.update(open(os.path.join(HERE, f), "rb").read())
-    return h.hexdigest()[:12]
+    h.update(open(os.path.abspath(__file__), "rb").read()); return h.hexdigest()[:12]
 
 
 def to_mesh(solid, tol=0.05, ang=0.25):
@@ -126,13 +126,19 @@ def load():
     items = []
     for n, ln, M in placements():
         m = parts[n].copy(); m.apply_transform(M)
-        items.append((ln, n, "print", m, COLOR[n], None))
+        items.append((ln, n, "print", m, SHANK_COLOR if ln.endswith("shank") else COLOR[n], None))
     for n, (body, horn, F) in servo_frames().items():
         items.append((body, f"servo_{n}", "servo", to_mesh(F.body()), COLOR["servo"], 59.0))
         items.append((horn, f"horn_{n}", "horn", to_mesh(F.horn()), COLOR["horn"], 3.1))
         items.append((horn, f"idler_{n}", "horn", to_mesh(F.idler()), COLOR["horn"], 3.1))
     for n, (ln, sol, g) in hardware.HW.items():
         items.append((ln, n, "elec", to_mesh(sol), COLOR["steel" if "bearing" in n else "elec"], g))
+    import legs                                                                # 고무 패드 Ø12 × 6(사는 것, 발바닥에 붙임, 0.8 g 씩)
+    for S, sy in (("R", -1), ("L", 1)):
+        for k, (x, y) in enumerate(legs.FOOT_PADS):
+            c = trimesh.creation.cylinder(radius=6.0, height=6.0, sections=48)
+            c.apply_translation((x, sy * HIP + (y if S == "R" else -y), legs.FLOOR_Z0 - 3.0))
+            items.append((f"{S}_foot", f"pad_{S}{k}", "rubber", c, COLOR["rubber"], 0.8))
     R = dict(parts=parts, items=items)
     pickle.dump(R, open(f, "wb"))
     return R

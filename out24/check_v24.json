@@ -1,0 +1,421 @@
+{
+ "overlap": [],
+ "sweep": [
+  {
+   "name": "혼자",
+   "joint": "R_hip_yaw",
+   "dir": -1,
+   "free": -33.59,
+   "hit": [
+    "leg_ankle",
+    "leg_ankle"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_hip_yaw",
+   "dir": 1,
+   "free": 52.72,
+   "hit": [
+    "foot_R",
+    "foot_L"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_hip_roll",
+   "dir": -1,
+   "free": -13.81,
+   "hit": [
+    "leg_link",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_hip_roll",
+   "dir": 1,
+   "free": 5.12,
+   "hit": [
+    "leg_ankle",
+    "leg_ankle"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_hip_pitch",
+   "dir": -1,
+   "free": -119.53,
+   "hit": [
+    "leg_roll",
+    "leg_link"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_hip_pitch",
+   "dir": 1,
+   "free": 119.59,
+   "hit": [
+    "leg_roll",
+    "leg_link"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_knee",
+   "dir": -1,
+   "free": -128.22,
+   "hit": [
+    "leg_link",
+    "leg_link"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_knee",
+   "dir": 1,
+   "free": 117.59,
+   "hit": [
+    "leg_roll",
+    "leg_ankle"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_ankle_pitch",
+   "dir": -1,
+   "free": -95.44,
+   "hit": [
+    "leg_link",
+    "foot_R"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_ankle_pitch",
+   "dir": 1,
+   "free": 30.88,
+   "hit": [
+    "leg_link",
+    "servo_R_ankle_roll"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_ankle_roll",
+   "dir": -1,
+   "free": -28.5,
+   "hit": [
+    "leg_ankle",
+    "foot_R"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_ankle_roll",
+   "dir": 1,
+   "free": 28.5,
+   "hit": [
+    "leg_ankle",
+    "foot_R"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "head_nod",
+   "dir": -1,
+   "free": -27.25,
+   "hit": [
+    "back_panel",
+    "head_shell"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "head_nod",
+   "dir": 1,
+   "free": 35.91,
+   "hit": [
+    "chest",
+    "head_shell"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_arm_swing",
+   "dir": -1,
+   "free": -139.28,
+   "hit": [
+    "head_shell",
+    "arm_upper"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_arm_swing",
+   "dir": 1,
+   "free": 135.28,
+   "hit": [
+    "head_shell",
+    "arm_upper"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_elbow",
+   "dir": -1,
+   "free": -136.88,
+   "hit": [
+    "arm_upper",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "혼자",
+   "joint": "R_elbow",
+   "dir": 1,
+   "free": 136.88,
+   "hit": [
+    "arm_upper",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "롤 바깥, 팔 빼고",
+   "joint": "R_hip_roll",
+   "dir": -1,
+   "free": -91.31,
+   "hit": [
+    "pelvis",
+    "leg_link"
+   ],
+   "base": []
+  },
+  {
+   "name": "피치, 팔 빼고 −",
+   "joint": "R_hip_pitch",
+   "dir": -1,
+   "free": -119.53,
+   "hit": [
+    "leg_roll",
+    "leg_link"
+   ],
+   "base": []
+  },
+  {
+   "name": "피치, 팔 빼고 +",
+   "joint": "R_hip_pitch",
+   "dir": 1,
+   "free": 119.59,
+   "hit": [
+    "leg_roll",
+    "leg_link"
+   ],
+   "base": []
+  },
+  {
+   "name": "무릎, 고관절 -110",
+   "joint": "R_knee",
+   "dir": 1,
+   "free": 112.12,
+   "hit": [
+    "leg_roll",
+    "servo_R_ankle_roll"
+   ],
+   "base": []
+  },
+  {
+   "name": "무릎, 고관절 -60",
+   "joint": "R_knee",
+   "dir": 1,
+   "free": 108.69,
+   "hit": [
+    "servo_R_hip_pitch",
+    "leg_ankle"
+   ],
+   "base": []
+  },
+  {
+   "name": "무릎, 고관절 60",
+   "joint": "R_knee",
+   "dir": 1,
+   "free": 78.5,
+   "hit": [
+    "pelvis",
+    "foot_R"
+   ],
+   "base": []
+  },
+  {
+   "name": "발목 피치, 롤 -20",
+   "joint": "R_ankle_pitch",
+   "dir": -1,
+   "free": -87.19,
+   "hit": [
+    "leg_link",
+    "foot_R"
+   ],
+   "base": []
+  },
+  {
+   "name": "발목 피치, 롤 -20",
+   "joint": "R_ankle_pitch",
+   "dir": 1,
+   "free": 29.38,
+   "hit": [
+    "leg_link",
+    "foot_R"
+   ],
+   "base": []
+  },
+  {
+   "name": "발목 피치, 롤 20",
+   "joint": "R_ankle_pitch",
+   "dir": -1,
+   "free": -87.97,
+   "hit": [
+    "leg_link",
+    "foot_R"
+   ],
+   "base": []
+  },
+  {
+   "name": "발목 피치, 롤 20",
+   "joint": "R_ankle_pitch",
+   "dir": 1,
+   "free": 29.38,
+   "hit": [
+    "leg_link",
+    "foot_R"
+   ],
+   "base": []
+  },
+  {
+   "name": "어깨, 팔꿈치 -90",
+   "joint": "R_arm_swing",
+   "dir": -1,
+   "free": -106.62,
+   "hit": [
+    "head_shell",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "어깨, 팔꿈치 -90",
+   "joint": "R_arm_swing",
+   "dir": 1,
+   "free": 135.28,
+   "hit": [
+    "head_shell",
+    "arm_upper"
+   ],
+   "base": []
+  },
+  {
+   "name": "어깨, 팔꿈치 90",
+   "joint": "R_arm_swing",
+   "dir": -1,
+   "free": -139.28,
+   "hit": [
+    "head_shell",
+    "arm_upper"
+   ],
+   "base": []
+  },
+  {
+   "name": "어깨, 팔꿈치 90",
+   "joint": "R_arm_swing",
+   "dir": 1,
+   "free": 103.03,
+   "hit": [
+    "head_shell",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "팔꿈치, 어깨 -60",
+   "joint": "R_elbow",
+   "dir": -1,
+   "free": -136.88,
+   "hit": [
+    "arm_upper",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "팔꿈치, 어깨 -60",
+   "joint": "R_elbow",
+   "dir": 1,
+   "free": 136.88,
+   "hit": [
+    "arm_upper",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "팔꿈치, 어깨 60",
+   "joint": "R_elbow",
+   "dir": -1,
+   "free": -136.88,
+   "hit": [
+    "arm_upper",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "팔꿈치, 어깨 60",
+   "joint": "R_elbow",
+   "dir": 1,
+   "free": 136.88,
+   "hit": [
+    "arm_upper",
+    "arm_fore"
+   ],
+   "base": []
+  },
+  {
+   "name": "둘 같이",
+   "joint": "R_hip_yaw",
+   "dir": -1,
+   "free": -15.2,
+   "hit": [
+    "leg_ankle",
+    "leg_ankle"
+   ]
+  },
+  {
+   "name": "둘 같이",
+   "joint": "R_hip_roll",
+   "dir": 1,
+   "free": 2.5,
+   "hit": [
+    "leg_ankle",
+    "leg_ankle"
+   ]
+  }
+ ]
+}

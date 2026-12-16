@@ -1,0 +1,352 @@
+{
+ "kitoru_v24.xml": {
+  "zero": [],
+  "first_contact": {
+   "R_hip_yaw": [
+    [
+     -30.0,
+     -14.9,
+     [
+      [
+       "col_leg_ankle",
+       "col_L_ankle_link_leg_ankle"
+      ]
+     ]
+    ],
+    [
+     53.0,
+     20.0,
+     [
+      [
+       "col_foot_R",
+       "col_foot_L"
+      ]
+     ]
+    ]
+   ],
+   "R_hip_roll": [
+    [
+     null,
+     -25.0,
+     []
+    ],
+    [
+     6.0,
+     2.0,
+     [
+      [
+       "col_R_shank_leg_link",
+       "col_L_shank_leg_link"
+      ]
+     ]
+    ]
+   ],
+   "R_hip_pitch": [
+    [
+     null,
+     -117.0,
+     []
+    ],
+    [
+     null,
+     113.0,
+     []
+    ]
+   ],
+   "R_knee": [
+    [
+     null,
+     0.0,
+     []
+    ],
+    [
+     null,
+     117.0,
+     []
+    ]
+   ],
+   "R_ankle_pitch": [
+    [
+     null,
+     -75.0,
+     []
+    ],
+    [
+     null,
+     30.0,
+     []
+    ]
+   ],
+   "R_ankle_roll": [
+    [
+     null,
+     -20.0,
+     []
+    ],
+    [
+     123.0,
+     20.0,
+     [
+      [
+       "R_foot_pad0",
+       "col_foot_L"
+      ]
+     ]
+    ]
+   ],
+   "head_nod": [
+    [
+     null,
+     -20.0,
+     []
+    ],
+    [
+     null,
+     28.0,
+     []
+    ]
+   ],
+   "R_arm_swing": [
+    [
+     null,
+     -110.0,
+     []
+    ],
+    [
+     null,
+     110.0,
+     []
+    ]
+   ],
+   "R_elbow": [
+    [
+     null,
+     -130.0,
+     []
+    ],
+    [
+     null,
+     130.0,
+     []
+    ]
+   ]
+  },
+  "stand_0": {
+   "tilt_deg": 0.54,
+   "max_torque": 0.064,
+   "ncon": 30,
+   "speed": 0.0136
+  },
+  "stand_crouch": {
+   "tilt_deg": 2.7,
+   "max_torque": 0.676,
+   "ncon": 30,
+   "speed": 0.0789
+  }
+ },
+ "kitoru_v24_rl.xml": {
+  "zero": [],
+  "first_contact": {
+   "R_hip_yaw": [
+    [
+     -22.0,
+     -14.9,
+     [
+      [
+       "R_ankle_low",
+       "L_ankle_low"
+      ]
+     ]
+    ],
+    [
+     35.0,
+     20.0,
+     [
+      [
+       "R_foot_box",
+       "L_foot_box"
+      ]
+     ]
+    ]
+   ],
+   "R_hip_roll": [
+    [
+     -13.0,
+     -25.0,
+     [
+      [
+       "R_thigh_mid",
+       "R_hand"
+      ]
+     ]
+    ],
+    [
+     6.0,
+     2.0,
+     [
+      [
+       "R_ankle_low",
+       "L_ankle_low"
+      ]
+     ]
+    ]
+   ],
+   "R_hip_pitch": [
+    [
+     -129.0,
+     -117.0,
+     [
+      [
+       "torso_box",
+       "R_thigh_low"
+      ]
+     ]
+    ],
+    [
+     122.0,
+     113.0,
+     [
+      [
+       "torso_box",
+       "R_ankle_back"
+      ]
+     ]
+    ]
+   ],
+   "R_knee": [
+    [
+     -143.0,
+     0.0,
+     [
+      [
+       "R_roll_upper",
+       "R_foot_box"
+      ]
+     ]
+    ],
+    [
+     117.0,
+     117.0,
+     [
+      [
+       "R_roll_lower",
+       "R_ankle_back"
+      ]
+     ]
+    ]
+   ],
+   "R_ankle_pitch": [
+    [
+     -97.0,
+     -75.0,
+     [
+      [
+       "R_shank_mid",
+       "R_foot_box"
+      ]
+     ]
+    ],
+    [
+     31.0,
+     30.0,
+     [
+      [
+       "R_shank_low",
+       "R_foot_front"
+      ]
+     ]
+    ]
+   ],
+   "R_ankle_roll": [
+    [
+     -88.0,
+     -20.0,
+     [
+      [
+       "R_shank_mid",
+       "R_foot_box"
+      ]
+     ]
+    ],
+    [
+     107.0,
+     20.0,
+     [
+      [
+       "R_shank_low",
+       "R_foot_box"
+      ]
+     ]
+    ]
+   ],
+   "head_nod": [
+    [
+     -125.0,
+     -20.0,
+     [
+      [
+       "head_wide",
+       "L_arm_box"
+      ]
+     ]
+    ],
+    [
+     128.0,
+     28.0,
+     [
+      [
+       "head_wide",
+       "L_arm_box"
+      ]
+     ]
+    ]
+   ],
+   "R_arm_swing": [
+    [
+     -138.0,
+     -110.0,
+     [
+      [
+       "head_mid",
+       "R_forearm_top"
+      ]
+     ]
+    ],
+    [
+     134.0,
+     110.0,
+     [
+      [
+       "head_mid",
+       "R_forearm_top"
+      ]
+     ]
+    ]
+   ],
+   "R_elbow": [
+    [
+     null,
+     -130.0,
+     []
+    ],
+    [
+     null,
+     130.0,
+     []
+    ]
+   ]
+  },
+  "stand_0": {
+   "tilt_deg": 0.53,
+   "max_torque": 0.062,
+   "ncon": 10,
+   "speed": 0.0068
+  },
+  "stand_crouch": {
+   "tilt_deg": 2.51,
+   "max_torque": 0.652,
+   "ncon": 10,
+   "speed": 0.0703
+  }
+ }
+}

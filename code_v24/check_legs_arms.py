@@ -255,8 +255,7 @@ def run_sym():
         if n == "arm_upper":
             mir = s.mirror(Plane.YZ)
         elif n == "arm_fore":
-            from build123d import Pos
-            mir = Pos(0, 2 * A.YC, 0) * s.mirror(Plane.XZ)
+            mir = s.mirror(Plane.YZ)
         else:
             mir = s.mirror(Plane.XZ)
         x = s.volume + mir.volume - 2 * (s & mir).volume
