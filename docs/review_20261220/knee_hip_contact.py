@@ -36,3 +36,5 @@ if len(sys.argv) > 1:
         real = pos[:, k] - np.interp(pos[:, h], H, K)
         print(f"{s}다리: 명령이 닿는 각을 넘은 순간 {(over > 0).sum()}/{len(over)}(5° 넘게 {(over > 5).sum()}), "
               f"실제 각이 닿는 각의 3° 안 {(real > -3).sum()}/{len(real)}, 실제 가장 많이 넘음 {real.max():.1f}°")
+        for i in np.where((over > 0) | (real > -3))[0]:
+            print(f"   {i:2d}번째: 명령 고관절 {tgt[i, h]:.0f} 무릎 {tgt[i, k]:.0f} · 실제 고관절 {pos[i, h]:.0f} 무릎 {pos[i, k]:.0f}")
