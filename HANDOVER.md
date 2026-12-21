@@ -24,7 +24,8 @@
 ## 6. 열린 것
 - 현황판 「열린 결정」 1 · 2 · 3.
 - 곡선 한계는 명령 각으로 자릅니다. 정책이 목표를 멀리 주는 것을 막으면 힘이 줄 수 있어, 실제 각으로 자르는 판이 나을지는 kitoru-rl 측정에서 봅니다.
-- 12-22 검토(reviewer) 결함 넷 중 셋을 고쳤습니다: 걸음 제한 뒤 곡선을 다시 보고 넘으면 그 주기는 고관절을 멈춤 · `DxlBus.open` 이 포트를 배타 잠금(두 프로그램 동시 열기 거부) · 곡선 `enabled` 는 true/false 만.
+- 12-22 검토(reviewer) 결함 넷 중 셋을 고쳤습니다: 걸음 제한 뒤 곡선을 다시 보고 넘으면 무릎을 먼저 내리고, 한 걸음으로 못 내리면 그 주기만 고관절을 멈춤(곡선 혹에서 영원히 멈추던 것도 재검토로 고침) · `DxlBus.open` 과 `scan_ids.py` 가 열기 전에 장치를 배타 잠금(두 번째 프로그램이 버퍼를 비우기 전에 거부) · 곡선 `enabled` 는 true/false 만.
+- 잠금 밖: `tools/jetson/*.py` · `legacy/` 는 PortHandler 를 직접 써서 잠금을 안 거칩니다 — 다른 도구가 도는 동안 띄우지 않습니다.
 - 남은 것: 짝 한계는 아직 걸음 제한 뒤 다시 안 봅니다(옛 구조 그대로). `PolicyIO(policy_joints=…)` 는 선택 인자 — 실물 실행 스크립트를 만들 때 반드시 넘깁니다. 한계는 목표 끝점만 보고, 목표가 크게 뛰면 서보가 지나가는 길은 못 막습니다(일어나기는 `max_step=inf`).
 
 ## 7. 건드리면 안 되는 것
@@ -33,7 +34,7 @@
 - `docs/BUILD_LOG_v24.md` 는 `--force` 로 다시 만들지 않습니다(기록이 지워집니다).
 
 ## 8. 글에 없는 것
-- 시험: `robot/` 에서 `uv run --no-project --python 3.12 --with pytest --with pyyaml --with dynamixel-sdk python -m pytest -q -p no:cacheprovider --basetemp=tmp/pytest` → 122 통과(12-22).
+- 시험: `robot/` 에서 `uv run --no-project --python 3.12 --with pytest --with pyyaml --with dynamixel-sdk python -m pytest -q -p no:cacheprovider --basetemp=tmp/pytest` → 124 통과(12-22).
 - 무릎 곡선 표는 `/raid/kiro-ai/kiro_v24/venv/bin/python sim/knee_hip_curve_v24.py` 로 다시 만듭니다. 결과는 `sim/model/knee_hip_curve_v24.json` 이고, YAML 표는 손으로 옮겨야 합니다. 형상을 고치면 다시 돌립니다.
 - 짝 한계 v24 값은 `kitoru_v24_rl.xml` 충돌 모양으로 잰 것이고, 실제 형상보다 조금 일찍 닿습니다. 잰 값(오른다리 기준):
 

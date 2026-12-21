@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import _common
 from dynamixel_sdk import PortHandler
-from kitoru_hw.dxl_bus import scan
+from kitoru_hw.dxl_bus import DxlError, lock_port, release_port, scan
 from kitoru_hw.joints import load_config
 
 
@@ -35,6 +35,10 @@ def main(argv=None, port_factory=PortHandler):
     bus = next(iter(config.buses.values()))
     port_name = args.port or bus["port"]
     bauds = [int(b) for b in args.bauds.split(",") if b] or [args.baud or int(bus.get("baud", 1_000_000))]
+    try:
+        lock = lock_port(port_name)
+    except DxlError as error:
+        parser.exit(1, f"Error: {error}\n")
     port = port_factory(port_name)
     try:
         for baud in bauds:
@@ -52,6 +56,7 @@ def main(argv=None, port_factory=PortHandler):
     finally:
         if port.is_open:
             port.closePort()
+        release_port(lock)
 
 
 if __name__ == "__main__":

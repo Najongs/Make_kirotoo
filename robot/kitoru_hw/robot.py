@@ -233,14 +233,19 @@ class Robot:
                     changed.append(name)
         # The step guard moves both joints of a curve at their own pace, so a pose that was under the curve at the
         # target can be over it at the stepped hip angle (e.g. hip 40 -> 60, knee 112 -> 72: the knee lags). Then keep
-        # the hip where it was this cycle and bring the knee down to the curve at that hip, as far as the step allows.
+        # the knee down first; only if one knee step cannot reach the curve at the stepped hip, keep the hip where it
+        # was this cycle (bringing the knee down to the curve there). The second branch always makes progress: the
+        # knee drops a full step whenever it is above the curve at the old hip.
         for curve in self.config.curve_limits:
             if not curve.enabled or curve.x not in clipped or curve.y not in clipped:
                 continue
             if clipped[curve.y] > curve.upper(clipped[curve.x]) + 1e-9:
                 last_x, last_y = self.last_command[curve.x], self.last_command[curve.y]
-                clipped[curve.x] = last_x
-                clipped[curve.y] = max(min(clipped[curve.y], curve.upper(last_x)), last_y - step)
+                knee = max(curve.upper(clipped[curve.x]), last_y - step)
+                if knee > curve.upper(clipped[curve.x]) + 1e-9:
+                    clipped[curve.x] = last_x
+                    knee = max(min(clipped[curve.y], curve.upper(last_x)), last_y - step)
+                clipped[curve.y] = knee
                 if curve.name not in pairs:
                     pairs.append(curve.name)
         ticks = {name: self.target_tick(name, angle) for name, angle in clipped.items()}

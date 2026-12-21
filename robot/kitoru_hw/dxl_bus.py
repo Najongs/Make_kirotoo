@@ -6,6 +6,7 @@ limits and safety live in joints.py, safety.py and robot.py.
 
 from __future__ import annotations
 
+import os
 import time
 from typing import Callable, Dict, Iterable, Mapping, Optional, Tuple
 
@@ -17,6 +18,29 @@ try:
     import fcntl  # Linux / Jetson; Windows has no fcntl and already refuses a second open of a COM port
 except ImportError:  # pragma: no cover
     fcntl = None
+
+
+def lock_port(port_name: str) -> Optional[int]:
+    """Linux lets two programs open one tty; the second one's open flushes the shared input buffer and its packets mix
+    with the first one's, so the controller loses replies and drops torque. Take an exclusive advisory lock on the
+    device before the serial port is opened or configured, and hold it until release_port(). Returns the lock's file
+    descriptor, or None when there is nothing to lock (a fake port name in the tests, or Windows, whose COM ports
+    already refuse a second open)."""
+    if fcntl is None or not os.path.exists(port_name):
+        return None
+    fd = os.open(os.path.realpath(port_name), os.O_RDONLY | os.O_NOCTTY | os.O_NONBLOCK)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as error:
+        os.close(fd)
+        raise DxlError(f"{port_name} is in use by another program (servo tool, policy loop or servo_log.py); "
+                       "stop it first") from error
+    return fd
+
+
+def release_port(fd: Optional[int]):
+    if fd is not None:
+        os.close(fd)
 
 
 class DxlError(RuntimeError):
@@ -78,11 +102,17 @@ class DxlBus:
 
     # ----- open / close -------------------------------------------------
     def open(self, check_models: bool = True):
-        if not self._io(self.port.setBaudRate, self.baud):
+        self._lock = lock_port(self.port.port_name)
+        try:
+            ok = self._io(self.port.setBaudRate, self.baud)
+        except BaseException:
+            release_port(self._lock)
+            raise
+        if not ok:
+            release_port(self._lock)
             raise DxlDisconnected(f"Could not open {self.port.port_name} at {self.baud} baud")
         self.is_open = True
         try:
-            self._lock_port()
             time.sleep(self.settle_s)
             if check_models:
                 for name, (motor_id, model) in self.motors.items():
@@ -97,18 +127,6 @@ class DxlBus:
             raise
         return self
 
-    def _lock_port(self):
-        """Linux lets two programs open one tty; their packets then mix and the controller drops torque.
-        Take an exclusive advisory lock on the serial file (released when the port closes)."""
-        ser = getattr(self.port, "ser", None)
-        if fcntl is None or ser is None or not hasattr(ser, "fileno"):
-            return  # fake ports in the tests
-        try:
-            fcntl.flock(ser.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as error:
-            raise DxlError(f"{self.port.port_name} is in use by another program (servo tool, policy loop or "
-                           "servo_log.py); stop it first") from error
-
     def close(self):
         if self.is_open:
             self.is_open = False
@@ -116,6 +134,9 @@ class DxlBus:
                 self.port.closePort()
             except OSError:
                 pass
+            finally:
+                release_port(getattr(self, "_lock", None))
+                self._lock = None
 
     def __enter__(self):
         return self.open()

@@ -134,6 +134,27 @@ def test_step_guard_never_carries_the_hip_over_the_curve(tmp_path):
         assert path[:4] == [(40.0, 104.0), (40.0, 97.0), (40.0, 90.0), (47.0, 83.0)] and path[-1] == (60.0, 70.0)
 
 
+@pytest.mark.parametrize("start, goal", [((-60, 105.5), (-20, 109.5)), ((-100, 103.5), (-80, 104.5))])
+def test_hip_never_stalls_on_a_bump_of_the_curve(tmp_path, start, goal):
+    """Last command sitting on the curve where the curve dips ahead (review 12-22: the hip froze for good)."""
+    config = calibrated(enabled_curves(tmp_path))
+    config.joints = type(config.joints)((n, config.joints[n]) for n in R_LEG)
+    config.pair_limits = []
+    curve = config.curve_limits[0]
+    config.curve_limits = [curve]
+    with Robot(config, port_handlers={"opencr": FakePort(servos_for(config))}, settle_s=0) as robot:
+        robot.arm()
+        pose = {n: 0.0 for n in R_LEG}
+        robot.last_command.update(R_hip_pitch=math.radians(start[0]), R_knee=min(math.radians(start[1]),
+                                                                                  curve.upper(math.radians(start[0]))))
+        pose.update(R_hip_pitch=math.radians(goal[0]), R_knee=math.radians(goal[1]))
+        for _ in range(20):
+            robot.command_positions(pose, use_work=True)
+            hip, knee = robot.last_command["R_hip_pitch"], robot.last_command["R_knee"]
+            assert knee <= curve.upper(hip) + 1e-9
+        assert math.degrees(hip) == pytest.approx(goal[0])
+
+
 def test_curve_enabled_must_be_true_or_false(tmp_path):
     bad = tmp_path / "enabled.yaml"
     bad.write_text(open(V24, encoding="utf-8").read().replace("    enabled: false\n    table_deg",
@@ -144,7 +165,7 @@ def test_curve_enabled_must_be_true_or_false(tmp_path):
 
 def test_bus_refuses_a_port_another_program_has_open():
     import os
-    import pty
+    pty = pytest.importorskip("pty")  # Linux / Jetson only; Windows has no pty
     from kitoru_hw.dxl_bus import DxlBus, DxlError
     master, slave = pty.openpty()
     try:
@@ -156,6 +177,17 @@ def test_bus_refuses_a_port_another_program_has_open():
         finally:
             first.close()
         DxlBus(name, motors={"m": (1, "XL430-W250")}, settle_s=0).open(check_models=False).close()  # free again after close
+        # the refusal comes before the second program opens the tty, so it cannot flush the first one's replies
+        from kitoru_hw.dxl_bus import lock_port, release_port
+        first = DxlBus(name, motors={"m": (1, "XL430-W250")}, settle_s=0).open(check_models=False)
+        try:
+            os.write(master, b"\xff\xff\xfd")
+            with pytest.raises(DxlError, match="in use"):
+                lock_port(name)
+            assert first.port.ser.in_waiting == 3
+        finally:
+            first.close()
+        release_port(lock_port(name))
     finally:
         os.close(master)
         os.close(slave)
