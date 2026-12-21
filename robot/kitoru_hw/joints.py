@@ -66,11 +66,35 @@ class PairLimit:
 
 
 @dataclass
+class CurveLimit:
+    """q[y] <= upper(q[x]), upper = straight lines between table points (radians), flat past both ends.
+
+    For a contact that one straight line cannot follow, e.g. how far the knee may bend at each hip
+    pitch. Only `y` is clipped; `x` keeps the commanded value.
+    """
+    name: str
+    x: str
+    y: str
+    table_rad: Tuple[Tuple[float, float], ...]
+    enabled: bool = False
+
+    def upper(self, x: float) -> float:
+        table = self.table_rad
+        if x <= table[0][0]:
+            return table[0][1]
+        for (x0, y0), (x1, y1) in zip(table, table[1:]):
+            if x <= x1:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return table[-1][1]
+
+
+@dataclass
 class RobotConfig:
     path: str
     buses: Dict[str, Dict]
     joints: "OrderedDict[str, Joint]"
     pair_limits: List[PairLimit] = field(default_factory=list)
+    curve_limits: List[CurveLimit] = field(default_factory=list)
     safety: Dict = field(default_factory=dict)
     require_soft_limits: bool = True
     imu: Dict = field(default_factory=dict)   # OpenCR IMU settings (opencr_imu.OpenCRImu.from_config)
@@ -83,6 +107,12 @@ def _limits(value, label) -> Limits:
     if not (math.isfinite(lo) and math.isfinite(hi) and lo <= hi):
         raise ValueError(f"{label}: invalid limits {value}")
     return (lo, hi)
+
+
+def _strict_bool(value, label) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError(f"{label}: write true or false, got {value!r}")
+    return value
 
 
 def load_config(path: str) -> RobotConfig:
@@ -107,7 +137,11 @@ def load_config(path: str) -> RobotConfig:
     pairs = [PairLimit(name=p["name"], a=p["a"], b=p["b"], coef=tuple(p["coef"]),
                        range_rad=_limits(p["range_rad"], p["name"]), enabled=bool(p.get("enabled", False)))
              for p in raw.get("pair_limits") or []]
-    config = RobotConfig(path=path, buses=buses, joints=joints, pair_limits=pairs,
+    curves = [CurveLimit(name=c["name"], x=c["x"], y=c["y"],
+                         table_rad=tuple((math.radians(float(a)), math.radians(float(b))) for a, b in c["table_deg"]),
+                         enabled=_strict_bool(c.get("enabled", False), f"curve limit {c['name']}.enabled"))
+              for c in raw.get("curve_limits") or []]
+    config = RobotConfig(path=path, buses=buses, joints=joints, pair_limits=pairs, curve_limits=curves,
                          safety=raw.get("safety") or {},
                          require_soft_limits=bool(raw.get("require_soft_limits", True)),
                          imu=raw.get("imu") or {})
@@ -142,6 +176,17 @@ def validate(config: RobotConfig):
         for name in (pair.a, pair.b):
             if name not in config.joints:
                 raise ValueError(f"pair limit {pair.name}: unknown joint {name}")
+    for curve in config.curve_limits:
+        for name in (curve.x, curve.y):
+            if name not in config.joints:
+                raise ValueError(f"curve limit {curve.name}: unknown joint {name}")
+        xs = [x for x, _ in curve.table_rad]
+        if len(xs) < 2 or any(not (math.isfinite(x) and math.isfinite(y)) for x, y in curve.table_rad) \
+                or any(b <= a for a, b in zip(xs, xs[1:])):
+            raise ValueError(f"curve limit {curve.name}: table needs two or more points with rising x")
+        soft = config.joints[curve.y].soft_limits_rad
+        if soft is not None and min(y for _, y in curve.table_rad) < soft[0]:
+            raise ValueError(f"curve limit {curve.name}: table goes below the {curve.y} lower limit")
 
 
 def update_zero_offsets(path: str, offsets: Dict[str, int], note: str = "record_zero.py"):

@@ -7,6 +7,8 @@ zero offset), the same convention as the MuJoCo joints.
 
 from __future__ import annotations
 
+import json
+import os
 import time
 from typing import Dict, List, Optional, Sequence
 
@@ -49,15 +51,52 @@ class TimingLog:
 OBS_AGE_BUDGET_S = 0.020
 
 
+def policy_joint_order(deploy_dir: str) -> List[str]:
+    """Joint order a kitoru-rl deploy bundle was trained with (`obs_layout_check.json` "joint_order")."""
+    path = os.path.join(deploy_dir, "obs_layout_check.json")
+    with open(path, encoding="utf-8") as file:
+        order = json.load(file).get("joint_order")
+    if not order:
+        raise ValueError(f"{path}: no joint_order; give the order by hand from the bundle's DEPLOY.md")
+    return list(order)
+
+
+def check_joint_order(table: Sequence[str], policy: Sequence[str]):
+    """Raise if the joint table and the policy do not list the same joints in the same order."""
+    table, policy = list(table), list(policy)
+    if table == policy:
+        return
+    problems = []
+    missing = [n for n in policy if n not in table]
+    extra = [n for n in table if n not in policy]
+    if missing:
+        problems.append(f"not in table: {', '.join(missing)}")
+    if extra:
+        problems.append(f"not in policy: {', '.join(extra)}")
+    if not problems and len(table) != len(policy):
+        problems.append(f"{len(table)} joints in table, {len(policy)} in policy (a name is repeated)")
+    if not problems:
+        moved = [f"#{i} table {a} / policy {b}" for i, (a, b) in enumerate(zip(table, policy)) if a != b]
+        problems.append(f"different order at {', '.join(moved[:3])}")
+    raise ValueError("joint table does not match the policy: " + "; ".join(problems)
+                     + " (v24 policies need config/joints_v24.yaml)")
+
+
 class PolicyIO:
-    def __init__(self, robot: Robot, imu=None, clip_to_work: bool = True, max_step_rad: Optional[float] = None):
-        """max_step_rad: per-command jump guard for this policy. None = the robot default (safety.max_step_deg).
+    def __init__(self, robot: Robot, imu=None, clip_to_work: bool = True, max_step_rad: Optional[float] = None,
+                 policy_joints: Optional[Sequence[str]] = None):
+        """policy_joints: the policy's joint order (policy_joint_order(<deploy dir>) or the list in its DEPLOY.md).
+        If given and it differs from the YAML order, this raises before anything is read or written.
+
+        max_step_rad: per-command jump guard for this policy. None = the robot default (safety.max_step_deg).
 
         The get-up policy needs math.inf: it jumps targets end to end on purpose, and a 7 deg guard drops
         get-up from 99.8-100 % to 77-78 % [sim, kitoru-rl docs/branches/getup.md 796dcb5]. The walk policy
         is unaffected by 7 deg. Feed the policy's own raw action (not the clipped target) back into its
         observation either way.
         """
+        if policy_joints is not None:
+            check_joint_order(robot.joints, policy_joints)
         self.robot = robot
         self.imu = imu or NullImu()
         self.clip_to_work = clip_to_work

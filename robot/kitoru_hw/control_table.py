@@ -64,6 +64,8 @@ ITEMS: Dict[str, Tuple[int, int, bool, bool]] = {
 STATE_BLOCK = (126, 10)
 # Slow loop block: Present Input Voltage(144) .. Present Temperature(146+1).
 HEALTH_BLOCK = (144, 3)
+# Log block: Present PWM(124) .. Present Temperature(146+1), one packet (kitoru_hw/servo_log.py).
+LOG_BLOCK = (124, 23)
 
 POSITION_MODE = 3
 OPERATING_MODES = {0: "current", 1: "velocity", 3: "position", 4: "extended position",

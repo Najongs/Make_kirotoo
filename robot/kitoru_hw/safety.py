@@ -13,7 +13,7 @@ import statistics
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Mapping, Optional, Tuple
 
-from .joints import Joint, PairLimit
+from .joints import CurveLimit, Joint, PairLimit
 
 
 class SafetyStop(RuntimeError):
@@ -78,6 +78,21 @@ def apply_pair_limits(targets: Dict[str, float], pairs: Iterable[PairLimit],
             value = pair.coef[0] * out[pair.a] + pair.coef[1] * out[pair.b]
             if not pair.range_rad[0] - 1e-9 <= value <= pair.range_rad[1] + 1e-9:
                 raise ValueError(f"pair limit {pair.name} cannot be met inside the single-joint limits")
+    return out, hit
+
+
+def apply_curve_limits(targets: Dict[str, float], curves: Iterable[CurveLimit]) -> Tuple[Dict[str, float], List[str]]:
+    """Lower y to the table's upper bound at the commanded x. Never raises: the table stays above y's lower limit
+    (checked when the YAML is loaded), so lowering y keeps it inside its single-joint range."""
+    out = dict(targets)
+    hit = []
+    for curve in curves:
+        if not curve.enabled or curve.x not in out or curve.y not in out:
+            continue
+        upper = curve.upper(out[curve.x])
+        if out[curve.y] > upper:
+            out[curve.y] = upper
+            hit.append(curve.name)
     return out, hit
 
 

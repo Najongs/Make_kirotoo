@@ -14,6 +14,7 @@ from kitoru_hw.joints import RobotConfig, load_config  # noqa: E402
 from kitoru_hw.robot import Robot  # noqa: E402
 
 V20_CONFIG = os.path.join(ROBOT_DIR, "config", "joints_v20.yaml")
+V24_CONFIG = os.path.join(ROBOT_DIR, "config", "joints_v24.yaml")
 BENCH_CONFIG = os.path.join(ROBOT_DIR, "config", "bench_legacy.yaml")
 
 
@@ -35,6 +36,7 @@ def select(config: RobotConfig, joints_arg) -> RobotConfig:
         raise ValueError(f"unknown joints: {', '.join(unknown)}")
     config.joints = type(config.joints)((n, config.joints[n]) for n in names)
     config.pair_limits = [p for p in config.pair_limits if p.a in names and p.b in names]
+    config.curve_limits = [c for c in config.curve_limits if c.x in names and c.y in names]
     return config
 
 

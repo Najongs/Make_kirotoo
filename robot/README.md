@@ -13,19 +13,22 @@ PC 나 Jetson Nano 에서 OpenCR(USB) 을 거쳐 Dynamixel X430 서보(XL430 · 
 | `kitoru_hw/control_table.py` | X430 컨트롤 테이블 주소 · 단위 · 모델 번호(XL430-W250 1060, XC430-W240 1080, XM430-W350 1020) |
 | `kitoru_hw/dxl_bus.py` | 직렬 포트 하나. 한 번에 여러 서보 읽기(Sync Read) · 쓰기(Sync Write), 통신 오류 · 연결 끊김 처리, 브로드캐스트 토크 끄기, ID 스캔 |
 | `kitoru_hw/joints.py` | 관절 표(YAML) 읽기, 각도 ↔ tick 변환, 영점 오프셋을 YAML 에 다시 쓰기 |
-| `kitoru_hw/safety.py` | 한계로 자르기, 짝 관절 제한, 넘어짐 감지 → PWM 낮추기, 저전압 정지, 온도 감시 |
+| `kitoru_hw/safety.py` | 한계로 자르기, 짝 관절 제한, 곡선 한계(고관절 각에 따른 무릎 상한), 넘어짐 감지 → PWM 낮추기, 저전압 정지, 온도 감시 |
 | `kitoru_hw/robot.py` | 관절 이름 · 라디안으로 쓰는 로봇 전체. 토크 켜기 전 점검(원본과 같음), 비상정지 |
-| `kitoru_hw/policy_io.py` | 정책 연결 자리: 관측(관절 각 · 속도 · IMU) 읽기, 목표 각 쓰기, 서보 읽기 · IMU 읽기 시간 기록 |
+| `kitoru_hw/policy_io.py` | 정책 연결 자리: 관측(관절 각 · 속도 · IMU) 읽기, 목표 각 쓰기, 서보 읽기 · IMU 읽기 시간 기록. `policy_joints=` 를 주면 정책 관절 순서가 표와 다를 때 켜지지 않음 |
+| `kitoru_hw/servo_log.py` | 읽기만 하는 서보 기록(온도 · 부하 · PWM · 각 · 속도 · 전압 → CSV). 제어 고리 안에서 `sample()` 을 불러도 됨 |
 | `kitoru_hw/opencr_imu.py` | OpenCR 보드 IMU 를 가상 ID 200 으로 읽어 몸통 기준 중력 방향 · 각속도로 바꿈(3.1절) |
 | `firmware/opencr_bridge_imu/` | OpenCR 펌웨어: 서보 패킷은 그대로 넘기고, ID 200 만 IMU 값으로 직접 답함(3.1절) |
 | `kitoru_hw/timing.py` | 제어 주기 계산식 |
-| `config/joints_v20.yaml` | v22 관절 17개(파일 이름만 v20): 이름 · ID · 모델 · 단자 · 방향 · 영점 · 한계. 순서 = 정책 순서 |
+| `config/joints_v24.yaml` | **v24 몸(PRINT_v4) 관절 17개** — 머리가 `head_nod`(크랭크 없음), 짝 한계는 v24 값, 무릎 · 고관절 곡선 한계는 꺼 둠(시뮬 재측정 뒤 켬). 순서 = v24 정책 순서 |
+| `config/joints_v20.yaml` | v22 · v23 몸 관절 17개(파일 이름만 v20, 머리 `nod_crank`): v3 몸 · v23 정책용으로 그대로 둠 |
 | `config/bench_legacy.yaml` | 원본 시험대와 똑같은 설정(XL430 ID 6 · 7 · 12) |
 | `tools/read_demo.py` | 읽기만 / `--demo`(약 5° 움직였다 돌아옴) / `--rate`(읽기 속도 재기). 원본 기능 그대로 |
 | `tools/scan_ids.py` | 브로드캐스트 ping 으로 버스의 서보를 모두 찾고 YAML 과 대조 |
 | `tools/record_zero.py` | 영점 자세에서 현재 값을 읽어 `zero_offset` 을 YAML 에 저장 |
 | `tools/range_check.py` | 한 관절씩 느린 속도 · 낮은 PWM 으로 범위 확인 |
 | `tools/cmd_latency.py` | 한 관절의 명령 지연(목표 쓰기 → 서보가 움직이기 시작) 재기: 3° 작은 걸음을 여러 번, Return Delay Time · Status Return Level 도 읽어 출력(8절) |
+| `tools/servo_log.py` | 서보 온도 · 부하 · PWM · 각 · 속도 · 전압을 CSV 로(`logs/`, 기본 `joints_v24.yaml` · 10 Hz). 쓰기는 하나도 안 함 — 토크가 켜져 있든 꺼져 있든 그대로 |
 | `tools/bus_timing.py` | 통신 속도별 제어 주기 표 출력(하드웨어 필요 없음) |
 | `tools/imu_check.py` | IMU 펌웨어 확인: PING 200, 몸통 · 칩 축 값 실시간 출력, 서보 읽기 · IMU 읽기 시간(토크는 안 건드림) |
 | `tools/imu_level.py` | IMU 수평 영점 보정: 몸통을 수평으로 잡고 중력 방향을 재서 `imu.r_level` 저장, 장착 기울기 경고(3.1절, 토크는 안 건드림) |
@@ -270,6 +273,8 @@ with DxlBus("/dev/kitoru_opencr", 1_000_000, {"R_knee": (4, "XM430-W350")}) as b
 
 ## 6. 처음 켤 때 안전 순서
 
+**v24 몸(PRINT_v4)은 아래 명령마다 `--config config/joints_v24.yaml` 를 붙입니다**(안 붙이면 v23 표를 읽습니다, `servo_log.py` 만 v24 가 기본). 한쪽 다리만 붙였으면 `--joints R_hip_yaw,R_hip_roll,R_hip_pitch,R_knee,R_ankle_pitch,R_ankle_roll` 도 붙입니다. 조립하며 생긴 일은 `../docs/BUILD_LOG_v24.md` 에 적습니다.
+
 비상정지는 「배터리 커넥터 뽑기 · OpenCR 전원 스위치」입니다. 손이 닿는 곳에 둡니다. 소프트웨어 비상정지(`Robot.emergency_stop()`, ID 254 로 토크 끄기 한 패킷)는 그다음입니다.
 
 - **물리 비상정지(전원 스위치)가 토크를 끄는 유일한 보장입니다.**
@@ -338,12 +343,12 @@ with DxlBus("/dev/kitoru_opencr", 1_000_000, {"R_knee": (4, "XM430-W350")}) as b
 ```python
 from kitoru_hw.joints import load_config
 from kitoru_hw.robot import Robot
-from kitoru_hw.policy_io import PolicyIO
+from kitoru_hw.policy_io import PolicyIO, policy_joint_order
 
-with Robot(load_config("config/joints_v20.yaml")) as robot:
+with Robot(load_config("config/joints_v24.yaml")) as robot:   # v24 몸 · v24 정책
     robot.start_monitor()          # 서보에서 온도 · 전압 한계를 읽음
     robot.arm(profile_velocity=100, profile_acceleration=0, watchdog_ms=100)  # 첫 시험: 100 × 0.229 rpm = 2.4 rad/s 상한, 가속 제한 없음, 100 ms 끊기면 멈춤
-    io = PolicyIO(robot, imu=my_imu)
+    io = PolicyIO(robot, imu=my_imu, policy_joints=policy_joint_order("<kitoru-rl>/deploy/getup_v24_ft2_s1"))  # 표와 정책 관절이 다르면 여기서 멈춤
     for step in range(...):
         obs = io.observe()         # {"q": [17], "dq": [17], "imu": {...} 또는 None, "time": …}
         io.act(policy(obs))        # 목표 각 17개, YAML 순서, 라디안. 작업 범위로 잘림

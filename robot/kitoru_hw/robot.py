@@ -14,7 +14,7 @@ from typing import Dict, Iterable, List, Mapping, Optional
 from . import control_table as ct
 from .dxl_bus import DxlBus
 from .joints import RobotConfig
-from .safety import Event, SafetyMonitor, SafetyStop, apply_pair_limits, clip_to_limits
+from .safety import Event, SafetyMonitor, SafetyStop, apply_curve_limits, apply_pair_limits, clip_to_limits
 
 SAVED_REGISTERS = ("PROFILE_ACCELERATION", "PROFILE_VELOCITY", "GOAL_POSITION", "GOAL_PWM")
 WATCHDOG_UNIT_MS = 20
@@ -214,14 +214,16 @@ class Robot:
 
     def command_positions(self, positions_rad: Mapping[str, float], use_work: bool = False,
                           max_step_rad: Optional[float] = None) -> List[str]:
-        """Clip to software and pair limits and to max_step_rad from the previous command, then send
-        one Sync Write per bus. Returns the clipped joint names (and pair limit names)."""
+        """Clip to software, pair and curve limits and to max_step_rad from the previous command, then send
+        one Sync Write per bus. Returns the clipped joint names (and pair / curve limit names)."""
         if not self.armed:
             raise RuntimeError("Call arm() before commanding motion")
         if set(positions_rad) != set(self.armed):
             raise ValueError(f"Provide a target for every armed joint: {', '.join(self.armed)}")
         clipped, changed = clip_to_limits(positions_rad, self.joints, use_work, self.config.require_soft_limits)
         clipped, pairs = apply_pair_limits(clipped, self.config.pair_limits, self.joints)
+        clipped, curves = apply_curve_limits(clipped, self.config.curve_limits)
+        pairs += curves
         step = self.max_step_rad if max_step_rad is None else max_step_rad
         for name, angle in clipped.items():
             last = self.last_command[name]
@@ -229,6 +231,18 @@ class Robot:
                 clipped[name] = last + math.copysign(step, angle - last)
                 if name not in changed:
                     changed.append(name)
+        # The step guard moves both joints of a curve at their own pace, so a pose that was under the curve at the
+        # target can be over it at the stepped hip angle (e.g. hip 40 -> 60, knee 112 -> 72: the knee lags). Then keep
+        # the hip where it was this cycle and bring the knee down to the curve at that hip, as far as the step allows.
+        for curve in self.config.curve_limits:
+            if not curve.enabled or curve.x not in clipped or curve.y not in clipped:
+                continue
+            if clipped[curve.y] > curve.upper(clipped[curve.x]) + 1e-9:
+                last_x, last_y = self.last_command[curve.x], self.last_command[curve.y]
+                clipped[curve.x] = last_x
+                clipped[curve.y] = max(min(clipped[curve.y], curve.upper(last_x)), last_y - step)
+                if curve.name not in pairs:
+                    pairs.append(curve.name)
         ticks = {name: self.target_tick(name, angle) for name, angle in clipped.items()}
         for bus_name, group in self._group(ticks).items():
             self.buses[bus_name].sync_write("GOAL_POSITION", {name: ticks[name] for name in group})

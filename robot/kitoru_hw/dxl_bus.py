@@ -13,6 +13,11 @@ from dynamixel_sdk import COMM_SUCCESS, GroupSyncRead, GroupSyncWrite, PacketHan
 
 from . import control_table as ct
 
+try:
+    import fcntl  # Linux / Jetson; Windows has no fcntl and already refuses a second open of a COM port
+except ImportError:  # pragma: no cover
+    fcntl = None
+
 
 class DxlError(RuntimeError):
     """Servo answered with an error, or the bus is in a state we refuse to use."""
@@ -77,6 +82,7 @@ class DxlBus:
             raise DxlDisconnected(f"Could not open {self.port.port_name} at {self.baud} baud")
         self.is_open = True
         try:
+            self._lock_port()
             time.sleep(self.settle_s)
             if check_models:
                 for name, (motor_id, model) in self.motors.items():
@@ -90,6 +96,18 @@ class DxlBus:
             self.close()
             raise
         return self
+
+    def _lock_port(self):
+        """Linux lets two programs open one tty; their packets then mix and the controller drops torque.
+        Take an exclusive advisory lock on the serial file (released when the port closes)."""
+        ser = getattr(self.port, "ser", None)
+        if fcntl is None or ser is None or not hasattr(ser, "fileno"):
+            return  # fake ports in the tests
+        try:
+            fcntl.flock(ser.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise DxlError(f"{self.port.port_name} is in use by another program (servo tool, policy loop or "
+                           "servo_log.py); stop it first") from error
 
     def close(self):
         if self.is_open:

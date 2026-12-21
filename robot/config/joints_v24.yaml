@@ -1,0 +1,387 @@
+# 키로 서보 관절 표 — v24 몸(PRINT_v4) 용. 2026-12-22 joints_v20.yaml(v23 몸)을 바탕으로 새로 만듦. 옛 표는 그대로 둔다(v3 몸 · v23 정책용).
+# 서보가 도는 관절 17개: 다리 12, 머리 끄덕임 1(v24 는 크랭크 없이 서보가 머리를 바로 돌림 — 이름 nod_crank → head_nod), 팔 흔들기 2, 팔꿈치 2.
+# 관절 순서 = 정책의 관측 · 행동 순서. v24 정책(kitoru-rl deploy/getup_v24_ft2_s1/obs_layout_check.json joint_order,
+#   walk_v24_ft_s0 · walk_v24_mixm2_s1 DEPLOY.md 「서보 17개의 차례는 같습니다」)과 같다:
+#   R_hip_yaw R_hip_roll R_hip_pitch R_knee R_ankle_pitch R_ankle_roll, L_ 같은 여섯, head_nod, R_arm_swing R_elbow L_arm_swing L_elbow
+#   PolicyIO(..., policy_joints=policy_joint_order(<배포 폴더>)) 로 부르면 이 순서가 정책과 다를 때 켜지지 않는다.
+#
+# - 서보 17개 모두 XL430-W250 (소유자 결정, 바꾸지 않음).
+# - id · direction · zero_offset 은 조립 후 정하는 값이다. 지금은 자리표시다(id 는 v20 표와 같은 자리).
+#   그래서 모든 관절이 calibrated: false 이고, false 인 관절은 토크를 켜지 않는다(README 6절).
+# - 각도는 라디안, 로봇 기준(방향 · 영점 적용 뒤). 변환: raw = 2048 + zero_offset + direction · θ · 4096/(2π)
+# - 각도 부호 · 영점은 시뮬 모델 sim/model/kitoru_v24_rl.xml(= kitoru-rl assets/kitoru_v24)과 같다: 모든 관절 0 = 서 있는 자세.
+# - soft_limit_rad: 명령을 여기로 자른다. null 이면 그 관절은 명령을 거부한다. v24 형상에서 처음 닿는 각(out24/COMPARE_v3_v24.md
+#   「관절이 처음 닿는 각」)보다 안쪽이다. 머리만 새 값이고, 나머지 16개는 v20 표(v23 형상) 값을 그대로 둬서 v24 에서는 여유가 더 있다.
+# - work_limit_rad: 정상 운용 범위. 정책 출력은 기본으로 여기로 자른다(PolicyIO clip_to_work).
+#   v24 일어나기 정책이 학습 때 목표를 자른 범위(getup_v24_ft2_s1/obs_layout_check.json ctrl_range_deg)와 같다 — 16개는 v20 표와 같고 머리만 다르다.
+# - 두 한계 모두 실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시 넣는다.
+# - bus 는 직렬 포트 하나(OpenCR). connector 는 배선 단자 이름일 뿐이다 — OpenCR 의 TTL 단자 셋은
+#   한 Dynamixel 포트(Serial3)에 나란히 붙는 것으로 본다 [확인 필요: 공식 문서에 문장은 없음].
+#   그래서 ID 17개는 모두 달라야 한다.
+# - 귀는 v24 에서 머리에 고정이라 관절이 없다.
+
+require_soft_limits: true
+
+buses:
+  opencr:
+    port: /dev/ttyACM0   # Jetson 은 README 의 udev 규칙으로 /dev/kitoru_opencr 고정 이름을 쓸 수 있다
+    baud: 1000000        # 서보 Baud Rate(8) 와 같아야 한다
+    latency_timer_ms: 4  # SDK 답 기다림 = 선 위 시간 + 2 × 이것 + 2 ms. 기본 16(FTDI 용)이면 답 하나 놓칠 때 약 34 ms 멈춤 → 명령 지연이
+                         # 50 ms 낭떠러지(kitoru-rl fullseq: 70 ms 에서 끝까지 16 %)에 가까워짐. OpenCR 은 USB CDC 라 4 로 줄임 [확인 필요: 실물에서
+                         # 정상 주기에 시간 초과가 안 나는지 — 나면 6–8 로]
+
+safety:
+  fall_tilt_deg: 25        # BATTERY_6000.md: 몸통 기울기 25° 넘으면
+  fall_confirm_cycles: 2   # 25° 를 2 주기(40 ms) 연속 넘으면 감지 — 오감지 0.8–1.3 → 0.4 %, 놓침 0 % (kitoru-rl DEPLOY 6-11, 최종 규칙)
+  fall_goal_pwm: 265       # 885 × 0.3, Goal PWM(100) 으로 (PWM Limit(36) 은 EEPROM 이라 토크 켠 채 못 씀)
+  # 넘어짐 기어 보호 [시뮬 실측, kitoru-rl docs/branches/getup.md 2026-11-29]: 25° 감지 뒤 140 ms 안에 걸리면 닿은 뒤 관절 최대 토크
+  # 중앙 1.07 → 0.41 N·m. safety_step() 을 제어 주기마다(20 ms) 부르고 감지 → PWM 쓰기를 60 ms 안에(여유 2배 넘음).
+  # PWM 0.3배는 전압 상한이라 움직이는 중에는 역기전력만큼 토크 0.3배보다 더 작다 → 시뮬의 토크 상한 0.3배보다 보수적 [추정].
+  normal_goal_pwm: 885
+  low_voltage_stop_v: 10.8 # 셀당 3.6 V. 서보 힘 허용 폭 = 정격 0.8배 이상(kitoru-rl 43aeab6) ≈ 9.6 V [추정, e-manual 직선] → 10.8 V 는 약 0.96배. 실물 전압별 정지토크로 다시
+  low_voltage_warn_v: 11.1 # [추정] 경고만
+  voltage_debounce: 3      # 연속 3번 낮을 때만 정지 (걷는 중 순간 처짐 거르기)
+  max_step_deg: 7          # 명령 한 번에 직전 명령에서 움직일 수 있는 최대 각. XL430 무부하 5.97 rad/s × 20 ms ≈ 6.8°(정지토크 ÷ kp = 6.3° 보다 커서 일어나기 힘을 안 깎음)
+  full_charge_v: 12.6      # Max Voltage Limit(32) 이 이보다 낮으면 경고 (XL430 기본 14.0 V)
+  temp_warn_margin_c: 10   # Temperature Limit(31) − 10 °C 에서 경고 (XL430 72 → 62 °C)
+  temp_stop_margin_c: 3    # 한계 − 3 °C 에서 정지 (서보가 스스로 꺼지기 전에)
+
+# OpenCR 보드 IMU(ICM-20648). 펌웨어 robot/firmware/opencr_bridge_imu 가 가상 ID 로 답한다(README 3절).
+# 회전행렬은 v_몸통 = r_level · r_body_board · r_board_chip · v_칩. 열이 「보드(칩) 축을 몸통(보드) 좌표로 쓴 것」이다.
+imu:
+  virtual_id: 200            # 펌웨어 VIRTUAL_ID 와 같아야 하고, 서보 ID 와 겹치면 안 된다
+  r_body_board:              # 설계(code_v17/build17.py oc_box): 보드 x → 몸통 +y, 보드 y → 몸통 −z, 보드 z → 몸통 −x
+    - [0.0, 0.0, -1.0]
+    - [1.0, 0.0, 0.0]
+    - [0.0, -1.0, 0.0]
+  r_board_chip:              # [확인 필요] 칩 축 ↔ 보드 축. 실물 첫 확인 ②③ 에서 정한다
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+  # 수평 영점 보정 결과 — 몸통을 수평으로 잡고 `tools/imu_level.py --save` 가 아래 세 줄만 고쳐 쓴다(단위행렬 = 보정 전).
+  # 장착 기울기 3° 이내 권장(걷기 c431abb: 2.9° 속도 오차 ×1.08, 5° ×1.22–1.28) · kitoru-rl f5c7c29 deploy/getup_t44_s1/DEPLOY.md 9절, 중력 방향 치우침
+  # 약 7° 에서 일어나기 98 %, 약 14° 에서 59–60 % [시뮬 실측]. 15° 넘으면 도구가 저장을 거부한다.
+  r_level:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+
+# (v24) safety · imu · duty 절은 v20 표에서 그대로 옮겼다 — 값은 v22 · v23 정책의 시뮬 결과다. v24 정책으로 다시 잰 값이 오면 여기만 고친다.
+# 걷기 : 쉬기 운용 비율 — 아직 코드가 읽지 않는 기록(실물 열 측정 뒤 TemperatureGuard 와 함께 쓴다).
+# 출처 kitoru-rl 8808d46 docs/branches/robust.md 「견딜 수 있는 걷기 비율」 [시뮬 실측 + 열 한계 추정]:
+# 가장 센 관절 RMS ≤ 0.47 N·m [추정] 이 되는 걷는 시간 비율, RMS² = w·걷기² + (1−w)·쉴 때², 열 시간 상수 안에서 번갈아.
+# 앉고 일어서는 비용은 빠짐. 실물 Present Temperature 기록으로 다시 맞춘다.
+duty:
+  # 2026-11-29 2차 정정(kitoru-rl 5697652, DEPLOY.md 6-1절): 세계 512개 중 90 % 가 80 °C 안인 값(앞 25/50/30 % 는 평균 개체).
+  # 서서 쉬기, 관절별 1차 열 모델 [추정: RMS 0.47 에서 80 °C, 시간상수 180 s, 주위 25 °C]. 0.3 m/s 개체별 최대 관절 RMS 중앙 0.92,
+  # p90 1.04 N·m. 꼬리 일부는 시뮬이 회전자 관성을 관절마다 0.5–2.0배로 흔든 몫 — 실물 서보 차이가 작으면 너그러워짐.
+  # 실물 열 시간상수를 재면 다시 계산(60 s 면 더 빡빡, 300 s 면 여유).
+  # 11-30 정정 확정(kitoru-rl 걷기 DEPLOY 8절 · fullseq.md, 30분 연속 예행: 합친 실물 차이 A + 배터리 방전 서보 힘 1.0 → 0.85,
+  # 세계 128, 열 상수 [추정]): 0.3 m/s 는 「한 번에 4 초 이하 걷고 26 초 이상 서서 쉬기(주기 30 초 이상), 비율 13 % 이하」.
+  # 가장 뜨거운 서보 25 °C 에서 p50 67 · p90 73 · p99 81 °C(80 °C 넘는 로봇 1.7 %), 30분 넘어짐 없음 93 %, 밀린 뒤 회복 97 %.
+  # 같은 12–13 % 라도 30 초 걷고 220 초 쉬면 p50 85 · p90 101 °C — 한 번에 길게 걷는 쪽이 뜨거움(첫 주기 +30 K 대 +4 K).
+  # 더운 날(기기 안 40 °C)은 시뮬로 확정 못 함 — 실물 실측 뒤 다시 정함(kitoru-rl DEPLOY 8절): 0.3 m/s 4 초 / 46 초(8.7 %)도 p90 83 °C
+  # (서 있는 동안 열 약 +31 K 이 남음), 0.1 m/s 6.8 초 / 30 초(23 %) p90 80 °C. 한 번 걷기를 4 초 밑으로 줄이면 오히려 뜨겁고 넘어짐이 늘어
+  # 쉬는 시간으로 비율을 줄인다. 실물 측정할 것: 서보 온도 궤적(걷기 · 서 있기), 서 있기 전력.
+  # 0.1 m/s: 9.6 초 걷고 20.4 초 쉬기, 32 % — 25 °C p50 66 · p90 74 · p99 80 °C, 30분 넘어짐 없음 99 %, 밀린 뒤 회복 99 %.
+  # 옆걸음: 5.4 초 걷고 24.6 초 쉬기, 18 % — 25 °C p50 55 · p90 61 °C, 40 °C 에서도 p90 76 °C. 옆걸음 정책은 명령 0.05 m/s 의 68 % 만
+  # 옆으로 가고 앞으로 약 0.02 m/s 밀림.
+  # 열 상수가 추정이므로 실물 우선 규칙: 가장 뜨거운 서보 Present Temperature 가 rest_temp_c 를 넘으면 걷기를 멈추고 쉰다.
+  # 12-01 kitoru-rl 9965757 (docs/branches/fullseq.md, walk_servo_s0, 정지토크 감소 · 배터리 0.96, 세계 128, 시드 0, 열 상수 [추정]):
+  # 서서 쉬기로는 4 / 26 초 규칙도 넘어짐 없이 69 %(기준 90 %) — 서 있기만 해도 약 56 °C. 제안 = 눕기 쉬기(아래 lie_rest, 90.6 %).
+  # 12-01 2차 kitoru-rl 7cffda7: 온도 규칙 그대로(65 °C 또는 25 초 걷기 → 쉬기, 45 °C 에서 다시) 시드 0 · 1 넘어짐 없이 94.5 / 94.5 %,
+  # 0.8배 밑 세계 0 %, 걷는 시간 15 %(주위 40 °C 94.5 / 95.3 %, 쉬기 약 310 초 · 걷기 6.5 %). 60 °C 면 97.7 / 96.9 %(여유), 70 °C 는 0.8배 밑 10.2 / 11.7 % 로 불합격.
+  rest_temp_c: 65            # 12-01 70 → 65 (0.8배 지키는 상한 64 °C 어림과 위 제안)
+  lie_rest:                  # [시뮬 시드 0 · 1 통과 7cffda7 · 코드가 아직 안 읽음]
+    enter_temp_c: 65         # 가장 뜨거운 서보가 닿거나 한 번에 25 초 걸으면 걷기 멈춤 → 서서 1 초 → 2.5 초에 눕는 자세 → 토크 끔(앉아서 끄면 납작하게 눕는다)
+    resume_temp_c: 45        # 식으면(주위 25 °C 약 130 초) 토크 켬 → 일어나기 정책 → 다시 걷기. 쉬기마다 일어나기 실패 약 1 %
+    resume_temp_c_hot: 55    # 주위 40 °C 일 때(주위 + 15 K): 넘어짐 없이 94–97 % 통과, 걷는 시간 6.5 → 9.4 % [시뮬, kitoru-rl b83ffd2 fullseq.md]
+    max_walk_s: 25           # 한 번에 40 초 이상 걸으면 0.8배 밑으로(40 초 89 %, 60 초 88 %)
+    cycle_s: [25, 150]       # 걷기 : 쉬기(내려가고 일어나는 약 15 초 포함), 걷는 시간 약 13 %. 주위 40 °C 에서는 79 %
+  walk_bout_s:              # 한 번에 걷는 시간 상한 / 그 뒤 서서 쉬는 시간 하한
+    v0p3: [4.0, 26.0]
+    v0p1: [9.6, 20.4]
+    sidestep: [5.4, 24.6]
+  max_walk_fraction:
+    v0p3: 0.13               # 0.3 m/s — 걷는 시간 비율(4 초 / 30 초 주기로)
+    v0p1: 0.32               # 0.1 m/s(9.6 초 / 30 초 주기로)
+    sidestep: 0.18           # 옆걸음(5.4 초 / 30 초 주기로)
+  max_continuous_walk_s:
+    v0p3: 4
+    v0p1: 9.6
+    sidestep: 5.4
+  max_walk_fraction_40c:     # 기기 안 40 °C 쯤일 때 [어림, 시뮬로도 80 °C 근처] — 온도 규칙(hot_rest_temp_c)이 먼저
+    v0p3: 0.087              # 4 초 걷고 42 초 쉬기
+    v0p1: 0.23               # 6.8 초 걷고 23.2 초 쉬기
+    sidestep: 0.18
+  hot_rest_temp_c: 80        # 더운 날 쉬기 시작 온도 상한(평소 rest_temp_c 70)
+  avg_power_w: [27, 30]      # 옛 비율(5 초 RMS) 운용 평균 총 전력, 207 kJ 로 114–127 분 — 새 비율로는 다시 계산 전
+  # 11-30 걷기 기본 symact s0 속도별 곡선(kitoru-rl robust.md 「속도별 곡선」, DEPLOY.md 8절 [계산, 열 상수 추정]): 열 규칙 아래 시간 평균
+  # 이동 속도는 0.15 m/s 이상 어느 속도든 0.05–0.066 m/s 로 거의 같고, 1 m 당 에너지는 0.3 m/s 188–196 J · 0.1 m/s 274–283 J.
+  # 12 V 6000 mAh 80 %: 걷고 쉬기로 약 130–138 분, 0.3 m/s 510–550 m · 0.1 m/s 350–440 m → 멀리 가려면 0.3 m/s 로 짧게 걷고 쉬기.
+  preferred_walk_speed_mps: 0.3
+  # 방향 흐름: 돌기 명령 0 이어도 ±2 °/s(60 s 면 ±120°) — 주로 좌우 회전자 관성 차. 바깥 고리 wz = clip(1.0·(목표 yaw − yaw), ±0.3 rad/s)
+  # 로 흔들기 세계 yaw 오차 평균 98° → 1.6°(최악 15°), 넘어짐 0. 자이로 치우침 · 지연 시험은 진행 중(kitoru-rl DEPLOY.md 8절).
+  yaw_hold_gain: 1.0
+  yaw_hold_max_wz: 0.3
+  # 일어나기 발바닥 마찰: 0.4 에서 99 %, 0.3 에서 86–88 % — 발바닥에 고무 패드(마찰 0.4 이상).
+  # 첫 실물 정책 res_sl2_hh 시드 0(kitoru-rl robust.md 맨 위, model_1898). 제자리 돌기는 한계 안. 10 mm 넘는 문턱은 피함(넘어짐 56–96 %).
+  # 일어나기 시도 조건 [추정]: 시험 44 는 서보 힘 0.8배 94–99 %, 0.7배 44–67 %, 0.6배 1 % 미만(kitoru-rl f14a575).
+  # 정지 토크 ∝ 전압 ÷ 코일 저항. 11.1 V = 12.6 V 의 0.88배, 코일 50 °C 면 저항 약 +10 % → 합쳐 약 0.8배.
+  # 11-30 전압 규칙 검토(kitoru-rl 7a49b15 DEPLOY.md 9-3절, 마찰 0.4 + 관측 지연 20 ms 공통 [시뮬 실측]): 서보 0.8배 + 명령 지연
+  # 30 ms 93.8 · 94.7 %, 50 ms 57.8 · 60.7 % / 0.9배 + 30 ms 98.8 · 99.5 %, 50 ms 74.7 · 82.0 %. 지연 20 ms 차이가 서보 0.1배보다 커서
+  # 전압 규칙은 그대로 두고 명령 지연(쓰기 → 서보가 움직이기 시작, tools/cmd_latency.py)을 30 ms 이하로 지킨다. 넘으면 kitoru-rl 에 알림.
+  max_cmd_latency_ms: 30
+  # 일어나기 단계 시간 한도(kitoru-rl DEPLOY.md 9-5절): 약한 서보 · 지연에서 중앙 3.3–5.0 초, 꼬리는 10 초를 넘음.
+  # 10 → 20 초로 거친 조건 일어나기 85–91 → 97–100 %, 전체 예행 끝까지 76–80 → 93–95 % [시뮬]. 정상은 누움 3.8 초.
+  getup_timeout_s: 20
+  getup_min_v: 11.1          # 이보다 낮으면 일어나기 대신 누워서 기다림 · 충전
+  getup_max_temp_c: 50       # 다리 서보 중 가장 뜨거운 것이 이보다 높으면 식힌 뒤 시도
+
+# 짝 관절 제한: lo <= coef[0]·q[a] + coef[1]·q[b] <= hi. 관절 하나 한계로는 못 거는 충돌용.
+# v24 값은 sim/model/kitoru_v24_rl.xml 충돌 모양으로 잼(2026-12-22, 다른 관절 0°) — 충돌 모양은 실제 형상보다 조금 일찍 닿아 보수 쪽.
+# 닿는 곳은 모두 두 발목 아래끼리(R_ankle_low · L_ankle_low). 여유는 다른 한계처럼 1.5°.
+pair_limits:
+  - name: hip_yaw_pair
+    a: R_hip_yaw
+    b: L_hip_yaw
+    coef: [1.0, -1.0]          # q_R - q_L: 두 다리를 같이 안쪽 뒤로(R −, L +) 돌리면 발목끼리 닿음
+    # v24: 같이 10.25° 씩(합 20.5°)에서 처음 닿음 → 합 −(20.5 − 1.5) = −19.0° 까지. 한 다리만 안쪽은 21.5°(형상으로는 33.6°)라
+    # 한 관절 한계 14.9° 로 충분. v23 은 합 −14.3° 였음. 바깥쪽(R +, L −)은 한 관절 한계 20° 씩이면 닿지 않음
+    range_rad: [-0.33161, 0.75000]
+    enabled: true
+  - name: hip_roll_pair
+    a: R_hip_roll
+    b: L_hip_roll
+    coef: [1.0, -1.0]          # q_R - q_L: 두 다리를 같이 안쪽으로(R +, L −) 모으면 발목끼리 닿음
+    # v24: 같이 2.75° 씩(합 5.5°)에서 처음 닿음 → 합 5.5 − 1.5 = 4.0° 까지(v23 은 2.74°). 한 다리만 안쪽은 5.25° 라 한 관절 한계 2° 그대로
+    range_rad: [-0.95000, 0.06981]
+    enabled: true
+  # 고관절 요를 안쪽 뒤로 돌린 채 롤을 안쪽으로: 요 0 에서 5.25°, 요 −7.5 에서 3.25°, 요 −14.9 에서 1.5° 에 닿음 →
+  # 롤 − 0.26·요 <= 5.25 − 1.5 = 3.75°(세 점 모두 1.5° 넘게 안쪽). v23 은 2.78° 였음
+  - name: R_hip_yaw_roll
+    a: R_hip_yaw
+    b: R_hip_roll
+    coef: [-0.26, 1.0]
+    range_rad: [-1.0, 0.06545]
+    enabled: true
+  - name: L_hip_yaw_roll
+    a: L_hip_yaw
+    b: L_hip_roll
+    coef: [0.26, -1.0]         # 왼쪽은 부호가 거울(요 + 가 안쪽 뒤, 롤 − 가 안쪽)
+    range_rad: [-1.0, 0.06545]
+    enabled: true
+
+# 곡선 한계: q[y] <= 표(q[x]) — 칸 사이는 직선, 표 끝 밖은 끝 값. 직선 하나로 못 거는 충돌용. y 만 자르고 x 는 그대로 둔다.
+# 무릎을 고관절 피치에 따라 어디까지 굽힐 수 있나(v24, docs/REVIEW_20261220.md 2번). 표는 sim/knee_hip_curve_v24.py 가 만든다
+# (sim/model/knee_hip_curve_v24.json, 충돌 모양 · 다른 관절 0° · 4° 칸마다 양옆 칸까지 가장 먼저 닿는 각 − 1.5°).
+# 충돌 모양은 정강이 대 고관절 롤 · 허벅지를 안 보므로 실제 형상 값(고관절 −110 · −60 · +30 · +60°)과 견줘 3.2–6.3° 안쪽인 것을 확인했다.
+# 걸음 제한(max_step)이 고관절을 곡선 위로 데려가면 그 주기는 고관절을 멈추고 무릎을 먼저 내린다(robot.py command_positions).
+# 고관절 0 근처는 무릎 117° 까지 되지만, 다리를 뒤로 젖히면(+) 발 · 발목이 몸통에 닿아 빨리 줄어든다: +44° 에서 90°, +88° 에서 36.5°, +114.5° 에서 6.2°.
+# 앞으로 굽히면(−) 102.5–112° 에서 정강이 · 발목이 고관절 부품에 닿는다.
+# **아직 꺼 둔다(enabled: false).** 켜기 전에 kitoru-rl 이 이 한계를 정책 목표에 걸고 v24 일어나기를 다시 잰다(시드 0 · 1).
+#   까닭: 정책은 힘을 내려고 목표를 멀리 준다(일어나기 기록에서 명령은 고관절 113° · 무릎 116° 를 자주 줌, 실제 다리는 떨어져 있었음).
+#   이 표는 명령 각으로 자르므로 켜면 무릎 힘이 줄 수 있다. 일어나기가 합격선 아래로 떨어지면 한계 대신 학습 쪽에서 푼다.
+#   v24 일어나기 정책은 실제 각으로 고관절 89° · 무릎 41° 까지 가서 이 곡선(89° 에서 41° 닿음)에 닿을 듯했다(오른 3/50, 누운 자세 한 번).
+curve_limits:
+  - name: R_knee_by_hip_pitch
+    x: R_hip_pitch
+    y: R_knee
+    enabled: false
+    table_deg: [               # [고관절 피치 °, 무릎 최대 °]
+      [-118, 113.2], [-116, 111.7], [-112, 109.7], [-108, 107.7], [-104, 105.5], [-100, 103.2],
+      [-96, 102.5], [-92, 102.5], [-88, 103], [-84, 103.7], [-80, 104.5], [-76, 104.7],
+      [-72, 105.2], [-68, 105.5], [-64, 105.5], [-60, 105.2], [-56, 104.7], [-52, 104.2],
+      [-48, 103.7], [-44, 102.7], [-40, 102.5], [-36, 102.5], [-32, 103.2], [-28, 105],
+      [-24, 107], [-20, 109.2], [-16, 111.2], [-12, 112.2], [-8, 113], [-4, 113.7],
+      [0, 114.2], [4, 114.7], [8, 114.2], [12, 113], [16, 112.5], [20, 112.5],
+      [24, 112.5], [28, 112.5], [32, 112.5], [36, 112], [40, 111.7], [44, 90],
+      [48, 86], [52, 81.7], [56, 77.2], [60, 72.2], [64, 67.2], [68, 64.2],
+      [72, 60.2], [76, 53.2], [80, 45.5], [84, 40.5], [88, 36.5], [92, 32.2],
+      [96, 27.7], [100, 22.7], [104, 17.5], [108, 12], [112, 9.2], [114.5, 6.2]]
+  - name: L_knee_by_hip_pitch  # 왼다리는 시뮬 축이 거울이라 같은 부호 · 같은 표(고관절 −100 · −60 · 0 · 40 · 60 · 89 · 110° 에서 오른다리와 같은 각에 닿음)
+    x: L_hip_pitch
+    y: L_knee
+    enabled: false
+    table_deg: [
+      [-118, 113.2], [-116, 111.7], [-112, 109.7], [-108, 107.7], [-104, 105.5], [-100, 103.2],
+      [-96, 102.5], [-92, 102.5], [-88, 103], [-84, 103.7], [-80, 104.5], [-76, 104.7],
+      [-72, 105.2], [-68, 105.5], [-64, 105.5], [-60, 105.2], [-56, 104.7], [-52, 104.2],
+      [-48, 103.7], [-44, 102.7], [-40, 102.5], [-36, 102.5], [-32, 103.2], [-28, 105],
+      [-24, 107], [-20, 109.2], [-16, 111.2], [-12, 112.2], [-8, 113], [-4, 113.7],
+      [0, 114.2], [4, 114.7], [8, 114.2], [12, 113], [16, 112.5], [20, 112.5],
+      [24, 112.5], [28, 112.5], [32, 112.5], [36, 112], [40, 111.7], [44, 90],
+      [48, 86], [52, 81.7], [56, 77.2], [60, 72.2], [64, 67.2], [68, 64.2],
+      [72, 60.2], [76, 53.2], [80, 45.5], [84, 40.5], [88, 36.5], [92, 32.2],
+      [96, 27.7], [100, 22.7], [104, 17.5], [108, 12], [112, 9.2], [114.5, 6.2]]
+joints:
+  R_hip_yaw:
+    id: 1  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL1
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-0.26005, 0.34907]  # -14.9 ~ 20.0 deg: v20 표 그대로(v23 안쪽 뒤 16.47 − 1.5). v24 형상은 안쪽 33.6 · 바깥 52.7 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.26005, 0.34907]  # -14.9 ~ 20.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  R_hip_roll:
+    id: 2  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL1
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-0.43633, 0.03491]  # -25.0 ~ 2.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.43633, 0.03491]  # -25.0 ~ 2.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  R_hip_pitch:
+    id: 3  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL1
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-2.05251, 1.99840]  # -117.6 ~ 114.5 deg = v23 형상에서 처음 닿는 각(v20 표 그대로 · v24 형상은 −119.5 / +119.6, 무릎 117.6) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-2.02633, 1.97222]  # -116.1 ~ 113.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  R_knee:
+    id: 4  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL1
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [0.00000, 2.05251]  # 0.0 ~ 117.6 deg = v23 형상에서 처음 닿는 각(v20 표 그대로 · v24 형상은 −119.5 / +119.6, 무릎 117.6) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [0.00000, 2.02633]  # 0.0 ~ 116.1 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  R_ankle_pitch:
+    id: 5  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL1
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-1.33343, 0.52360]  # -76.4 ~ 30.0 deg = v20 표 그대로(v2 발판 값). v24 발판(PRINT_v4 새로 뽑음)은 −95.4 / +30.9 에서 닿아 넓힐 수 있지만 작업 범위 −75 가 이미 안쪽이라 실물에서 잰 뒤에 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-1.30900, 0.52360]  # -75.0 ~ 30.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  R_ankle_roll:
+    id: 6  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL1
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-0.34907, 0.34907]  # -20.0 ~ 20.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.34907, 0.34907]  # -20.0 ~ 20.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  L_hip_yaw:
+    id: 7  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL2
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-0.34907, 0.26005]  # -20.0 ~ 14.9 deg: v20 표 그대로(v23 안쪽 뒤 16.47 − 1.5). v24 형상은 안쪽 33.6 · 바깥 52.7 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.34907, 0.26005]  # -20.0 ~ 14.9 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  L_hip_roll:
+    id: 8  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL2
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-0.03491, 0.43633]  # -2.0 ~ 25.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.03491, 0.43633]  # -2.0 ~ 25.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  L_hip_pitch:
+    id: 9  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL2
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-2.05251, 1.99840]  # -117.6 ~ 114.5 deg = v23 형상에서 처음 닿는 각(v20 표 그대로 · v24 형상은 −119.5 / +119.6, 무릎 117.6) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-2.02633, 1.97222]  # -116.1 ~ 113.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  L_knee:
+    id: 10  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL2
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [0.00000, 2.05251]  # 0.0 ~ 117.6 deg = v23 형상에서 처음 닿는 각(v20 표 그대로 · v24 형상은 −119.5 / +119.6, 무릎 117.6) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [0.00000, 2.02633]  # 0.0 ~ 116.1 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  L_ankle_pitch:
+    id: 11  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL2
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-1.33343, 0.52360]  # -76.4 ~ 30.0 deg = v20 표 그대로(v2 발판 값). v24 발판(PRINT_v4 새로 뽑음)은 −95.4 / +30.9 에서 닿아 넓힐 수 있지만 작업 범위 −75 가 이미 안쪽이라 실물에서 잰 뒤에 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-1.30900, 0.52360]  # -75.0 ~ 30.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  L_ankle_roll:
+    id: 12  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL2
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-0.34907, 0.34907]  # -20.0 ~ 20.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.34907, 0.34907]  # -20.0 ~ 20.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  head_nod:
+    id: 15  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL3
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-0.44506, 0.60214]  # -25.5 ~ 34.5 deg = v24 형상 처음 닿는 각 뒤 27 / 앞 36° − 1.5(out24/COMPARE_v3_v24.md) [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-0.34907, 0.48869]  # -20.0 ~ 28.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg · walk_v24_ft_s0 DEPLOY.md). − 가 뒤
+  R_arm_swing:
+    id: 13  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL3
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-1.91986, 1.91986]  # -110.0 ~ 110.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-1.91986, 1.91986]  # -110.0 ~ 110.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  R_elbow:
+    id: 16  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL3
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-2.26893, 2.26893]  # -130.0 ~ 130.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-2.26893, 2.26893]  # -130.0 ~ 130.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  L_arm_swing:
+    id: 14  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL3
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-1.91986, 1.91986]  # -110.0 ~ 110.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-1.91986, 1.91986]  # -110.0 ~ 110.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
+  L_elbow:
+    id: 17  # [조립 후 확정] 자리표시
+    model: XL430-W250
+    bus: opencr
+    connector: TTL3
+    direction: 1  # [조립 후 확정] 자리표시
+    zero_offset: 0  # [조립 후 확정] tick, tools/record_zero.py --save 가 씀
+    calibrated: false  # ID · 방향 · 영점을 사람이 확인한 뒤 true. false 면 arm 거부
+    soft_limit_rad: [-2.26893, 2.26893]  # -130.0 ~ 130.0 deg = 작업 범위와 같음 [실물 조립 뒤 손으로 돌려 닿는 각을 재서 다시]
+    work_limit_rad: [-2.26893, 2.26893]  # -130.0 ~ 130.0 deg = v24 정책이 목표를 자른 범위(getup_v24_ft2_s1 ctrl_range_deg)
