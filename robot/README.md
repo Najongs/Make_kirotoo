@@ -20,7 +20,7 @@ PC 나 Jetson Nano 에서 OpenCR(USB) 을 거쳐 Dynamixel X430 서보(XL430 · 
 | `kitoru_hw/opencr_imu.py` | OpenCR 보드 IMU 를 가상 ID 200 으로 읽어 몸통 기준 중력 방향 · 각속도로 바꿈(3.1절) |
 | `firmware/opencr_bridge_imu/` | OpenCR 펌웨어: 서보 패킷은 그대로 넘기고, ID 200 만 IMU 값으로 직접 답함(3.1절) |
 | `kitoru_hw/timing.py` | 제어 주기 계산식 |
-| `config/joints_v24.yaml` | **v24 몸(PRINT_v4) 관절 17개** — 머리가 `head_nod`(크랭크 없음), 짝 한계는 v24 값, 무릎 · 고관절 곡선 한계는 꺼 둠(시뮬 재측정 뒤 켬). 순서 = v24 정책 순서 |
+| `config/joints_v24.yaml` | **v24 몸(PRINT_v4) 관절 17개** — 머리가 `head_nod`(크랭크 없음), 짝 한계는 v24 값, 무릎 · 고관절 곡선 한계는 꺼 둠(켤지는 소유자, 켜면 일어나기 정책도 `kc2` 로 — `docs/KNEE_LIMIT_20261223.md`). 순서 = v24 정책 순서 |
 | `config/joints_v20.yaml` | v22 · v23 몸 관절 17개(파일 이름만 v20, 머리 `nod_crank`): v3 몸 · v23 정책용으로 그대로 둠 |
 | `config/bench_legacy.yaml` | 원본 시험대와 똑같은 설정(XL430 ID 6 · 7 · 12) |
 | `tools/read_demo.py` | 읽기만 / `--demo`(약 5° 움직였다 돌아옴) / `--rate`(읽기 속도 재기). 원본 기능 그대로 |
