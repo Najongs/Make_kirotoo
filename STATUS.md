@@ -6,7 +6,7 @@
 
 ## 자료 위치
 - **새 판 v24:** 뽑을 파일 `out24/PRINT_v4/`(18종 27개, 안내 `README.md`) · 조립도 `out24/assembly_drawing/kiro_v24_assembly.pdf` · 3D `out24/kiro_v24_assembly.stp` · v3 와 견준 표 `out24/COMPARE_v3_v24.md` · 설계 `out24/DESIGN_v24.md` · 코드 `code_v24/` · 시뮬 `sim/model/kitoru_v24.xml`(학습용 `_rl`)
-- 지금 뽑는 판 v3: `out20/PRINT_v3/`(55개, 설계 v23 · 고관절 반폭 36 mm), 조립도 `out20/assembly_drawing/kiro_v3_assembly.pdf` · 3D `out20/kiro_v3_assembly.stp`. 나사 · 구멍 지금 값은 그 README 맨 위 절과 `out20/BUY_LIST_v20.md` 2절. 옛 키트 `out20/LEG_PRINT_KIT_R.md` · `BODY_HEAD_PRINT_KIT.md`(날짜별 절이 쌓임, 아래 절 값은 낡음)
+- 앞 판 v3(더 안 뽑음): `out20/PRINT_v3/`(55개, 설계 v23 · 고관절 반폭 36 mm), 조립도 `out20/assembly_drawing/kiro_v3_assembly.pdf` · 3D `out20/kiro_v3_assembly.stp`. 나사 · 구멍 지금 값은 그 README 맨 위 절과 `out20/BUY_LIST_v20.md` 2절. 옛 키트 `out20/LEG_PRINT_KIT_R.md` · `BODY_HEAD_PRINT_KIT.md`(날짜별 절이 쌓임, 아래 절 값은 낡음)
 - 설계 `code_v17/build20.py`(다리) · `build21_body.py`(몸통 · 머리), 팔 `out21_arm/`. 시뮬 `sim/`(mujoco 4.0.1, `sim/.venv`), v23 모델 `sim/model/kitoru_v23.xml`
 - 서보 제어 `robot/`(README 6절 = 실물 첫 순서, 시험 124 통과). 관절 표 **v24 몸 `robot/config/joints_v24.yaml`**(머리 `head_nod`) · v23 몸 `joints_v20.yaml`. 서보 기록 `robot/tools/servo_log.py`(읽기만) · 조립 기록 `docs/BUILD_LOG_v24.md`
 - 품질 검토 · 논문화 · 확장 `docs/QUALITY_PAPER_20261209.md` · 옛 현황판 전문 `docs/STATUS_LOG.md` · 인계 `HANDOVER.md`
