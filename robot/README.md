@@ -20,7 +20,7 @@ PC 나 Jetson Nano 에서 OpenCR(USB) 을 거쳐 Dynamixel X430 서보(XL430 · 
 | `kitoru_hw/opencr_imu.py` | OpenCR 보드 IMU 를 가상 ID 200 으로 읽어 몸통 기준 중력 방향 · 각속도로 바꿈(3.1절) |
 | `firmware/opencr_bridge_imu/` | OpenCR 펌웨어: 서보 패킷은 그대로 넘기고, ID 200 만 IMU 값으로 직접 답함(3.1절) |
 | `kitoru_hw/timing.py` | 제어 주기 계산식 |
-| `config/joints_v24.yaml` | **v24 몸(PRINT_v4) 관절 17개** — 머리가 `head_nod`(크랭크 없음), 짝 한계는 v24 값, 무릎 · 고관절 곡선 한계는 꺼 둠(켤지는 소유자, 켜면 일어나기 정책도 `kc2` 로 — `docs/KNEE_LIMIT_20261223.md`). 순서 = v24 정책 순서 |
+| `config/joints_v24.yaml` | **v24 몸(PRINT_v4) 관절 17개** — 머리가 `head_nod`(크랭크 없음), 짝 한계는 v24 값, 무릎 · 고관절 곡선 한계는 꺼 둠(실물에 일어나기를 처음 올릴 때 정책 `kc2` 와 같이 켬, 소유자 12-23 — 차례는 `docs/KNEE_LIMIT_20261223.md`). 순서 = v24 정책 순서 |
 | `config/joints_v20.yaml` | v22 · v23 몸 관절 17개(파일 이름만 v20, 머리 `nod_crank`): v3 몸 · v23 정책용으로 그대로 둠 |
 | `config/bench_legacy.yaml` | 원본 시험대와 똑같은 설정(XL430 ID 6 · 7 · 12) |
 | `tools/read_demo.py` | 읽기만 / `--demo`(약 5° 움직였다 돌아옴) / `--rate`(읽기 속도 재기). 원본 기능 그대로 |
@@ -340,7 +340,11 @@ with DxlBus("/dev/kitoru_opencr", 1_000_000, {"R_knee": (4, "XM430-W350")}) as b
 
 ## 8. 정책(강화학습) 연결 자리
 
+아래는 일어나기(`getup_v24_kc2_s0`) 꼴입니다. **올리기 전에 `docs/KNEE_LIMIT_20261223.md` 「실물에 일어나기를 처음 올릴 때」를 차례대로 합니다** — 이 정책은 무릎 곡선 한계를 켠 채로만 씁니다.
+
 ```python
+import math
+
 from kitoru_hw.joints import load_config
 from kitoru_hw.robot import Robot
 from kitoru_hw.policy_io import PolicyIO, policy_joint_order
@@ -348,7 +352,8 @@ from kitoru_hw.policy_io import PolicyIO, policy_joint_order
 with Robot(load_config("config/joints_v24.yaml")) as robot:   # v24 몸 · v24 정책
     robot.start_monitor()          # 서보에서 온도 · 전압 한계를 읽음
     robot.arm(profile_velocity=100, profile_acceleration=0, watchdog_ms=100)  # 첫 시험: 100 × 0.229 rpm = 2.4 rad/s 상한, 가속 제한 없음, 100 ms 끊기면 멈춤
-    io = PolicyIO(robot, imu=my_imu, policy_joints=policy_joint_order("<kitoru-rl>/deploy/getup_v24_ft2_s1"))  # 표와 정책 관절이 다르면 여기서 멈춤
+    io = PolicyIO(robot, imu=my_imu, policy_joints=policy_joint_order("<kitoru-rl>/deploy/getup_v24_kc2_s0"),  # 표와 정책 관절이 다르면 여기서 멈춤
+                  max_step_rad=math.inf)  # 일어나기만. 걷기는 이 인자를 빼서 7° 자르기를 둠
     for step in range(...):
         obs = io.observe()         # {"q": [17], "dq": [17], "imu": {...} 또는 None, "time": …}
         io.act(policy(obs))        # 목표 각 17개, YAML 순서, 라디안. 작업 범위로 잘림
